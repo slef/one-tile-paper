@@ -12,6 +12,6 @@ exec systemd-run --user --scope --unit=one-tile-proof --quiet \
     test "$(cat "$group/memory.swap.max")" = 268435456
     echo "Verified build limits of 3 GiB of RAM and 256 MiB of swap"
     python3 scripts/straight_source.py
-    lake --packages=.lake/straight/packages.json build QuarterTurns.Hardness
+    lake --packages=.lake/straight/packages.json build OneTile.Hardness
     lake --packages=.lake/straight/packages.json env lean AuditHardness.lean
   '

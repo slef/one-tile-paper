@@ -1,9 +1,9 @@
-import QuarterTurns.Hardness
+import OneTile.Hardness
 import Lean
 
 /-! Reject any additional axiom inherited along the source reduction,
 including unchecked computation or placeholders. -/
-open Lean QuarterTurns
+open Lean OneTile
 
 run_cmd do
   for name in #[``drawing_to_symmetric_tile, ``source_hard, ``tiles_coREComplete, ``tiles_undecidable,

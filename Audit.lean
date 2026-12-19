@@ -1,4 +1,4 @@
-import QuarterTurns
+import OneTile
 import Lean
 
 /-! Run with "lake env lean Audit.lean". Check dependencies of every local
@@ -10,7 +10,7 @@ run_cmd do
   let mut count : Nat := 0
   let mut mods : Nat := 0
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    unless (`QuarterTurns).isPrefixOf mod do continue
+    unless (`OneTile).isPrefixOf mod do continue
     mods := mods + 1
     for name in data.constNames do
       let some info := env.find? name | continue
@@ -23,214 +23,214 @@ run_cmd do
   if count == 0 then throwError "No local theorems found"
   logInfo m!"Checked {count} theorem declarations across {mods} modules"
 
-#print axioms QuarterTurns.tiles_coRE
-#print axioms QuarterTurns.Plan.correct
-#print axioms QuarterTurns.Batch.combine
-#check QuarterTurns.Batch.combine
-#print axioms QuarterTurns.Periodic.combine
-#print axioms QuarterTurns.Periodic.read
-#print axioms QuarterTurns.Layers.Layer.one_tile
-#print axioms QuarterTurns.Layers.Layer.Stable.rotations
-#print axioms QuarterTurns.Channel.exclusion
-#print axioms QuarterTurns.Address.Links.assigned
-#print axioms QuarterTurns.Address.Links.share
-#print axioms QuarterTurns.Graph.tile_of_bijections
-#check QuarterTurns.Layers.Layer.one_tile
-#print axioms QuarterTurns.Window.active
-#print axioms QuarterTurns.Order.recover
-#check QuarterTurns.Compiler.undecidable_of_source
-#print QuarterTurns.Compiler
-#print axioms QuarterTurns.Numerical.reduction
-#check QuarterTurns.Numerical.reduction
-#print axioms QuarterTurns.Numerical.output_shape
-#print axioms QuarterTurns.Numerical.periodic_windows
-#print axioms QuarterTurns.PositionSeed.all_turns
-#print axioms QuarterTurns.Parameters.prime_comp
-#print axioms QuarterTurns.Queries.Program.computable
-#print axioms QuarterTurns.Queries.Program.windows
-#print axioms QuarterTurns.Queries.Program.periodic
-#print axioms QuarterTurns.Numerical.undecidable_of_source
-#check QuarterTurns.Numerical.undecidable_of_source
-#print axioms QuarterTurns.PositionSeed.PairData.correct
-#print axioms QuarterTurns.PositionSeed.supply_pair
-#print axioms QuarterTurns.PositionSeed.PairData.tests_exact
-#check QuarterTurns.PositionSeed.PairData.tests_exact
-#print axioms QuarterTurns.Source.legal_pr
-#print axioms QuarterTurns.Rectangles.bit_pr
-#print axioms QuarterTurns.Rectangles.reduction
-#check QuarterTurns.Rectangles.reduction
-#print axioms QuarterTurns.Rectangles.undecidable
-#check QuarterTurns.Rectangles.undecidable
-#print axioms QuarterTurns.Probe.build
-#print axioms QuarterTurns.Probe.Valid.runs
-#print axioms QuarterTurns.Grid.iff_solution
-#print axioms QuarterTurns.BarVertex.tiling
-#print axioms QuarterTurns.Address.Network.implements
-#print axioms QuarterTurns.Circuit.reduction
-#check QuarterTurns.Circuit.reduction
-#print axioms QuarterTurns.Circuit.realization
-#check QuarterTurns.Circuit.realization
-#print axioms QuarterTurns.Retention.retained
-#print axioms QuarterTurns.Retention.periodic_completion
-#print axioms QuarterTurns.Periodic.doubly_re
-#print axioms QuarterTurns.Periodic.of_undecidable
-#check QuarterTurns.Periodic.of_undecidable
-#print axioms QuarterTurns.Circuit.undecidable
-#check QuarterTurns.Circuit.undecidable
-#print axioms QuarterTurns.Periodic.central_of_circuit
-#check QuarterTurns.Periodic.central_of_circuit
-#print axioms QuarterTurns.Channel.projected_relation
-#print axioms QuarterTurns.Channel.copies
-#print axioms QuarterTurns.Symbol.plane
-#print axioms QuarterTurns.Channel.line_active
-#print axioms QuarterTurns.Ordinary.realize
-#print axioms QuarterTurns.Ordinary.decode
-#print axioms QuarterTurns.Monitor.slices
-#print axioms QuarterTurns.ShiftFamily.allowed
-#print axioms QuarterTurns.Bundle.decode
-#print axioms QuarterTurns.Bundle.Rule.recover
-#print axioms QuarterTurns.Bundle.Rule.supply
-#print axioms QuarterTurns.Copies.compile
-#print axioms QuarterTurns.Bundle.supply
-#print axioms QuarterTurns.Copies.quotient
-#print axioms QuarterTurns.Copies.one_tile
-#print axioms QuarterTurns.Copies.combine
-#check QuarterTurns.Copies.combine
-#print axioms QuarterTurns.Copies.numerical
-#print axioms QuarterTurns.Copies.program
-#check QuarterTurns.Copies.program
-#print axioms QuarterTurns.FourKey.area
-#print axioms QuarterTurns.FourKey.central
-#print axioms QuarterTurns.FourKey.checked
-#print axioms QuarterTurns.FourKey.Motion.neighbor
-#check QuarterTurns.FourKey.Motion.neighbor
-#print axioms QuarterTurns.FourKey.grid
-#print axioms QuarterTurns.FourKey.proper
-#print axioms QuarterTurns.FourKey.reduction
-#check QuarterTurns.FourKey.correct
-#check QuarterTurns.FourKey.reduction
-#print axioms QuarterTurns.FourKey.orthogonal
-#print axioms QuarterTurns.FourKey.Mosaic.grid
-#print axioms QuarterTurns.FourKey.recover_dense
-#print axioms QuarterTurns.FourKey.thicken
-#print axioms QuarterTurns.FourKey.euclidean
-#check QuarterTurns.FourKey.euclidean
-#print axioms QuarterTurns.FourKey.proper_motions
-#print axioms QuarterTurns.FourKey.all_motions
-#print axioms QuarterTurns.FourKey.output_shape
-#print axioms QuarterTurns.FourKey.output_comp
-#print axioms QuarterTurns.FourKey.output_correct
-#check QuarterTurns.FourKey.output_correct
-#print axioms QuarterTurns.FourKey.promise
-#check QuarterTurns.FourKey.promise
-#print axioms QuarterTurns.Guard.guarded
-#print axioms QuarterTurns.Guard.normalized
-#print axioms QuarterTurns.Guard.recover_phase
-#print axioms QuarterTurns.Guard.supply_dummy
-#print axioms QuarterTurns.Guard.pairConstraint
-#print axioms QuarterTurns.Guard.Three.local_iff
-#print axioms QuarterTurns.Guard.seedConstraint
-#print axioms QuarterTurns.Copies.Constraint.all
-#print axioms QuarterTurns.Copies.combine_with
-#print axioms QuarterTurns.Copies.numerical_with
-#print axioms QuarterTurns.Copies.turn_constraint
-#print axioms QuarterTurns.Copies.chosen
-#print axioms QuarterTurns.Guard.supportConstraint
-#print axioms QuarterTurns.Guard.fires_of_test
-#print axioms QuarterTurns.Guard.frame_change
-#print axioms QuarterTurns.Guard.address
-#print axioms QuarterTurns.Guard.label_phase
-#print axioms QuarterTurns.Guard.seed_phase
-#print axioms QuarterTurns.Copies.directional
-#check QuarterTurns.Copies.directional
-#print axioms QuarterTurns.Copies.program_with
-#check QuarterTurns.Copies.program_with
-#print axioms QuarterTurns.FourKey.counts
-#print axioms QuarterTurns.Layers.Layer.join_step
-#print axioms QuarterTurns.Core.step
-#print axioms QuarterTurns.Background.target
-#print axioms QuarterTurns.Circuit.Layout.stable
-#print axioms QuarterTurns.Circuit.Layout.loc
-#print axioms QuarterTurns.Circuit.Layout.compile
-#check QuarterTurns.Circuit.Layout.compile
-#print axioms QuarterTurns.Circuit.Layout.canonical
-#print axioms QuarterTurns.Circuit.Layout.live_frame
-#print axioms QuarterTurns.Circuit.Layout.affine
-#check QuarterTurns.Circuit.Layout.affine
-#print axioms QuarterTurns.WindowTest.Slot.decode
-#print axioms QuarterTurns.WindowTest.Slot.realize
-#print axioms QuarterTurns.AuxActivity.Seed.fires
-#print axioms QuarterTurns.Circuit.Layout.change
-#print axioms QuarterTurns.Circuit.Layout.Book.forced
-#print axioms QuarterTurns.Circuit.Layout.Book.compile
-#print axioms QuarterTurns.Circuit.Layout.Book.planes
-#print axioms QuarterTurns.Circuit.Layout.Book.wire_equal
-#print axioms QuarterTurns.Circuit.Layout.Book.compile_wires
-#print axioms QuarterTurns.Circuit.Layout.Book.signals_iff
-#check QuarterTurns.Circuit.Layout.Book.signals_iff
-#print axioms QuarterTurns.Circuit.Layout.Book.function_of
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.read_vertices
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.compile
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.skeleton
-#print axioms QuarterTurns.PositionActivity.Seed.fires
-#print axioms QuarterTurns.Circuit.Layout.Pos.activity
-#print axioms QuarterTurns.Circuit.Layout.Book.enabled
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.implement_quiet
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.augment
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.positions
-#check QuarterTurns.Circuit.Layout.VertexTests.positions
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.on_line
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.implement_selectors
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.hits
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.checked_of_runs
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.with_selectors
-#check QuarterTurns.Circuit.Layout.VertexTests.with_selectors
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.implement_runs
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.permitted
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.probe_of_flags
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.probe_at
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.recover_checks
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.sound
-#print axioms QuarterTurns.Circuit.Layout.VertexTests.compile_full
-#check QuarterTurns.Circuit.Layout.VertexTests.compile_full
-#print axioms QuarterTurns.WindowTest.Slot.turns
-#print axioms QuarterTurns.Circuit.Layout.Forward.basic
-#print axioms QuarterTurns.Circuit.Layout.Forward.construct
-#print axioms QuarterTurns.Circuit.Layout.Forward.valid_card
-#print axioms QuarterTurns.Circuit.Layout.Forward.tiled
-#print axioms QuarterTurns.Circuit.Layout.Forward.guards
-#print axioms QuarterTurns.Circuit.Layout.Forward.displays
-#print axioms QuarterTurns.Circuit.Layout.Forward.plane_records
-#print axioms QuarterTurns.Circuit.Layout.Forward.controls
-#print axioms QuarterTurns.Circuit.Layout.Forward.comparisons
-#print axioms QuarterTurns.Circuit.Layout.Forward.complete_of_batches
-#print axioms QuarterTurns.Circuit.Layout.Forward.control_pass
-#print axioms QuarterTurns.Circuit.Layout.Forward.comparison_pass
-#print axioms QuarterTurns.Circuit.Layout.Forward.position_pass
-#print axioms QuarterTurns.Circuit.Layout.Forward.complete
-#print axioms QuarterTurns.Circuit.Layout.Forward.equivalence
-#print axioms QuarterTurns.Circuit.Layout.Forward.compile_circuit
-#check QuarterTurns.Circuit.Layout.Forward.compile_circuit
-#print axioms QuarterTurns.Mask.total
-#check QuarterTurns.Mask.total
-#print axioms QuarterTurns.Mask.sound
-#check QuarterTurns.Mask.sound
-#print axioms QuarterTurns.Mask.check_pr
-#check QuarterTurns.Mask.check_pr
-#print axioms QuarterTurns.Mask.reduction
-#check QuarterTurns.Mask.reduction
-#print axioms QuarterTurns.Mask.source_tiles
-#check QuarterTurns.Mask.source_tiles
-#print axioms QuarterTurns.Mask.symmetric_reduction
-#check QuarterTurns.Mask.symmetric_reduction
-#print axioms QuarterTurns.Mask.complete_of_source
-#check QuarterTurns.Mask.complete_of_source
-#print axioms QuarterTurns.Mask.undecidable_of_source
-#check QuarterTurns.Mask.undecidable_of_source
-#print axioms QuarterTurns.Mask.central_of_source
-#check QuarterTurns.Mask.central_of_source
-#print axioms QuarterTurns.central_reduction
-#check QuarterTurns.central_reduction
-#print axioms QuarterTurns.central_promise_of_source
-#print axioms QuarterTurns.FourKey.proper_of_source
-#print axioms QuarterTurns.FourKey.all_of_source
+#print axioms OneTile.tiles_coRE
+#print axioms OneTile.Plan.correct
+#print axioms OneTile.Batch.combine
+#check OneTile.Batch.combine
+#print axioms OneTile.Periodic.combine
+#print axioms OneTile.Periodic.read
+#print axioms OneTile.Layers.Layer.one_tile
+#print axioms OneTile.Layers.Layer.Stable.rotations
+#print axioms OneTile.Channel.exclusion
+#print axioms OneTile.Address.Links.assigned
+#print axioms OneTile.Address.Links.share
+#print axioms OneTile.Graph.tile_of_bijections
+#check OneTile.Layers.Layer.one_tile
+#print axioms OneTile.Window.active
+#print axioms OneTile.Order.recover
+#check OneTile.Compiler.undecidable_of_source
+#print OneTile.Compiler
+#print axioms OneTile.Numerical.reduction
+#check OneTile.Numerical.reduction
+#print axioms OneTile.Numerical.output_shape
+#print axioms OneTile.Numerical.periodic_windows
+#print axioms OneTile.PositionSeed.all_turns
+#print axioms OneTile.Parameters.prime_comp
+#print axioms OneTile.Queries.Program.computable
+#print axioms OneTile.Queries.Program.windows
+#print axioms OneTile.Queries.Program.periodic
+#print axioms OneTile.Numerical.undecidable_of_source
+#check OneTile.Numerical.undecidable_of_source
+#print axioms OneTile.PositionSeed.PairData.correct
+#print axioms OneTile.PositionSeed.supply_pair
+#print axioms OneTile.PositionSeed.PairData.tests_exact
+#check OneTile.PositionSeed.PairData.tests_exact
+#print axioms OneTile.Source.legal_pr
+#print axioms OneTile.Rectangles.bit_pr
+#print axioms OneTile.Rectangles.reduction
+#check OneTile.Rectangles.reduction
+#print axioms OneTile.Rectangles.undecidable
+#check OneTile.Rectangles.undecidable
+#print axioms OneTile.Probe.build
+#print axioms OneTile.Probe.Valid.runs
+#print axioms OneTile.Grid.iff_solution
+#print axioms OneTile.BarVertex.tiling
+#print axioms OneTile.Address.Network.implements
+#print axioms OneTile.Circuit.reduction
+#check OneTile.Circuit.reduction
+#print axioms OneTile.Circuit.realization
+#check OneTile.Circuit.realization
+#print axioms OneTile.Retention.retained
+#print axioms OneTile.Retention.periodic_completion
+#print axioms OneTile.Periodic.doubly_re
+#print axioms OneTile.Periodic.of_undecidable
+#check OneTile.Periodic.of_undecidable
+#print axioms OneTile.Circuit.undecidable
+#check OneTile.Circuit.undecidable
+#print axioms OneTile.Periodic.central_of_circuit
+#check OneTile.Periodic.central_of_circuit
+#print axioms OneTile.Channel.projected_relation
+#print axioms OneTile.Channel.copies
+#print axioms OneTile.Symbol.plane
+#print axioms OneTile.Channel.line_active
+#print axioms OneTile.Ordinary.realize
+#print axioms OneTile.Ordinary.decode
+#print axioms OneTile.Monitor.slices
+#print axioms OneTile.ShiftFamily.allowed
+#print axioms OneTile.Bundle.decode
+#print axioms OneTile.Bundle.Rule.recover
+#print axioms OneTile.Bundle.Rule.supply
+#print axioms OneTile.Copies.compile
+#print axioms OneTile.Bundle.supply
+#print axioms OneTile.Copies.quotient
+#print axioms OneTile.Copies.one_tile
+#print axioms OneTile.Copies.combine
+#check OneTile.Copies.combine
+#print axioms OneTile.Copies.numerical
+#print axioms OneTile.Copies.program
+#check OneTile.Copies.program
+#print axioms OneTile.FourKey.area
+#print axioms OneTile.FourKey.central
+#print axioms OneTile.FourKey.checked
+#print axioms OneTile.FourKey.Motion.neighbor
+#check OneTile.FourKey.Motion.neighbor
+#print axioms OneTile.FourKey.grid
+#print axioms OneTile.FourKey.proper
+#print axioms OneTile.FourKey.reduction
+#check OneTile.FourKey.correct
+#check OneTile.FourKey.reduction
+#print axioms OneTile.FourKey.orthogonal
+#print axioms OneTile.FourKey.Mosaic.grid
+#print axioms OneTile.FourKey.recover_dense
+#print axioms OneTile.FourKey.thicken
+#print axioms OneTile.FourKey.euclidean
+#check OneTile.FourKey.euclidean
+#print axioms OneTile.FourKey.proper_motions
+#print axioms OneTile.FourKey.all_motions
+#print axioms OneTile.FourKey.output_shape
+#print axioms OneTile.FourKey.output_comp
+#print axioms OneTile.FourKey.output_correct
+#check OneTile.FourKey.output_correct
+#print axioms OneTile.FourKey.promise
+#check OneTile.FourKey.promise
+#print axioms OneTile.Guard.guarded
+#print axioms OneTile.Guard.normalized
+#print axioms OneTile.Guard.recover_phase
+#print axioms OneTile.Guard.supply_dummy
+#print axioms OneTile.Guard.pairConstraint
+#print axioms OneTile.Guard.Three.local_iff
+#print axioms OneTile.Guard.seedConstraint
+#print axioms OneTile.Copies.Constraint.all
+#print axioms OneTile.Copies.combine_with
+#print axioms OneTile.Copies.numerical_with
+#print axioms OneTile.Copies.turn_constraint
+#print axioms OneTile.Copies.chosen
+#print axioms OneTile.Guard.supportConstraint
+#print axioms OneTile.Guard.fires_of_test
+#print axioms OneTile.Guard.frame_change
+#print axioms OneTile.Guard.address
+#print axioms OneTile.Guard.label_phase
+#print axioms OneTile.Guard.seed_phase
+#print axioms OneTile.Copies.directional
+#check OneTile.Copies.directional
+#print axioms OneTile.Copies.program_with
+#check OneTile.Copies.program_with
+#print axioms OneTile.FourKey.counts
+#print axioms OneTile.Layers.Layer.join_step
+#print axioms OneTile.Core.step
+#print axioms OneTile.Background.target
+#print axioms OneTile.Circuit.Layout.stable
+#print axioms OneTile.Circuit.Layout.loc
+#print axioms OneTile.Circuit.Layout.compile
+#check OneTile.Circuit.Layout.compile
+#print axioms OneTile.Circuit.Layout.canonical
+#print axioms OneTile.Circuit.Layout.live_frame
+#print axioms OneTile.Circuit.Layout.affine
+#check OneTile.Circuit.Layout.affine
+#print axioms OneTile.WindowTest.Slot.decode
+#print axioms OneTile.WindowTest.Slot.realize
+#print axioms OneTile.AuxActivity.Seed.fires
+#print axioms OneTile.Circuit.Layout.change
+#print axioms OneTile.Circuit.Layout.Book.forced
+#print axioms OneTile.Circuit.Layout.Book.compile
+#print axioms OneTile.Circuit.Layout.Book.planes
+#print axioms OneTile.Circuit.Layout.Book.wire_equal
+#print axioms OneTile.Circuit.Layout.Book.compile_wires
+#print axioms OneTile.Circuit.Layout.Book.signals_iff
+#check OneTile.Circuit.Layout.Book.signals_iff
+#print axioms OneTile.Circuit.Layout.Book.function_of
+#print axioms OneTile.Circuit.Layout.VertexTests.read_vertices
+#print axioms OneTile.Circuit.Layout.VertexTests.compile
+#print axioms OneTile.Circuit.Layout.VertexTests.skeleton
+#print axioms OneTile.PositionActivity.Seed.fires
+#print axioms OneTile.Circuit.Layout.Pos.activity
+#print axioms OneTile.Circuit.Layout.Book.enabled
+#print axioms OneTile.Circuit.Layout.VertexTests.implement_quiet
+#print axioms OneTile.Circuit.Layout.VertexTests.augment
+#print axioms OneTile.Circuit.Layout.VertexTests.positions
+#check OneTile.Circuit.Layout.VertexTests.positions
+#print axioms OneTile.Circuit.Layout.VertexTests.on_line
+#print axioms OneTile.Circuit.Layout.VertexTests.implement_selectors
+#print axioms OneTile.Circuit.Layout.VertexTests.hits
+#print axioms OneTile.Circuit.Layout.VertexTests.checked_of_runs
+#print axioms OneTile.Circuit.Layout.VertexTests.with_selectors
+#check OneTile.Circuit.Layout.VertexTests.with_selectors
+#print axioms OneTile.Circuit.Layout.VertexTests.implement_runs
+#print axioms OneTile.Circuit.Layout.VertexTests.permitted
+#print axioms OneTile.Circuit.Layout.VertexTests.probe_of_flags
+#print axioms OneTile.Circuit.Layout.VertexTests.probe_at
+#print axioms OneTile.Circuit.Layout.VertexTests.recover_checks
+#print axioms OneTile.Circuit.Layout.VertexTests.sound
+#print axioms OneTile.Circuit.Layout.VertexTests.compile_full
+#check OneTile.Circuit.Layout.VertexTests.compile_full
+#print axioms OneTile.WindowTest.Slot.turns
+#print axioms OneTile.Circuit.Layout.Forward.basic
+#print axioms OneTile.Circuit.Layout.Forward.construct
+#print axioms OneTile.Circuit.Layout.Forward.valid_card
+#print axioms OneTile.Circuit.Layout.Forward.tiled
+#print axioms OneTile.Circuit.Layout.Forward.guards
+#print axioms OneTile.Circuit.Layout.Forward.displays
+#print axioms OneTile.Circuit.Layout.Forward.plane_records
+#print axioms OneTile.Circuit.Layout.Forward.controls
+#print axioms OneTile.Circuit.Layout.Forward.comparisons
+#print axioms OneTile.Circuit.Layout.Forward.complete_of_batches
+#print axioms OneTile.Circuit.Layout.Forward.control_pass
+#print axioms OneTile.Circuit.Layout.Forward.comparison_pass
+#print axioms OneTile.Circuit.Layout.Forward.position_pass
+#print axioms OneTile.Circuit.Layout.Forward.complete
+#print axioms OneTile.Circuit.Layout.Forward.equivalence
+#print axioms OneTile.Circuit.Layout.Forward.compile_circuit
+#check OneTile.Circuit.Layout.Forward.compile_circuit
+#print axioms OneTile.Mask.total
+#check OneTile.Mask.total
+#print axioms OneTile.Mask.sound
+#check OneTile.Mask.sound
+#print axioms OneTile.Mask.check_pr
+#check OneTile.Mask.check_pr
+#print axioms OneTile.Mask.reduction
+#check OneTile.Mask.reduction
+#print axioms OneTile.Mask.source_tiles
+#check OneTile.Mask.source_tiles
+#print axioms OneTile.Mask.symmetric_reduction
+#check OneTile.Mask.symmetric_reduction
+#print axioms OneTile.Mask.complete_of_source
+#check OneTile.Mask.complete_of_source
+#print axioms OneTile.Mask.undecidable_of_source
+#check OneTile.Mask.undecidable_of_source
+#print axioms OneTile.Mask.central_of_source
+#check OneTile.Mask.central_of_source
+#print axioms OneTile.central_reduction
+#check OneTile.central_reduction
+#print axioms OneTile.central_promise_of_source
+#print axioms OneTile.FourKey.proper_of_source
+#print axioms OneTile.FourKey.all_of_source
