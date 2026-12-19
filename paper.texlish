@@ -82,7 +82,9 @@
 \newcommand{\Cyc}[1]{\Z/#1\Z}
 \newcommand{\calR}{\mathcal R}
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
-  aboveskip=0pt,belowskip=0pt}
+  logo=lean,aboveskip=0pt,belowskip=0pt}
+\newcommand{\leanlogo}{\thinspace\raisebox{-0.15ex}{\includegraphics[height=1.5ex]{leanquote-logo.pdf}}}
+\newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{figblue!80!black}{\leanquoteref{#2}}}}
 \numberwithin{equation}{section}
 \setlength{\emergencystretch}{2em}
 \setlist{itemsep=3pt,topsep=5pt}
@@ -257,23 +259,43 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]]
     including connectedness when marked.
   @=tab:rotations
 
+\begin{samepage}
+\hypersetup{hidelinks}
 : theorem @=thm:undecidability
   Tiling $\Z^2$ with a single nonempty finite (possibly disconnected) prototile
   (subset of $\Z^2$) using lattice translations and quarter-turns (optionally
-  with lattice reflections) is co-RE-complete, and hence undecidable.
+  with lattice reflections) is co-RE-complete,[^lean-complete] and hence
+  undecidable.[^lean-undecidable]
   %
   Tiling $\R^2$ with a single nonempty finite (possibly disconnected) polyomino
   using all real translations together with any set of rotations and/or
   reflections containing all quarter-turns (in particular, all translations and
-  rotations, with or without reflections) is co-RE-complete, and hence
-  undecidable.
+  rotations, with or without reflections) is co-RE-complete,[^real-complete]
+  and hence undecidable.
   %
   More generally, tiling $\R^2$ using any set of Euclidean motions containing
-  all compositions of lattice translations and quarter-turns is co-RE-hard, and
-  hence undecidable.
+  all compositions of lattice translations and quarter-turns is
+  co-RE-hard,[^lean-real-hard] and hence undecidable.[^lean-real-undecidable]
   %
-  In all cases, the prototile can be taken to be centrally symmetric (and
-  disconnected).
+  In all cases, the prototile can be taken to be centrally
+  symmetric[^lean-central] (and disconnected).
+  [^lean-complete]:
+    \leanlogo{} theorem \leanthm{lattice}{tiling_coRE_complete}. See @sec:lean-lattice.
+  [^lean-undecidable]:
+    \leanlogo{} theorem \leanthm{lattice}{tiling_undecidable}. See @sec:lean-lattice.
+  [^real-complete]:
+    \thinspace The general case gives co-RE-hardness.
+    The paragraph following the theorem gives co-RE membership.
+  [^lean-real-hard]:
+    \leanlogo{} theorem \leanthm{real}{real_tiling_coRE_hard}. See @sec:lean-real.
+  [^lean-real-undecidable]:
+    \leanlogo{} theorem \leanthm{real}{real_tiling_undecidable}. See @sec:lean-real.
+  [^lean-central]:
+    \leanlogo{} theorems \leanthm{central}{central_tiling_coRE_complete} and
+    \leanthm{central}{central_tiling_undecidable} for $\Z^2$.
+    See @sec:lean-central.
+    The two theorems for $\R^2$ in @sec:lean-real already assume central symmetry.
+\end{samepage}
 
 ***Co-RE*** is the complexity class of decision problems whose "no" instances
 can be recognized in finite time by an algorithm (Turing machine).
@@ -302,10 +324,14 @@ no ***fully periodic*** tiling (invariant under two linearly independent
 translations):
 
 : corollary @=cor:aperiodic
+  \hypersetup{hidelinks}
   There exists a single centrally symmetric disconnected polyomino that tiles
   $\Z^2$ (and $\R^2$) by lattice translations and quarter-turns, yet admits no
   fully periodic tiling of $\Z^2$ or $\R^2$ even under arbitrary Euclidean
-  motions (including reflections).
+  motions (including reflections).[^lean-aperiodic]
+  [^lean-aperiodic]:
+    \leanlogo{} theorem \leanthm{periodic}{aperiodic_tile} for $\Z^2$.
+    See @sec:lean-periodic.  For $\R^2$, see @sec:euclidean.
 
 Socolar and Taylor [[SocolarTaylor]] showed how a single disconnected
 tile can force aperiodicity by its shape alone.
@@ -917,7 +943,7 @@ there is a unique $f \in T$ for which $f(p)=z$ for some $p \in P$.
 
 \leanquote: IsLatticeTiling, Tiles
 
-## Main Theorem for \texorpdfstring{$\Z^2$}{Z\texttwosuperior}
+## Main Theorem for \texorpdfstring{$\Z^2$}{Z\texttwosuperior} @=sec:lean-lattice
 
 For either choice of allowed motions, deciding whether $P$ tiles $\Z^2$
 is co-RE-complete.  Thus we can enumerate the prototiles that fail to tile,
@@ -925,9 +951,9 @@ and every co-RE problem reduces to our problem by a computable many-one
 reduction.  We state undecidability separately so that its statement uses
 just Mathlib's definition `ComputablePred` of a decidable predicate.
 
-\leanquote: tiling_coRE_complete, tiling_undecidable
+\leanquote[hypertarget=lean-lattice]{tiling_coRE_complete, tiling_undecidable}
 
-## Central Symmetry
+## Central Symmetry @=sec:lean-central
 
 A half-turn about $c/2$ maps $p$ to $c-p$.  Thus we can express central
 symmetry using just integer arithmetic, even when the center of symmetry
@@ -944,9 +970,9 @@ Thus an algorithm for tiling that works only on nonempty centrally
 symmetric inputs would decide the conjunction as well, by first rejecting
 empty inputs and those failing the symmetry test.
 
-\leanquote: central_tiling_coRE_complete, central_tiling_undecidable
+\leanquote[hypertarget=lean-central]{central_tiling_coRE_complete, central_tiling_undecidable}
 
-## Periodicity
+## Periodicity @=sec:lean-periodic
 
 A tiling is fully periodic if it is invariant under translation by two
 linearly independent vectors $u,v \in \Z^2$.  Translating the copy $f(P)$
@@ -966,7 +992,7 @@ Observe that the lattice version of @cor:aperiodic involves *both* sets of
 motions.  Our centrally symmetric prototile tiles without reflections,
 yet admits no fully periodic tiling even with reflections.
 
-\leanquote: aperiodic_tile
+\leanquote[hypertarget=lean-periodic]{aperiodic_tile}
 
 ## Tiling \texorpdfstring{$\R^2$}{R\texttwosuperior}
 
@@ -1000,7 +1026,7 @@ of the polyomino.  Thus their union is closed, being a locally finite
 union of closed sets.  Any uncovered point would have an entire uncovered
 neighborhood, of positive area.
 
-## Main Theorem for \texorpdfstring{$\R^2$}{R\texttwosuperior}
+## Main Theorem for \texorpdfstring{$\R^2$}{R\texttwosuperior} @=sec:lean-real
 
 Here we can fix *any* set of Euclidean motions containing all compositions
 of lattice translations and quarter-turns.  In particular, we can allow
@@ -1008,7 +1034,7 @@ arbitrary translations and rotations, with or without reflections.
 For each such choice, deciding whether a centrally symmetric polyomino
 tiles $\R^2$ is co-RE-hard and hence undecidable.
 
-\leanquote: real_tiling_coRE_hard, real_tiling_undecidable
+\leanquote[hypertarget=lean-real]{real_tiling_coRE_hard, real_tiling_undecidable}
 
 This proves the co-RE-hardness and undecidability assertions of
 @thm:undecidability for $\R^2$.  The arguments for co-RE membership
@@ -1041,6 +1067,7 @@ forward position tests in all four orientations).
 We thank the MIT CompGeom Group for helpful discussions
 and for providing an inspiring atmosphere.
 This paper was typeset with [Texlish](https://texlish.org/) [[Texlish]].
+\leanquotetrademark
 % TODO: List LLM models used.
 
 \AddToHook:

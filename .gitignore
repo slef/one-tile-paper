@@ -2,6 +2,7 @@
 paper.tex
 slop.tex
 *.pdf
+!/leanquote-logo.pdf
 *.aux
 *.bbl
 *.blg
