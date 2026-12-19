@@ -3,12 +3,13 @@
 This is a partial formalization of the [technical draft](slop.texlish).
 See also the [paper overview](paper.texlish).
 Lean checks the lattice co-RE upper bound, a computable reduction from periodic
-straight-tromino completion to the circuit in Section 5, a compiler for
-ordinary variables on a background quotient, and the final reduction
-from quotient tests to one tile. It also checks the four-key reduction
+straight-tromino completion to the circuit in Section 5, the circuit's
+finite quotient, a compiler for ordinary variables and guarded rules,
+and the final reduction from quotient tests to one tile. It also checks the four-key reduction
 from lattice quarter-turn tilings to tilings of the real plane by
-arbitrary rotations, with or without reflections. **The full circuit still needs a
-background construction and an effective test enumeration.**
+arbitrary rotations, with or without reflections. **The remaining step is to
+build the circuit's full test family, prove its equivalence with the circuit
+and enumerate the tests effectively.**
 Undecidability and the existence of a
 centrally symmetric tile that tiles without admitting any doubly periodic
 tiling are conditional on that step and the upstream hardness theorem.
@@ -16,8 +17,9 @@ tiling are conditional on that step and the upstream hardness theorem.
 | From | To | Lean status |
 | --- | --- | --- |
 | Periodic straight-tromino completion | Circuit with comparison lines and respecting bar tilings | Proved |
-| Circuit | Background tests with ordinary variables and seed rules | Open |
-| Background tests with ordinary variables and seed rules | Simultaneous quotient tests with a bar partition | Equivalence proved, effective enumeration open |
+| Circuit parameters | Stable quotient with bar planes, address squares and frame | Proved |
+| Circuit solutions | Solutions of the full family of background tests and rules | Open |
+| Supplied background tests, ordinary variables and guarded rules | Simultaneous quotient tests with a bar partition | Equivalence proved for implemented constraints, effective enumeration open |
 | Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
 | Lattice quarter-turn tilings | All eight lattice orientations after four-key replacement | Proved |
 | Lattice quarter-turn tilings | Almost-everywhere tilings of the real plane after the same replacement | Proved |
@@ -33,6 +35,12 @@ tiling are conditional on that step and the upstream hardness theorem.
   `Circuit.change_axes` allows other address alphabets and admissible
   position primes. [Circuit.realization](QuarterTurns/AxisData.lean)
   supplies comparison tables on prime axes for the canonical labels.
+* [Circuit.Layout.compile](QuarterTurns/CircuitFrame.lean) specializes
+  the one-tile theorem to the quotient of a circuit with nonzero period.
+  Its inputs still include the tests, symbol assignments to be allowed
+  at each point, seed rules, a way to implement the extra constraints
+  and a proof that every solution of the unconditional rules changes
+  the frame symbol somewhere on the frame square.
 * [Copies.combine](QuarterTurns/CompiledTile.lean) gives one nonempty
   centrally symmetric tile for each instance of the labelled background
   problem described below. `Copies.one_tile` states the equivalence for
@@ -121,8 +129,8 @@ module-system warnings under this Lean release.
 [Audit.lean](Audit.lean) checks every theorem declaration in the imported
 QuarterTurns modules, including generated helpers. It fails on local
 axioms or dependencies outside propext, Classical.choice and Quot.sound.
-It prints the circuit and numerical reductions, the two conditional
-conclusions and the earlier geometric compiler interface. An axiom check
+It prints the circuit and numerical reductions, the conditional
+conclusions and the hypotheses of the guarded compiler. An axiom check
 does not discharge theorem hypotheses.
 
 ## From finite existence to computability
@@ -371,6 +379,77 @@ hypotheses of [Copies.combine](QuarterTurns/CompiledTile.lean). The
 construction uses classical finite enumerations to assign primes and
 arrange the exclusion cycle.
 
+## Guarded rules and the circuit quotient
+
+The frame chooses which of two perpendicular directions is used for
+the directional tests. The choice has to work simultaneously for the
+entire quotient and every bar plane.
+
+* [Constraint](QuarterTurns/Constraint.lean) packages a finite test
+  family with proofs for both directions of the compiler. A request
+  observes ordinary symbols at the selected source and outputs at the
+  target. `Constraint.all` combines finitely many requests.
+  [Directional](QuarterTurns/Directional.lean) gives the one-tile
+  theorem `Copies.directional` and the program interface
+  `Copies.program_with`. The latter requires a proof that the supplied
+  program actually describes the assembled tests.
+* [Guard](QuarterTurns/Guard.lean) rotates the frame shift and the
+  other shift together. [GuardInputs](QuarterTurns/GuardInputs.lean)
+  supplies independence conditions. [GuardSquare](QuarterTurns/GuardSquare.lean)
+  shows that the diagonal and its quarter-turn span the entire square,
+  even over the prime-square ring. [Orient](QuarterTurns/Orient.lean)
+  rotates a cover and its bars, including the translation of the
+  windows. [Marked](QuarterTurns/Marked.lean) tracks the ordinary
+  symbols through this operation. [Chosen](QuarterTurns/Chosen.lean)
+  then puts a nonconstant frame into the chosen orientation.
+* [GuardLabels](QuarterTurns/GuardLabels.lean),
+  [GuardPair](QuarterTurns/GuardPair.lean) and
+  [GuardCompile](QuarterTurns/GuardCompile.lean) implement a guarded
+  invariance for ordinary symbols. [ThreeCycle](QuarterTurns/ThreeCycle.lean)
+  supplies a three-channel exclusion for conditional seed rules.
+  [GuardDigit](QuarterTurns/GuardDigit.lean) uses one private digit to
+  test a specified symbol. [GuardSeed](QuarterTurns/GuardSeed.lean)
+  verifies encoding and decoding. [GuardFamily](QuarterTurns/GuardFamily.lean)
+  packages the five independence tests and the cycle as
+  `Guard.seedConstraint`. When the frame changes in the chosen direction
+  and the specified symbol occurs, the seed must ignore its designated
+  shift. The perpendicular constraint becomes vacuous for the sum frame.
+* [GuardSupport](QuarterTurns/GuardSupport.lean) enforces dependence
+  on given coordinates by testing shifts in the kernel of a projection.
+  Independent supports allow one frame witness to enforce a rule at
+  every target. [Dummy](QuarterTurns/Dummy.lean) and
+  [GuardedPhase](QuarterTurns/GuardedPhase.lean) remove the entire
+  dummy coordinate, including the low digit, from a symbol or seed
+  already invariant under shifts of its high digit.
+* [Control](QuarterTurns/Control.lean) derives nonconstancy from two
+  activity witnesses with disjoint permissions and obtains activity
+  from a suitable bijection. Instantiating these bijections from the
+  full cover is still required. [GuardAddress](QuarterTurns/GuardAddress.lean)
+  derives affine coordinate functions with a shared nonzero slope from
+  separate dependence, a guarded sum equation and a nonconstant second
+  coordinate.
+
+[ProductLayer](QuarterTurns/ProductLayer.lean) rescales each factor by
+the inverse of the other's bar spacing before taking the CRT product.
+[CoreLayer](QuarterTurns/CoreLayer.lean) combines the period square
+with the two position squares. At a lattice step (i,j), the period
+reads (i,j) modulo N and the high position digits read (i,j) modulo p
+and (j,−i) modulo q. [Background](QuarterTurns/Background.lean) adds
+independent clock and output squares with opposite rotation factors.
+
+[CircuitSlots](QuarterTurns/CircuitSlots.lean) verifies that the position
+blocks, frame and address roles use distinct primes. Positions use
+indices 2 and 9. Their paired private digits use 5, 6, 12 and 13.
+The frame has tag (11,0,false), separate from the address tags.
+[CircuitLayer](QuarterTurns/CircuitLayer.lean) constructs the resulting
+quotient and proves the formulas for its offsets, rotation and bar
+planes. [CircuitFrame](QuarterTurns/CircuitFrame.lean) checks the
+embedded frame directions and both dummy windows. [CircuitRead](QuarterTurns/CircuitRead.lean)
+proves that low address digits survive every window shift, that two
+distinct squares can be set independently and that their coordinate
+kernels are stable under rotation. It checks the canonical sum frame
+and specializes the affine decoding theorem to each address square.
+
 ## From the source to the circuit
 
 * [Triples](QuarterTurns/Triples.lean) builds bar partitions from
@@ -416,6 +495,11 @@ Section 6 become the four protruding keys. The resulting shape has
 by a quarter-turn, and has exactly one representative in every residue
 class modulo 30. Replacing a cell x by a copy at 30x therefore takes a
 lattice tiling to a lattice tiling. The converse needs rigidity.
+
+[KeyCounts](QuarterTurns/KeyCounts.lean) checks the cell counts in
+Figure 3. The body inside the base square has 832 cells. The bottom
+recess has 17 cells, including the entrance gate at (8,0). The chamber
+behind that gate has 16 cells.
 
 ### A local check with four offsets per orientation
 
@@ -509,16 +593,16 @@ A sufficient remaining reduction is `Circuit.Problem ≤₀ Numerical.Problem`.
 Alternatively, one could compile only the circuits produced by
 `Rectangles.encode` and compose directly with the source reduction.
 
-1. Construct the background for the circuit. Combine the two position
-   squares, comparison lines and other seed channels with the frame
-   and defaults. Show how to enforce the restrictions that apply only
-   in the chosen frame. The current seed rules require a family of
-   directions closed under rotation. A test intended for only one
-   physical axis still needs its frame guard. Prove equivalence with
-   the circuit decoder and the simultaneous forward construction.
+1. Instantiate `Circuit.Layout.compile` with the circuit's tests.
+   Lift the local activity inversions to tests on the common quotient.
+   Use the frame controls to prove `Copies.Forced` and the address
+   controls to prove the variation required by `Layout.affine`.
+   Combine the position seeds, comparison lines, vertex rules and
+   defaults. Construct a simultaneous cover and respecting bar tilings
+   from a circuit solution, and decode a circuit solution in reverse.
 2. Prove computability of the full parameters and test memberships,
    including a uniform enumeration of the new channels and tests.
-   The interface in `Copies.program` accepts a correct enumeration.
+   The interface in `Copies.program_with` accepts a correct enumeration.
    The numerical compiler handles subsequent search and tile assembly.
    Invalid periods can use `Numerical.impossible`.
 3. Apply the source hardness theorem

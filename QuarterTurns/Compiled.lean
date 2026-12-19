@@ -89,7 +89,7 @@ theorem compile [Nonempty B] (inj : Injective w) (rot : ShiftFamily.Stable w s)
       ∀ i p, ∃ U, good i U ∧ Respects (fun z => entry base (pos i z,p)) U := by
   rw [compiler F w s t prev ok T rule v target pos good inj rot cycle]
   constructor
-  · rintro ⟨E,base,ordinary,old,seed,planes⟩
+  · rintro ⟨E,base,ordinary,old,seed,_,planes⟩
     refine ⟨E,base,?_,planes⟩
     rintro (x|h|⟨g,x⟩)
     · exact ordinary x
@@ -97,7 +97,37 @@ theorem compile [Nonempty B] (inj : Injective w) (rot : ShiftFamily.Stable w s)
     · exact ((rule g).checks _ _ _ _ _).mp (seed g) x
   · rintro ⟨E,base,pass,planes⟩
     exact ⟨E,base,fun x => pass (.inl x),fun h => pass (.inr (.inl h)),
-      fun g => ((rule g).checks _ _ _ _ _).mpr (fun x => pass (.inr (.inr ⟨g,x⟩))),planes⟩
+      fun g => ((rule g).checks _ _ _ _ _).mpr (fun x => pass (.inr (.inr ⟨g,x⟩))),trivial,planes⟩
+
+variable {R : Type} (extra : R → Finset (Ambient F W D))
+    (req : (W → ∀ v, L v) → (W → D) → Prop)
+
+def Accepts (s : W ≃+ W) (t : D ≃+ D) (E : Set (Ambient F W D)) :=
+  ∀ x k, Exact E (fun y : ↥(extra x) => spin (Prod.map (σ F s) (τ F t)) k y.val)
+
+noncomputable def together := Sum.elim (family F w prev ok T rule v target) extra
+
+theorem compile_tracking (mark : Set (Ambient F W D) → Prop) [Nonempty B] (inj : Injective w) (rot : ShiftFamily.Stable w s)
+    (cycle : ∀ i j, ∃ n : ℕ, prev^[n] i = j)
+    (impl : Implements F w req (fun E => Accepts F extra s t E ∧ mark E)) :
+    Constrained w s t ok T rule v target pos good req ↔
+    ∃ (E : Set (Ambient F W D)) (base : Exact E (offsets (window F w) 0)),
+      Accepts F (together F w prev ok T rule v target extra) s t E ∧ mark E ∧
+      ∀ i p, ∃ U, good i U ∧ Respects (fun z => entry base (pos i z,p)) U := by
+  rw [compiler_with F w s t prev ok T rule v target pos good _ _ inj rot cycle impl]
+  constructor
+  · rintro ⟨E,base,ordinary,old,seed,⟨more,m⟩,planes⟩
+    refine ⟨E,base,?_,m,planes⟩
+    rintro ((x|h|⟨g,x⟩)|r)
+    · exact ordinary x
+    · exact old h
+    · exact ((rule g).checks _ _ _ _ _).mp (seed g) x
+    · exact more r
+  · rintro ⟨E,base,pass,m,planes⟩
+    have old : Solves F w prev ok T rule v target E := fun x => pass (.inl x)
+    exact ⟨E,base,fun x => old (.inl x),fun h => old (.inr (.inl h)),
+      fun g => ((rule g).checks _ _ _ _ _).mpr (fun x => old (.inr (.inr ⟨g,x⟩))),
+      ⟨fun r => pass (.inr r),m⟩,planes⟩
 
 end Copies
 end QuarterTurns

@@ -123,3 +123,37 @@ run_cmd do
 #check QuarterTurns.FourKey.output_correct
 #print axioms QuarterTurns.FourKey.promise
 #check QuarterTurns.FourKey.promise
+#print axioms QuarterTurns.Guard.guarded
+#print axioms QuarterTurns.Guard.normalized
+#print axioms QuarterTurns.Guard.recover_phase
+#print axioms QuarterTurns.Guard.supply_dummy
+#print axioms QuarterTurns.Guard.pairConstraint
+#print axioms QuarterTurns.Guard.Three.local_iff
+#print axioms QuarterTurns.Guard.seedConstraint
+#print axioms QuarterTurns.Copies.Constraint.all
+#print axioms QuarterTurns.Copies.combine_with
+#print axioms QuarterTurns.Copies.numerical_with
+#print axioms QuarterTurns.Copies.turn_constraint
+#print axioms QuarterTurns.Copies.chosen
+#print axioms QuarterTurns.Guard.supportConstraint
+#print axioms QuarterTurns.Guard.fires_of_test
+#print axioms QuarterTurns.Guard.frame_change
+#print axioms QuarterTurns.Guard.address
+#print axioms QuarterTurns.Guard.label_phase
+#print axioms QuarterTurns.Guard.seed_phase
+#print axioms QuarterTurns.Copies.directional
+#check QuarterTurns.Copies.directional
+#print axioms QuarterTurns.Copies.program_with
+#check QuarterTurns.Copies.program_with
+#print axioms QuarterTurns.FourKey.counts
+#print axioms QuarterTurns.Layers.Layer.join_step
+#print axioms QuarterTurns.Core.step
+#print axioms QuarterTurns.Background.target
+#print axioms QuarterTurns.Circuit.Layout.stable
+#print axioms QuarterTurns.Circuit.Layout.loc
+#print axioms QuarterTurns.Circuit.Layout.compile
+#check QuarterTurns.Circuit.Layout.compile
+#print axioms QuarterTurns.Circuit.Layout.canonical
+#print axioms QuarterTurns.Circuit.Layout.live_frame
+#print axioms QuarterTurns.Circuit.Layout.affine
+#check QuarterTurns.Circuit.Layout.affine

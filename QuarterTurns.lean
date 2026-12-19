@@ -29,3 +29,6 @@ import QuarterTurns.Separation
 import QuarterTurns.OrdinaryTests
 import QuarterTurns.CompiledTile
 import QuarterTurns.PlaneOutput
+import QuarterTurns.Directional
+import QuarterTurns.KeyCounts
+import QuarterTurns.CircuitRead
