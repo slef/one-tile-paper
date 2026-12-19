@@ -1,0 +1,863 @@
+import OneTile.Hardness
+import Mathlib.Analysis.Normed.Affine.Isometry
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+
+/-!
+# Bridge to `OneTile.Abstract`
+
+`OneTile.Abstract` states the 2D monotile results using minimal self-contained
+definitions over `ℤ × ℤ` and `EuclideanSpace ℝ (Fin 2)`. This module connects
+those definitions to `OneTile.Hardness` and proves all transferred results,
+including co-r.e. membership with lattice reflections, computability of central
+symmetry, aperiodicity even with reflections, and the conjugation between
+centered-pixel frames and unit-square solids in `ℝ²`.
+-/
+
+namespace OneTile.AbstractBridge
+
+open OneTile
+open LeanTrominoes.Computability LeanTrominoes.PeriodicSubspaceTiling
+
+/-! ### Public-matching definitions -/
+
+abbrev AbsPoint := ℤ × ℤ
+abbrev AbsPrototile := List AbsPoint
+
+def AbsCentrallySymmetric (P : AbsPrototile) : Prop :=
+  ∃ c : AbsPoint, ∀ p : AbsPoint, c - p ∈ P ↔ p ∈ P
+
+def AbsQuarterTurn : Fin 4 → AbsPoint → AbsPoint
+  | 0, (x, y) => (x, y)
+  | 1, (x, y) => (-y, x)
+  | 2, (x, y) => (-x, -y)
+  | 3, (x, y) => (y, -x)
+
+def AbsLatticeQuarterTurns : Set (AbsPoint → AbsPoint) :=
+  {f | ∃ (k : Fin 4) (t : AbsPoint), ∀ p, f p = t + AbsQuarterTurn k p}
+
+def AbsLatticeIsometries : Set (AbsPoint → AbsPoint) :=
+  {f | ∃ (reflected : Bool) (k : Fin 4) (t : AbsPoint), ∀ p,
+    let q := AbsQuarterTurn k p
+    f p = t + if reflected then (-q.1, q.2) else q}
+
+def AbsIsLatticeTiling (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint))
+    (T : Set (AbsPoint → AbsPoint)) : Prop :=
+  T ⊆ motions ∧ ∀ z : AbsPoint, ∃! f ∈ T, ∃ p ∈ P, f p = z
+
+def AbsTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
+  ∃ T, AbsIsLatticeTiling P motions T
+
+def AbsDoublyPeriodic (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
+  ∃ T u v, AbsIsLatticeTiling P motions T ∧
+    (∀ f, (fun p => f p + u) ∈ T ↔ f ∈ T) ∧
+    (∀ f, (fun p => f p + v) ∈ T ↔ f ∈ T) ∧
+    u.1 * v.2 - u.2 * v.1 ≠ 0
+
+abbrev AbsRealPoint := EuclideanSpace ℝ (Fin 2)
+
+def AbsSolid (P : AbsPrototile) : Set AbsRealPoint :=
+  {x | ∃ p ∈ P, (p.1 : ℝ) ≤ x 0 ∧ x 0 ≤ p.1 + 1 ∧ (p.2 : ℝ) ≤ x 1 ∧ x 1 ≤ p.2 + 1}
+
+abbrev AbsMotion := AbsRealPoint ≃ᵃⁱ[ℝ] AbsRealPoint
+
+def AbsLatticeRotations : Set AbsMotion :=
+  {f | ∃ (k : Fin 4) (t : AbsPoint), ∀ x : AbsRealPoint,
+    (f x 0, f x 1) = match k with
+      | 0 => (t.1 + x 0, t.2 + x 1)
+      | 1 => (t.1 - x 1, t.2 + x 0)
+      | 2 => (t.1 - x 0, t.2 - x 1)
+      | 3 => (t.1 + x 1, t.2 - x 0)}
+
+def AbsRealTiles (P : AbsPrototile) (motions : Set AbsMotion) : Prop :=
+  ∃ T ⊆ motions, ∀ᵐ x ∂MeasureTheory.volume,
+    ∃! f ∈ T, x ∈ f '' AbsSolid P
+
+/-! ### Lattice tiling equivalences -/
+
+private theorem quarterTurn_eq (k : Fin 4) (p : Cell) :
+    AbsQuarterTurn k p = turns k.val p := by
+  fin_cases k <;> rfl
+
+private def rotMap (k : Fin 4) (t : Cell) : Cell → Cell :=
+  fun p => t + AbsQuarterTurn k p
+
+private def isoMap (r : Bool) (k : Fin 4) (t : Cell) : Cell → Cell :=
+  fun p => t + FourKey.linear r (turns k.val p)
+
+private theorem isoMap_eq_abs (r : Bool) (k : Fin 4) (t p : Cell) :
+    isoMap r k t p = t + if r then (-(AbsQuarterTurn k p).1, (AbsQuarterTurn k p).2)
+      else AbsQuarterTurn k p := by
+  cases r <;> fin_cases k <;> simp [isoMap, AbsQuarterTurn, FourKey.linear, turns, J]
+
+private theorem isoMap_inj :
+    Function.Injective (fun m : Bool × Fin 4 × Cell => isoMap m.1 m.2.1 m.2.2) := by
+  rintro ⟨r₁, k₁, t₁⟩ ⟨r₂, k₂, t₂⟩ h
+  have h0 := congrFun h (0, 0)
+  have ht : t₁ = t₂ := by
+    cases r₁ <;> cases r₂ <;> fin_cases k₁ <;> fin_cases k₂ <;>
+      simpa [isoMap, FourKey.linear, turns, J] using h0
+  subst ht
+  have h1 := congrFun h (1, 0)
+  have h2 := congrFun h (0, 1)
+  cases r₁ <;> cases r₂ <;> fin_cases k₁ <;> fin_cases k₂ <;>
+    simp [isoMap, FourKey.linear, turns, J, Prod.ext_iff] at h1 h2 ⊢ <;> omega
+
+private theorem rotMap_inj :
+    Function.Injective (fun m : Fin 4 × Cell => rotMap m.1 m.2) := by
+  rintro ⟨k₁, t₁⟩ ⟨k₂, t₂⟩ h
+  have h' : isoMap false k₁ t₁ = isoMap false k₂ t₂ := by
+    funext p
+    have := congrFun h p
+    simpa [isoMap, rotMap, FourKey.linear, quarterTurn_eq] using this
+  have eq := isoMap_inj h'
+  exact Prod.ext (congrArg (fun x => x.2.1) eq) (congrArg (fun x => x.2.2) eq)
+
+private theorem tiles_quarterTurns_iff (P : Shape) :
+    OneTile.Tiles P ↔ AbsTiles P AbsLatticeQuarterTurns := by
+  constructor
+  · rintro ⟨chosen, h⟩
+    let emb : ℕ × Cell → (Cell → Cell) := fun p =>
+      rotMap ⟨p.1 % 4, Nat.mod_lt _ (by decide)⟩ p.2
+    refine ⟨emb '' {p | p ∈ chosen ∧ p.1 < 4}, ?_, fun z => ?_⟩
+    · rintro _ ⟨p, _, rfl⟩
+      exact ⟨⟨p.1 % 4, Nat.mod_lt _ (by decide)⟩, p.2, fun _ => rfl⟩
+    · obtain ⟨p, ⟨hp, hk, x, hx, he⟩, hu⟩ := h z
+      refine ⟨emb p, ⟨⟨p, ⟨hp, hk⟩, rfl⟩, x, hx, ?_⟩, ?_⟩
+      · simpa [emb, rotMap, quarterTurn_eq, Nat.mod_eq_of_lt hk] using he
+      · rintro _ ⟨⟨q, ⟨hq, hqk⟩, rfl⟩, y, hy, heq⟩
+        have hq' : Covers P q z := ⟨hqk, y, hy, by
+          simpa [emb, rotMap, quarterTurn_eq, Nat.mod_eq_of_lt hqk] using heq⟩
+        exact congrArg emb (hu q ⟨hq, hq'⟩)
+  · rintro ⟨T, hT, h⟩
+    let toMap : ℕ × Cell → (Cell → Cell) := fun p =>
+      rotMap ⟨p.1 % 4, Nat.mod_lt _ (by decide)⟩ p.2
+    refine ⟨{p | p.1 < 4 ∧ toMap p ∈ T}, fun z => ?_⟩
+    obtain ⟨f, ⟨hf, x, hx, he⟩, hu⟩ := h z
+    obtain ⟨k, t, hft⟩ := hT hf
+    have hfeq : f = rotMap k t := funext hft
+    have hmem : (k.val, t) ∈ {p : ℕ × Cell | p.1 < 4 ∧ toMap p ∈ T} := by
+      refine ⟨k.isLt, ?_⟩
+      have : toMap (k.val, t) = f := by
+        rw [hfeq]; simp [toMap, Nat.mod_eq_of_lt k.isLt]
+      rwa [this]
+    refine ⟨(k.val, t), ⟨hmem, k.isLt, x, hx, ?_⟩, ?_⟩
+    · rw [← quarterTurn_eq, ← hft x]; exact he
+    · rintro ⟨l, u⟩ ⟨⟨hl, hlu⟩, _, y, hy, heq⟩
+      have hcov : ∃ p ∈ P, toMap (l, u) p = z :=
+        ⟨y, hy, by simpa [toMap, rotMap, quarterTurn_eq, Nat.mod_eq_of_lt hl] using heq⟩
+      have heqf : toMap (l, u) = f := hu (toMap (l, u)) ⟨hlu, hcov⟩
+      rw [hfeq] at heqf
+      have hpair := rotMap_inj heqf
+      have hkl : (⟨l % 4, Nat.mod_lt _ (by decide)⟩ : Fin 4) = k := congrArg Prod.fst hpair
+      have htu : u = t := congrArg Prod.snd hpair
+      have hlval : l = k.val := by
+        have := congrArg Fin.val hkl
+        simpa [Nat.mod_eq_of_lt hl] using this
+      exact Prod.ext hlval htu
+
+private theorem tiles_isometries_iff (P : Shape) :
+    FourKey.GridTiles P ↔ AbsTiles P AbsLatticeIsometries := by
+  constructor
+  · rintro ⟨chosen, h⟩
+    let emb : FourKey.Pose → (Cell → Cell) := fun r =>
+      isoMap r.1 ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩ r.2.2
+    refine ⟨emb '' {r | r ∈ chosen ∧ r.2.1 < 4}, ?_, fun z => ?_⟩
+    · rintro _ ⟨r, _, rfl⟩
+      exact ⟨r.1, ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩, r.2.2,
+        fun p => isoMap_eq_abs r.1 _ r.2.2 p⟩
+    · obtain ⟨r, ⟨hr, hk, x, hx, he⟩, hu⟩ := h z
+      refine ⟨emb r, ⟨⟨r, ⟨hr, hk⟩, rfl⟩, x, hx, ?_⟩, ?_⟩
+      · simpa [emb, isoMap, Nat.mod_eq_of_lt hk] using he
+      · rintro _ ⟨⟨q, ⟨hq, hqk⟩, rfl⟩, y, hy, heq⟩
+        have hq' : FourKey.cover P q z := ⟨hqk, y, hy, by
+          simpa [emb, isoMap, Nat.mod_eq_of_lt hqk] using heq⟩
+        exact congrArg emb (hu q ⟨hq, hq'⟩)
+  · rintro ⟨T, hT, h⟩
+    let toMap : FourKey.Pose → (Cell → Cell) := fun r =>
+      isoMap r.1 ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩ r.2.2
+    refine ⟨{r | r.2.1 < 4 ∧ toMap r ∈ T}, fun z => ?_⟩
+    obtain ⟨f, ⟨hf, x, hx, he⟩, hu⟩ := h z
+    obtain ⟨b, k, t, hft⟩ := hT hf
+    have hfeq : f = isoMap b k t := funext fun p => (hft p).trans (isoMap_eq_abs b k t p).symm
+    have hmem : (b, k.val, t) ∈ {r : FourKey.Pose | r.2.1 < 4 ∧ toMap r ∈ T} := by
+      refine ⟨k.isLt, ?_⟩
+      have : toMap (b, k.val, t) = f := by
+        rw [hfeq]; simp [toMap, Nat.mod_eq_of_lt k.isLt]
+      rwa [this]
+    refine ⟨(b, k.val, t), ⟨hmem, k.isLt, x, hx, ?_⟩, ?_⟩
+    · have := congrFun hfeq x
+      rw [← this]; exact he
+    · rintro ⟨c, l, u⟩ ⟨⟨hl, hlu⟩, _, y, hy, heq⟩
+      have hcov : ∃ p ∈ P, toMap (c, l, u) p = z :=
+        ⟨y, hy, by simpa [toMap, isoMap, Nat.mod_eq_of_lt hl] using heq⟩
+      have heqf : toMap (c, l, u) = f := hu (toMap (c, l, u)) ⟨hlu, hcov⟩
+      rw [hfeq] at heqf
+      have htriple := isoMap_inj heqf
+      have hbc : c = b := congrArg Prod.fst htriple
+      have hkl : (⟨l % 4, Nat.mod_lt _ (by decide)⟩ : Fin 4) = k :=
+        congrArg (fun x => x.2.1) htriple
+      have htu : u = t := congrArg (fun x => x.2.2) htriple
+      have hlval : l = k.val := by
+        have := congrArg Fin.val hkl
+        simpa [Nat.mod_eq_of_lt hl] using this
+      exact Prod.ext hbc (Prod.ext hlval htu)
+
+/-! ### Co-r.e. membership for lattice tilings with reflections -/
+
+private def dihedral (k : ℕ) (x : Cell) : Cell :=
+  FourKey.linear (decide (4 ≤ k)) (turns (k % 4) x)
+
+private def encodeGrid (s : Shape) : Input Cell :=
+  ([0], s.flatMap fun x =>
+    [((0, 0), x), ((1, 0), J x), ((2, 0), -x), ((3, 0), -J x),
+     ((4, 0), FourKey.linear true x), ((5, 0), FourKey.linear true (J x)),
+     ((6, 0), FourKey.linear true (-x)), ((7, 0), FourKey.linear true (-J x))])
+
+private theorem grid_candidate (s : Shape) (c : ℕ × Cell) :
+    c ∈ candidates (encodeGrid s) 0 ↔ c.1 < 8 ∧ ∃ x ∈ s, -dihedral c.1 x = c.2 := by
+  rcases c with ⟨k, d⟩
+  simp only [candidates, records, encodeGrid, List.mem_filterMap, List.mem_flatMap]
+  constructor
+  · rintro ⟨r, ⟨x, hx, hr⟩, h⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp at h <;> rcases h with ⟨rfl, rfl⟩ <;>
+      exact ⟨by decide, x, hx, by simp [dihedral, turns, FourKey.linear]⟩
+  · rintro ⟨hk, x, hx, rfl⟩
+    refine ⟨((k, 0), dihedral k x), ⟨x, hx, ?_⟩, by simp⟩
+    have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
+    rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [dihedral, turns, FourKey.linear]
+
+private def poseToIdx (r : FourKey.Pose) : ℕ × Cell :=
+  ((if r.1 then 4 else 0) + r.2.1, r.2.2)
+
+private def idxToPose (p : ℕ × Cell) : FourKey.Pose :=
+  (decide (4 ≤ p.1), p.1 % 4, p.2)
+
+private theorem idx_pose_left {r : FourKey.Pose} (hr : r.2.1 < 4) :
+    idxToPose (poseToIdx r) = r := by
+  rcases r with ⟨b, k, t⟩
+  cases b <;> simp only [idxToPose, poseToIdx, Bool.false_eq_true, ↓reduceIte, zero_add] <;>
+    ext <;> simp <;> omega
+
+private theorem grid_tiles_iff_tileable (s : Shape) :
+    FourKey.GridTiles s ↔ Tileable (encodeGrid s) := by
+  classical
+  let shift (z : Cell) (p : ℕ × Cell) : ℕ × Cell := (p.1, z + p.2)
+  have shift_cancel (z : Cell) (p : ℕ × Cell) : shift (-z) (shift z p) = p := by simp [shift]
+  have cand_iff (z : Cell) (p : ℕ × Cell) :
+      p ∈ candidates (encodeGrid s) 0 ↔
+        p.1 < 8 ∧ ∃ x ∈ s, (shift z p).2 + dihedral (shift z p).1 x = z := by
+    rw [grid_candidate]
+    simp only [shift, add_assoc, add_eq_left, neg_eq_iff_add_eq_zero, add_comm p.2]
+  constructor
+  · rintro ⟨chosen, h⟩
+    let chosen' : Set (ℕ × Cell) := poseToIdx '' {r | r ∈ chosen ∧ r.2.1 < 4}
+    refine ⟨fun k d => decide ((k, d) ∈ chosen'), ?_, ?_⟩
+    · intro r hr _ _
+      obtain ⟨x, _, hx⟩ := List.mem_flatMap.mp hr
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [encodeGrid]
+    rintro q hq z
+    have : q = 0 := by simpa [encodeGrid] using hq
+    subst q
+    obtain ⟨r, ⟨hr, hk, x, hx, he⟩, hu⟩ := h z
+    simp only [decide_eq_true_eq, cand_iff z]
+    refine ⟨shift (-z) (poseToIdx r), ?_, ?_⟩
+    · refine ⟨⟨?_, x, hx, ?_⟩, ?_⟩
+      · cases r.1 <;> simp [shift, poseToIdx] <;> omega
+      · have hdi : dihedral (poseToIdx r).1 x = FourKey.linear r.1 (turns r.2.1 x) := by
+          cases r.1 <;> simp [dihedral, poseToIdx, Nat.mod_eq_of_lt hk] <;>
+            try (rw [show (4 + r.2.1) % 4 = r.2.1 by omega]) <;>
+            simp [show ¬(4 ≤ r.2.1) by omega]
+        simpa [shift, poseToIdx, hdi] using he
+      · exact ⟨r, ⟨hr, hk⟩, by simp [shift, poseToIdx]⟩
+    · rintro p ⟨⟨hp8, y, hy, heq⟩, ⟨u, ⟨hu', huk⟩, hup⟩⟩
+      have hpu : idxToPose (shift z p) = u := by
+        rw [← hup]; exact idx_pose_left huk
+      have hcov : FourKey.cover s u z := by
+        refine ⟨huk, y, hy, ?_⟩
+        have hdi : dihedral (shift z p).1 y = FourKey.linear u.1 (turns u.2.1 y) := by
+          rw [← hpu]; rfl
+        have ht : (shift z p).2 = u.2.2 := by rw [← hup]; rfl
+        rw [← ht, ← hdi]; exact heq
+      have hur : u = r := hu u ⟨hu', hcov⟩
+      subst hur
+      have : shift z p = poseToIdx u := hup.symm
+      rw [← shift_cancel z p, this]
+  · rintro ⟨selected, _, h⟩
+    let chosen : Set FourKey.Pose := idxToPose '' {p | p.1 < 8 ∧ selected p.1 p.2 = true}
+    refine ⟨chosen, fun z => ?_⟩
+    obtain ⟨p, ⟨hp, hsel⟩, hu⟩ := h 0 (by simp [encodeGrid]) z
+    obtain ⟨hp8, x, hx, he⟩ := (cand_iff z p).mp hp
+    refine ⟨idxToPose (shift z p), ⟨⟨shift z p, ⟨hp8, hsel⟩, rfl⟩,
+      Nat.mod_lt _ (by decide), x, hx, he⟩, ?_⟩
+    rintro r ⟨⟨q, ⟨hq8, hqsel⟩, rfl⟩, _, y, hy, heq⟩
+    have he' : shift z (shift (-z) q) = q := by simp [shift]
+    have hcand : shift (-z) q ∈ candidates (encodeGrid s) 0 := by
+      rw [cand_iff z]
+      refine ⟨hq8, y, hy, ?_⟩
+      simpa [he', idxToPose, dihedral] using heq
+    have hsel' : selected (shift z (shift (-z) q)).1 (shift z (shift (-z) q)).2 = true := by
+      rw [he']; exact hqsel
+    have eq := hu (shift (-z) q) ⟨hcand, hsel'⟩
+    have : q = shift z p := by rw [← he', eq]
+    rw [this]
+
+private theorem encodeGrid_primrec : Primrec encodeGrid := by
+  have neg : Primrec (fun x : Cell => -x) :=
+    Primrec.pair (int_negate_primrec.comp Primrec.fst) (int_negate_primrec.comp Primrec.snd)
+  have j : Primrec J := Primrec.pair (int_negate_primrec.comp Primrec.snd) Primrec.fst
+  have lin : Primrec (FourKey.linear true) :=
+    Primrec.pair (int_negate_primrec.comp Primrec.fst) Primrec.snd
+  exact Primrec.pair (Primrec.const [0]) (Primrec.list_flatMap Primrec.id
+    (Primrec.list_cons.comp (Primrec.pair (Primrec.const (0, 0)) Primrec.snd)
+      (Primrec.list_cons.comp (Primrec.pair (Primrec.const (1, 0)) (j.comp Primrec.snd))
+        (Primrec.list_cons.comp (Primrec.pair (Primrec.const (2, 0)) (neg.comp Primrec.snd))
+          (Primrec.list_cons.comp (Primrec.pair (Primrec.const (3, 0)) ((neg.comp j).comp Primrec.snd))
+            (Primrec.list_cons.comp (Primrec.pair (Primrec.const (4, 0)) (lin.comp Primrec.snd))
+              (Primrec.list_cons.comp (Primrec.pair (Primrec.const (5, 0)) ((lin.comp j).comp Primrec.snd))
+                (Primrec.list_cons.comp (Primrec.pair (Primrec.const (6, 0)) ((lin.comp neg).comp Primrec.snd))
+                  (Primrec.list_cons.comp (Primrec.pair (Primrec.const (7, 0))
+                    ((lin.comp (neg.comp j)).comp Primrec.snd)) (Primrec.const []))))))))))
+
+private theorem gridTiles_coRE : LeanWang.CoREPred FourKey.GridTiles := by
+  have add : Primrec₂ (fun x y : Cell => x + y) := cell_add_primrec
+  have neg : Primrec (fun x : Cell => -x) :=
+    Primrec.pair (int_negate_primrec.comp Primrec.fst) (int_negate_primrec.comp Primrec.snd)
+  exact (LeanWang.REPred.comp (tileable_coRE add neg) encodeGrid_primrec.to_comp).of_eq
+    (fun s => not_congr (grid_tiles_iff_tileable s).symm)
+
+/-! ### Computability of central symmetry -/
+
+private theorem centrallySymmetric_iff_finite (P : Shape) :
+    AbsCentrallySymmetric P ↔
+      match P with
+      | [] => True
+      | p₀ :: _ => ∃ q ∈ P, ∀ p ∈ P, p₀ + q - p ∈ P := by
+  cases P with
+  | nil =>
+    simp [AbsCentrallySymmetric]
+  | cons p₀ rest =>
+    constructor
+    · rintro ⟨c, hc⟩
+      have hq : c - p₀ ∈ p₀ :: rest := (hc p₀).mpr (by simp)
+      refine ⟨c - p₀, hq, fun p hp => ?_⟩
+      have he : p₀ + (c - p₀) - p = c - p := by abel
+      rw [he]
+      exact (hc p).mpr hp
+    · rintro ⟨q, _, hq⟩
+      refine ⟨p₀ + q, fun p => ⟨fun hp => ?_, fun hp => hq p hp⟩⟩
+      have h1 := hq _ hp
+      have he : p₀ + q - (p₀ + q - p) = p := by abel
+      rwa [he] at h1
+
+private theorem centrallySymmetric_computable : ComputablePred AbsCentrallySymmetric := by
+  have hneg : Primrec (fun x : Cell => -x) :=
+    Primrec.pair (int_negate_primrec.comp Primrec.fst) (int_negate_primrec.comp Primrec.snd)
+  have hsub : Primrec₂ (fun a b : Cell => a - b) :=
+    (cell_add_primrec.comp Primrec.fst (hneg.comp Primrec.snd)).of_eq fun _ => by
+      simp [sub_eq_add_neg]
+  have hmem : PrimrecPred (fun x : Cell × Shape => x.1 ∈ x.2) :=
+    Periodic.member_pr Primrec.fst Primrec.snd
+  have hinner : PrimrecPred (fun x : Cell × Cell × Shape =>
+      ∀ p ∈ x.2.2, x.1 + x.2.1 - p ∈ x.2.2) := by
+    apply Certificate.PR.all (Primrec.snd.comp Primrec.snd)
+    exact hmem.comp (Primrec.pair
+      (hsub.comp (cell_add_primrec.comp (Primrec.fst.comp Primrec.snd)
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.snd))) Primrec.fst)
+      (Primrec.snd.comp (Primrec.snd.comp Primrec.snd)))
+  have houter : PrimrecPred (fun x : Cell × Shape =>
+      ∃ q ∈ x.2, ∀ p ∈ x.2, x.1 + q - p ∈ x.2) := by
+    apply Certificate.PR.ex Primrec.snd
+    exact hinner.comp (Primrec.pair (Primrec.fst.comp Primrec.snd)
+      (Primrec.pair Primrec.fst (Primrec.snd.comp Primrec.snd)))
+  have hhead : Primrec (fun P : Shape => P.headD (0, 0)) :=
+    (Primrec.option_getD.comp Primrec.list_head? (Primrec.const (0, 0))).of_eq fun P => by
+      cases P <;> rfl
+  have hnil : PrimrecPred (fun P : Shape => P = []) :=
+    Primrec.eq.comp Primrec.id (Primrec.const [])
+  have hpr : PrimrecPred AbsCentrallySymmetric := by
+    refine (hnil.or (houter.comp (Primrec.pair hhead Primrec.id))).of_eq fun P => ?_
+    rw [centrallySymmetric_iff_finite]
+    cases P <;> simp
+  exact hpr.computablePred
+
+private theorem coREPred_and_computable {α : Type} [Primcodable α] {p q : α → Prop}
+    (hp : ComputablePred p) (hq : LeanWang.CoREPred q) :
+    LeanWang.CoREPred (fun a => p a ∧ q a) := by
+  refine (hp.not.rePred.or hq).of_eq fun a => ?_
+  simp [not_and_or]
+
+/-! ### Main lattice theorems -/
+
+private theorem undecidable_of_coRE_hard {α : Type} [Primcodable α] {p : α → Prop}
+    (h : LeanWang.CoREHard p) : ¬ ComputablePred p := by
+  intro hc
+  have hre : LeanWang.CoREPred fun c : Nat.Partrec.Code => ¬ (Nat.Partrec.Code.eval c 0).Dom :=
+    (Partrec.dom_re (Nat.Partrec.Code.eval_part.comp Computable.id (Computable.const 0))).of_eq
+      fun _ => by simp
+  have hcomp := ComputablePred.computable_of_manyOneReducible (h _ hre) hc
+  exact ComputablePred.halting_problem 0 (by simpa using hcomp.not)
+
+private theorem central_reduction_lattice (motions : Set (AbsPoint → AbsPoint))
+    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    ∃ f : Source.Input → Shape, Computable f ∧ ∀ i,
+      AbsCentrallySymmetric (f i) ∧ (Source.Problem i ↔ AbsTiles (f i) motions) := by
+  obtain ⟨f, hf, hok⟩ := Mask.symmetric_reduction
+  rcases hm with rfl | rfl
+  · refine ⟨f, hf, fun i => ?_⟩
+    obtain ⟨hiff, _, hsym⟩ := hok i
+    exact ⟨⟨(1, 1), hsym⟩, hiff.trans (tiles_quarterTurns_iff _)⟩
+  · refine ⟨fun i => FourKey.replace (f i), FourKey.replace_pr.to_comp.comp hf, fun i => ?_⟩
+    obtain ⟨hiff, _, hsym⟩ := hok i
+    exact ⟨⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
+      hiff.trans ((FourKey.correct _).trans (tiles_isometries_iff _))⟩
+
+theorem tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
+    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    LeanWang.CoREComplete fun P : AbsPrototile => AbsTiles P motions := by
+  refine ⟨?_, ?_⟩
+  · rcases hm with rfl | rfl
+    · exact tiles_coRE.of_eq fun P => not_congr (tiles_quarterTurns_iff P)
+    · exact gridTiles_coRE.of_eq fun P => not_congr (tiles_isometries_iff P)
+  · obtain ⟨f, hf, hok⟩ := central_reduction_lattice motions hm
+    intro α _ p hp
+    exact (source_hard p hp).trans ⟨f, hf, fun i => (hok i).2⟩
+
+theorem tiling_undecidable (motions : Set (AbsPoint → AbsPoint))
+    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    ¬ ComputablePred fun P : AbsPrototile => AbsTiles P motions :=
+  undecidable_of_coRE_hard (tiling_coRE_complete motions hm).2
+
+theorem central_tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
+    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsTiles P motions := by
+  refine ⟨coREPred_and_computable centrallySymmetric_computable
+      (tiling_coRE_complete motions hm).1, ?_⟩
+  obtain ⟨f, hf, hok⟩ := central_reduction_lattice motions hm
+  intro α _ p hp
+  exact (source_hard p hp).trans ⟨f, hf, fun i =>
+    ⟨fun hi => ⟨(hok i).1, (hok i).2.mp hi⟩, fun h => (hok i).2.mpr h.2⟩⟩
+
+theorem central_tiling_undecidable (motions : Set (AbsPoint → AbsPoint))
+    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    ¬ ComputablePred fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsTiles P motions :=
+  undecidable_of_coRE_hard (central_tiling_coRE_complete motions hm).2
+
+/-! ### Aperiodic centrally symmetric tile (even with reflections) -/
+
+private theorem period_zsmul {P : Set FourKey.Pose} {u : Cell}
+    (hu : ∀ b k t, (b, k, t + u) ∈ P ↔ (b, k, t) ∈ P) (n : ℤ) (b : Bool) (k : ℕ) (t : Cell) :
+    (b, k, t + (n * u.1, n * u.2)) ∈ P ↔ (b, k, t) ∈ P := by
+  induction n using Int.induction_on generalizing t with
+  | zero => simp
+  | succ m ih =>
+    have he : t + (((m : ℤ) + 1) * u.1, ((m : ℤ) + 1) * u.2) =
+        (t + ((m : ℤ) * u.1, (m : ℤ) * u.2)) + u := by
+      ext <;> dsimp <;> ring
+    rw [he, hu, ih]
+  | pred m ih =>
+    have he : t + ((-(m : ℤ) - 1) * u.1, (-(m : ℤ) - 1) * u.2) + u =
+        t + ((-(m : ℤ)) * u.1, (-(m : ℤ)) * u.2) := by
+      ext <;> dsimp <;> ring
+    rw [← hu, he, ih]
+
+private theorem recover_independent {s : Shape}
+    (h : AbsDoublyPeriodic (FourKey.replace s) AbsLatticeIsometries) :
+    Periodic.Independent s := by
+  obtain ⟨T, u, v, ⟨hTsub, hT⟩, huT, hvT, hdet⟩ := h
+  let toMap : FourKey.Pose → (Cell → Cell) := fun r =>
+    isoMap r.1 ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩ r.2.2
+  let P₀ : Set FourKey.Pose := {r | r.2.1 < 4 ∧ toMap r ∈ T}
+  have hExact₀ : FourKey.Exact (FourKey.replace s) P₀ := by
+    intro z
+    obtain ⟨f, ⟨hf, x, hx, he⟩, hu⟩ := hT z
+    obtain ⟨b, k, t, hft⟩ := hTsub hf
+    have hfeq : f = isoMap b k t := funext fun p => (hft p).trans (isoMap_eq_abs b k t p).symm
+    have hmem : (b, k.val, t) ∈ P₀ := by
+      refine ⟨k.isLt, ?_⟩
+      have : toMap (b, k.val, t) = f := by
+        rw [hfeq]; simp [toMap, Nat.mod_eq_of_lt k.isLt]
+      rwa [this]
+    refine ⟨(b, k.val, t), ⟨hmem, k.isLt, x, hx, ?_⟩, ?_⟩
+    · have := congrFun hfeq x
+      rw [← this]; exact he
+    · rintro ⟨c, l, u'⟩ ⟨⟨hl, hlu⟩, _, y, hy, heq⟩
+      have hcov : ∃ p ∈ FourKey.replace s, toMap (c, l, u') p = z :=
+        ⟨y, hy, by simpa [toMap, isoMap, Nat.mod_eq_of_lt hl] using heq⟩
+      have heqf : toMap (c, l, u') = f := hu (toMap (c, l, u')) ⟨hlu, hcov⟩
+      rw [hfeq] at heqf
+      have htriple := isoMap_inj heqf
+      have hbc : c = b := congrArg Prod.fst htriple
+      have hkl : (⟨l % 4, Nat.mod_lt _ (by decide)⟩ : Fin 4) = k :=
+        congrArg (fun x => x.2.1) htriple
+      have htu : u' = t := congrArg (fun x => x.2.2) htriple
+      have hlval : l = k.val := by
+        have := congrArg Fin.val hkl
+        simpa [Nat.mod_eq_of_lt hl] using this
+      exact Prod.ext hbc (Prod.ext hlval htu)
+  have hP₀_per (w : Cell) (hw : ∀ f, (fun p => f p + w) ∈ T ↔ f ∈ T) :
+      ∀ b k t, (b, k, t + w) ∈ P₀ ↔ (b, k, t) ∈ P₀ := by
+    intro b k t
+    have hshift : toMap (b, k, t + w) = fun p => toMap (b, k, t) p + w := by
+      funext p; simp [toMap, isoMap]; abel
+    simp only [P₀, Set.mem_setOf_eq, hshift, hw]
+  have hu₀ := hP₀_per u huT
+  have hv₀ := hP₀_per v hvT
+  obtain ⟨⟨b₀, k₀, t₀⟩, ⟨hp₀, hc₀⟩, _⟩ := hExact₀ 0
+  have norm : ∃ (P₁ : Set FourKey.Pose) (u₁ v₁ : Cell) (k₁ : ℕ) (t₁ : Cell),
+      FourKey.Exact (FourKey.replace s) P₁ ∧
+      (false, k₁, t₁) ∈ P₁ ∧ FourKey.cover (FourKey.replace s) (false, k₁, t₁) 0 ∧
+      (∀ b k t, (b, k, t + u₁) ∈ P₁ ↔ (b, k, t) ∈ P₁) ∧
+      (∀ b k t, (b, k, t + v₁) ∈ P₁ ↔ (b, k, t) ∈ P₁) ∧
+      u₁.1 * v₁.2 - u₁.2 * v₁.1 ≠ 0 := by
+    cases b₀ with
+    | false => exact ⟨P₀, u, v, k₀, t₀, hExact₀, hp₀, hc₀, hu₀, hv₀, hdet⟩
+    | true =>
+      let P₁ := FourKey.reflect '' P₀
+      have hExact₁ : FourKey.Exact (FourKey.replace s) P₁ := by
+        intro z
+        let x := FourKey.linear true z
+        have ex : FourKey.linear true x = z := by simp [x, FourKey.linear]
+        rw [← ex]
+        obtain ⟨r, ⟨hr, e⟩, hu⟩ := hExact₀ x
+        refine ⟨_, ⟨⟨_, hr, rfl⟩, (FourKey.mirrored _ _ _).mpr e⟩, ?_⟩
+        rintro _ ⟨⟨w, hw, rfl⟩, e'⟩
+        exact congrArg FourKey.reflect (hu w ⟨hw, (FourKey.mirrored _ _ _).mp e'⟩)
+      have hper₁ (w : Cell) (hw : ∀ b k t, (b, k, t + w) ∈ P₀ ↔ (b, k, t) ∈ P₀) :
+          ∀ b k t, (b, k, t + FourKey.linear true w) ∈ P₁ ↔ (b, k, t) ∈ P₁ := by
+        intro b k t
+        have lin_add (a c : Cell) : FourKey.linear true (a + c) =
+            FourKey.linear true a + FourKey.linear true c := by
+          simp [FourKey.linear, Prod.ext_iff]; omega
+        have lin_inv (a : Cell) : FourKey.linear true (FourKey.linear true a) = a := by
+          simp [FourKey.linear]
+        have mem_iff (b' k' t') : (b', k', t') ∈ P₁ ↔ (!b', k', FourKey.linear true t') ∈ P₀ := by
+          constructor
+          · rintro ⟨⟨c, l, r⟩, hcr, heq⟩
+            simp [FourKey.reflect, Prod.ext_iff] at heq
+            rcases heq with ⟨rfl, rfl, rfl⟩
+            simpa [lin_inv] using hcr
+          · intro hmem
+            refine ⟨(!b', k', FourKey.linear true t'), hmem, ?_⟩
+            simp [FourKey.reflect, lin_inv]
+        rw [mem_iff, mem_iff, lin_add, lin_inv]
+        exact hw (!b) k (FourKey.linear true t)
+      have hc₁ : FourKey.cover (FourKey.replace s) (false, k₀, FourKey.linear true t₀) 0 := by
+        have e := (FourKey.mirrored _ _ _).mpr hc₀
+        rw [show FourKey.linear true 0 = 0 by simp [FourKey.linear, Prod.ext_iff]] at e
+        exact e
+      have hdet₁ : (FourKey.linear true u).1 * (FourKey.linear true v).2 -
+          (FourKey.linear true u).2 * (FourKey.linear true v).1 ≠ 0 := by
+        simp [FourKey.linear]; intro h; apply hdet; linarith
+      exact ⟨P₁, FourKey.linear true u, FourKey.linear true v, k₀, FourKey.linear true t₀,
+        hExact₁, ⟨_, hp₀, rfl⟩, hc₁, hper₁ u hu₀, hper₁ v hv₀, hdet₁⟩
+  obtain ⟨P₁, u₁, v₁, k₁, t₁, hExact₁, hp₁, hc₁, hu₁, hv₁, hdet₁⟩ := norm
+  obtain ⟨hk₁, x₁, hx₁, _⟩ := (FourKey.cover_iff _ _ _).mp hc₁
+  let a := (FourKey.anchor (false, k₁, t₁) x₁).2
+  have ha : (false, a) ∈ FourKey.pieces s P₁ := ⟨_, hp₁, hk₁, x₁, hx₁, rfl⟩
+  let Q : Set Periodic.Placement := FourKey.embed a ⁻¹' P₁
+  refine ⟨Q, u₁, v₁, ?_, ?_, ?_, hdet₁⟩
+  · intro w
+    obtain ⟨⟨b, l, u'⟩, hu', hl, y, hy, he⟩ := FourKey.grid (FourKey.layout hExact₁) ha w
+    have hb : b = false := (Prod.mk.inj he).1
+    subst b
+    let p : Periodic.Placement := (l, w - turns l y)
+    have ep : FourKey.embed a p = (false, l, u') := by
+      simp [FourKey.embed, p, FourKey.anchor, FourKey.linear, FourKey.mirror,
+        FourKey.scale, Prod.ext_iff] at he ⊢
+      omega
+    have hp' : p ∈ Q := ep.symm ▸ hu'
+    have hc' : Covers s p w := ⟨hl, y, hy, sub_add_cancel _ _⟩
+    refine ⟨p, ⟨hp', hc'⟩, ?_⟩
+    rintro q ⟨hq, hq'⟩
+    exact FourKey.embed_inj a ((hExact₁ _).unique ⟨hq, FourKey.common a hq'⟩ ⟨hp', FourKey.common a hc'⟩)
+  · intro k x
+    change FourKey.embed a (k, x + u₁) ∈ P₁ ↔ FourKey.embed a (k, x) ∈ P₁
+    have he : FourKey.embed a (k, x + u₁) =
+        (false, k, (a + FourKey.scale x + FourKey.adjust k) + (30 * u₁.1, 30 * u₁.2)) := by
+      simp [FourKey.embed, FourKey.scale, Prod.ext_iff]; omega
+    rw [he]
+    exact period_zsmul hu₁ 30 false k (a + FourKey.scale x + FourKey.adjust k)
+  · intro k x
+    change FourKey.embed a (k, x + v₁) ∈ P₁ ↔ FourKey.embed a (k, x) ∈ P₁
+    have he : FourKey.embed a (k, x + v₁) =
+        (false, k, (a + FourKey.scale x + FourKey.adjust k) + (30 * v₁.1, 30 * v₁.2)) := by
+      simp [FourKey.embed, FourKey.scale, Prod.ext_iff]; omega
+    rw [he]
+    exact period_zsmul hv₁ 30 false k (a + FourKey.scale x + FourKey.adjust k)
+
+theorem aperiodic_tile :
+    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeQuarterTurns ∧
+      ¬ AbsDoublyPeriodic P AbsLatticeIsometries := by
+  obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
+  refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
+    (tiles_quarterTurns_iff _).mp ((FourKey.proper s).mp htiles),
+    fun hd => hno (recover_independent hd)⟩
+
+/-! ### Tiling `ℝ²` by Euclidean motions -/
+
+noncomputable section
+
+private def half : AbsRealPoint := WithLp.toLp 2 ![((1 : ℝ) / 2), (1 / 2)]
+
+private def toPlane (x : AbsRealPoint) : FourKey.Plane := (x 0, x 1)
+private def ofPlane (z : FourKey.Plane) : AbsRealPoint := WithLp.toLp 2 ![z.1, z.2]
+
+private theorem toPlane_ofPlane (z : FourKey.Plane) : toPlane (ofPlane z) = z := by
+  rcases z with ⟨a, b⟩
+  rfl
+
+private theorem ofPlane_toPlane (x : AbsRealPoint) : ofPlane (toPlane x) = x := by
+  ext i
+  fin_cases i <;> rfl
+
+private def conjFrame (f : AbsMotion) : FourKey.Frame where
+  toFun z := toPlane (f (ofPlane z + half) - half)
+  invFun z := toPlane (f.symm (ofPlane z + half) - half)
+  left_inv z := by simp [ofPlane_toPlane]
+  right_inv z := by simp [ofPlane_toPlane]
+  continuous_toFun := by
+    have hcont : Continuous (fun z : FourKey.Plane => f (ofPlane z + half) - half) := by
+      have hof : Continuous ofPlane := by
+        refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 => ℝ)).comp ?_
+        refine continuous_pi fun i => ?_
+        fin_cases i
+        · simpa using continuous_fst
+        · simpa using continuous_snd
+      exact (f.continuous.comp (hof.add continuous_const)).sub continuous_const
+    exact ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0).comp hcont).prodMk
+      ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 1).comp hcont)
+  continuous_invFun := by
+    have hcont : Continuous (fun z : FourKey.Plane => f.symm (ofPlane z + half) - half) := by
+      have hof : Continuous ofPlane := by
+        refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 => ℝ)).comp ?_
+        refine continuous_pi fun i => ?_
+        fin_cases i
+        · simpa using continuous_fst
+        · simpa using continuous_snd
+      exact (f.symm.continuous.comp (hof.add continuous_const)).sub continuous_const
+    exact ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0).comp hcont).prodMk
+      ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 1).comp hcont)
+
+private theorem conjFrame_inj : Function.Injective conjFrame := by
+  intro f g h
+  apply AffineIsometryEquiv.ext
+  intro x
+  have h1 := congrArg (fun k : FourKey.Frame => k (toPlane (x - half))) h
+  simp only [conjFrame, Homeomorph.coe_mk, Equiv.coe_fn_mk, ofPlane_toPlane, sub_add_cancel] at h1
+  have h2 := congrArg ofPlane h1
+  simp only [ofPlane_toPlane] at h2
+  exact sub_left_inj.mp h2
+
+private theorem conjFrame_rigid (f : AbsMotion) : FourKey.Rigid (conjFrame f) := by
+  let e₀ : AbsRealPoint := ofPlane (1, 0)
+  let e₁ : AbsRealPoint := ofPlane (0, 1)
+  let L := f.linearIsometryEquiv
+  let v₀ := L e₀
+  let v₁ := L e₁
+  have inner_eq (x y : AbsRealPoint) :
+      inner ℝ x y = x 0 * y 0 + x 1 * y 1 := by
+    rw [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [mul_comm]
+  have h00 : (v₀ 0)^2 + (v₀ 1)^2 = 1 := by
+    have h := L.inner_map_map e₀ e₀
+    rw [inner_eq, inner_eq] at h
+    have : e₀ 0 = 1 ∧ e₀ 1 = 0 := ⟨rfl, rfl⟩
+    nlinarith [h, this.1, this.2]
+  have h11 : (v₁ 0)^2 + (v₁ 1)^2 = 1 := by
+    have h := L.inner_map_map e₁ e₁
+    rw [inner_eq, inner_eq] at h
+    have : e₁ 0 = 0 ∧ e₁ 1 = 1 := ⟨rfl, rfl⟩
+    nlinarith [h, this.1, this.2]
+  have h01 : v₀ 0 * v₁ 0 + v₀ 1 * v₁ 1 = 0 := by
+    have h := L.inner_map_map e₀ e₁
+    rw [inner_eq, inner_eq] at h
+    have h0 : e₀ 0 = 1 ∧ e₀ 1 = 0 := ⟨rfl, rfl⟩
+    have h1 : e₁ 0 = 0 ∧ e₁ 1 = 1 := ⟨rfl, rfl⟩
+    nlinarith [h, h0.1, h0.2, h1.1, h1.2]
+  obtain ⟨M, _, hM⟩ := FourKey.orthogonal (a := (f half - half) 0) (b := (f half - half) 1)
+    h00 h11 h01
+  refine ⟨M, Homeomorph.ext fun z => ?_⟩
+  rw [hM z]
+  have hdecomp : ofPlane z = z.1 • e₀ + z.2 • e₁ := by
+    ext i
+    fin_cases i <;> simp [ofPlane, e₀, e₁]
+  have hf : f (ofPlane z + half) - half = (f half - half) + (z.1 • v₀ + z.2 • v₁) := by
+    have hv := f.map_vadd half (ofPlane z)
+    simp only [vadd_eq_add] at hv
+    rw [add_comm (ofPlane z) half, hv]
+    change (L (ofPlane z) + f half) - half = _
+    rw [hdecomp, map_add, map_smul, map_smul]
+    abel
+  change toPlane (f (ofPlane z + half) - half) = _
+  rw [hf]
+  simp only [toPlane, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  ext <;> dsimp <;> ring
+
+private theorem solid_iff (P : Shape) (x : AbsRealPoint) :
+    x ∈ AbsSolid P ↔ toPlane (x - half) ∈ FourKey.solid P := by
+  constructor
+  · rintro ⟨p, hp, h0l, h0u, h1l, h1u⟩
+    refine ⟨p, hp, ?_, ?_⟩
+    · change |(x 0 - (1 : ℝ) / 2) - (p.1 : ℝ)| ≤ 1 / 2
+      rw [abs_le]; constructor <;> linarith
+    · change |(x 1 - (1 : ℝ) / 2) - (p.2 : ℝ)| ≤ 1 / 2
+      rw [abs_le]; constructor <;> linarith
+  · rintro ⟨p, hp, h0, h1⟩
+    change |(x 0 - (1 : ℝ) / 2) - (p.1 : ℝ)| ≤ 1 / 2 at h0
+    change |(x 1 - (1 : ℝ) / 2) - (p.2 : ℝ)| ≤ 1 / 2 at h1
+    rw [abs_le] at h0 h1
+    exact ⟨p, hp, by linarith, by linarith, by linarith, by linarith⟩
+
+private theorem conjFrame_image (f : AbsMotion) (P : Shape) (x : AbsRealPoint) :
+    x ∈ f '' AbsSolid P ↔ toPlane (x - half) ∈ conjFrame f '' FourKey.solid P := by
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    refine ⟨toPlane (y - half), (solid_iff P y).mp hy, ?_⟩
+    simp [conjFrame, ofPlane_toPlane]
+  · rintro ⟨z, hz, hzx⟩
+    refine ⟨ofPlane z + half, (solid_iff P _).mpr (by simpa [toPlane_ofPlane] using hz), ?_⟩
+    have h1 := congrArg ofPlane hzx
+    simp only [conjFrame, Homeomorph.coe_mk, Equiv.coe_fn_mk, ofPlane_toPlane] at h1
+    exact sub_left_inj.mp h1
+
+private theorem realTiles_iff_planeTiles (P : Shape) (motions : Set AbsMotion) :
+    AbsRealTiles P motions ↔ FourKey.PlaneTiles (conjFrame '' motions) P := by
+  let φ : AbsRealPoint → FourKey.Plane := fun x => toPlane (x - half)
+  let ψ : FourKey.Plane → AbsRealPoint := fun z => ofPlane z + half
+  have hφ_mp : MeasureTheory.MeasurePreserving φ MeasureTheory.volume MeasureTheory.volume := by
+    have h1 := MeasureTheory.measurePreserving_sub_right
+      (MeasureTheory.volume : MeasureTheory.Measure AbsRealPoint) half
+    have h2 := MeasureTheory.PiLp.volume_preserving_ofLp (Fin 2)
+    have h3 := MeasureTheory.volume_preserving_finTwoArrow ℝ
+    exact (h3.comp (h2.comp h1))
+  have hψ_mp : MeasureTheory.MeasurePreserving ψ MeasureTheory.volume MeasureTheory.volume := by
+    have h1 := (MeasureTheory.volume_preserving_finTwoArrow ℝ).symm
+    have h2 := MeasureTheory.PiLp.volume_preserving_toLp (Fin 2)
+    have h3 := MeasureTheory.measurePreserving_add_right
+      (MeasureTheory.volume : MeasureTheory.Measure AbsRealPoint) half
+    have he : ψ = (fun x : AbsRealPoint => x + half) ∘
+        (WithLp.toLp 2) ∘ (Equiv.finTwoArrow (α := ℝ)).symm := by
+      funext z; rcases z with ⟨a, b⟩; ext i; fin_cases i <;> rfl
+    rw [he]
+    exact h3.comp (h2.comp h1)
+  constructor
+  · rintro ⟨T, hT, hae⟩
+    refine ⟨conjFrame '' T, ?_, ?_⟩
+    · rintro _ ⟨f, hf, rfl⟩
+      exact ⟨conjFrame_rigid f, ⟨f, hT hf, rfl⟩⟩
+    · filter_upwards [hψ_mp.quasiMeasurePreserving.ae hae] with z hz
+      obtain ⟨f, ⟨hf, hfx⟩, hu⟩ := hz
+      have hφψ : φ (ψ z) = z := by simp [φ, ψ, toPlane_ofPlane]
+      refine ⟨conjFrame f, ⟨⟨f, hf, rfl⟩, ?_⟩, ?_⟩
+      · rw [← hφψ]; exact (conjFrame_image f P (ψ z)).mp hfx
+      · rintro _ ⟨⟨g, hg, rfl⟩, hgx⟩
+        rw [← hφψ] at hgx
+        exact congrArg conjFrame (hu g ⟨hg, (conjFrame_image g P (ψ z)).mpr hgx⟩)
+  · rintro ⟨F, hF, hae⟩
+    let T : Set AbsMotion := conjFrame ⁻¹' F ∩ motions
+    refine ⟨T, Set.inter_subset_right, ?_⟩
+    filter_upwards [hφ_mp.quasiMeasurePreserving.ae hae] with x hx
+    obtain ⟨g, ⟨hg, hgx⟩, hu⟩ := hx
+    obtain ⟨_, f, hfm, rfl⟩ := hF g hg
+    refine ⟨f, ⟨⟨hg, hfm⟩, (conjFrame_image f P x).mpr hgx⟩, ?_⟩
+    rintro f' ⟨⟨hf'F, _⟩, hfx'⟩
+    exact conjFrame_inj (hu (conjFrame f') ⟨hf'F, (conjFrame_image f' P x).mp hfx'⟩)
+
+private def quarterLinear (k : Fin 4) : AbsRealPoint ≃ₗᵢ[ℝ] AbsRealPoint where
+  toFun x := WithLp.toLp 2 ![
+    match k with | 0 => x 0 | 1 => -x 1 | 2 => -x 0 | 3 => x 1,
+    match k with | 0 => x 1 | 1 => x 0 | 2 => -x 1 | 3 => -x 0]
+  invFun x := WithLp.toLp 2 ![
+    match k with | 0 => x 0 | 1 => x 1 | 2 => -x 0 | 3 => -x 1,
+    match k with | 0 => x 1 | 1 => -x 0 | 2 => -x 1 | 3 => x 0]
+  left_inv x := by ext i; fin_cases k <;> fin_cases i <;> simp
+  right_inv x := by ext i; fin_cases k <;> fin_cases i <;> simp
+  map_add' x y := by ext i; fin_cases k <;> fin_cases i <;> simp <;> ring
+  map_smul' r x := by ext i; fin_cases k <;> fin_cases i <;> simp <;> ring
+  norm_map' x := by
+    simp only [PiLp.norm_eq_of_L2, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
+    fin_cases k <;> simp [add_comm]
+
+private def latticeMotion (k : Fin 4) (t : Cell) : AbsMotion :=
+  (AffineIsometryEquiv.constVAdd ℝ AbsRealPoint (ofPlane (t.1, t.2))).comp
+    (quarterLinear k).toAffineIsometryEquiv
+
+private theorem latticeMotion_mem (k : Fin 4) (t : Cell) :
+    latticeMotion k t ∈ AbsLatticeRotations := by
+  refine ⟨k, t, fun x => ?_⟩
+  fin_cases k <;>
+    simp [latticeMotion, quarterLinear, ofPlane, AffineIsometryEquiv.constVAdd_apply,
+      sub_eq_add_neg, add_comm]
+
+private theorem admitsGrid_of_subset {motions : Set AbsMotion}
+    (hm : AbsLatticeRotations ⊆ motions) :
+    FourKey.AdmitsGrid (conjFrame '' motions) := by
+  intro k hk t
+  let kf : Fin 4 := ⟨k, hk⟩
+  let t' : Cell := match kf with
+    | 0 => t
+    | 1 => (t.1 + 1, t.2)
+    | 2 => (t.1 + 1, t.2 + 1)
+    | 3 => (t.1, t.2 + 1)
+  refine ⟨latticeMotion kf t', hm (latticeMotion_mem kf t'), ?_⟩
+  apply Homeomorph.ext
+  intro z
+  rw [FourKey.frame_formula]
+  have hk_eq : k = kf.val := rfl
+  rw [hk_eq]
+  fin_cases kf <;>
+    simp only [conjFrame, latticeMotion, quarterLinear, ofPlane, toPlane, half, t',
+      Homeomorph.coe_mk, Equiv.coe_fn_mk, AffineIsometryEquiv.coe_comp, Function.comp_apply,
+      LinearIsometryEquiv.coe_toAffineIsometryEquiv, LinearIsometryEquiv.coe_mk,
+      LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
+      AffineIsometryEquiv.constVAdd_apply, vadd_eq_add, PiLp.add_apply, PiLp.sub_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Int.cast_add, Int.cast_one] <;>
+    ext <;> dsimp <;> ring
+
+theorem real_tiling_coRE_hard (motions : Set AbsMotion)
+    (hm : AbsLatticeRotations ⊆ motions) :
+    LeanWang.CoREHard fun P : AbsPrototile => AbsRealTiles P motions := by
+  obtain ⟨f, hf, hok⟩ := Mask.symmetric_reduction
+  intro α _ p hp
+  refine (source_hard p hp).trans
+    ⟨fun i => FourKey.replace (f i), FourKey.replace_pr.to_comp.comp hf, fun i => ?_⟩
+  exact (hok i).1.trans
+    ((FourKey.euclidean (admitsGrid_of_subset hm) (f i)).trans
+      (realTiles_iff_planeTiles _ motions).symm)
+
+theorem real_tiling_undecidable (motions : Set AbsMotion)
+    (hm : AbsLatticeRotations ⊆ motions) :
+    ¬ ComputablePred fun P : AbsPrototile => AbsRealTiles P motions :=
+  undecidable_of_coRE_hard (real_tiling_coRE_hard motions hm)
+
+theorem central_real_tiling_coRE_hard (motions : Set AbsMotion)
+    (hm : AbsLatticeRotations ⊆ motions) :
+    LeanWang.CoREHard fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsRealTiles P motions := by
+  obtain ⟨f, hf, hok⟩ := Mask.symmetric_reduction
+  intro α _ p hp
+  refine (source_hard p hp).trans
+    ⟨fun i => FourKey.replace (f i), FourKey.replace_pr.to_comp.comp hf, fun i => ?_⟩
+  have hsym : AbsCentrallySymmetric (FourKey.replace (f i)) :=
+    ⟨(59, 59), FourKey.central (c := (1, 1)) (hok i).2.2⟩
+  have hiff : Source.Problem i ↔ AbsRealTiles (FourKey.replace (f i)) motions :=
+    (hok i).1.trans ((FourKey.euclidean (admitsGrid_of_subset hm) (f i)).trans
+      (realTiles_iff_planeTiles _ motions).symm)
+  exact ⟨fun hi => ⟨hsym, hiff.mp hi⟩, fun h => hiff.mpr h.2⟩
+
+theorem central_real_tiling_undecidable (motions : Set AbsMotion)
+    (hm : AbsLatticeRotations ⊆ motions) :
+    ¬ ComputablePred fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsRealTiles P motions :=
+  undecidable_of_coRE_hard (central_real_tiling_coRE_hard motions hm)
+
+end
+
+end OneTile.AbstractBridge
