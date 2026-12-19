@@ -120,7 +120,8 @@
   chiral four-key replacement gadget to force a common lattice grid and
   orientation under arbitrary Euclidean motions.
   This contrasts sharply with translational monotiling in $\Z^2$ and $\R^2$,
-  which is decidable and always admits a periodic tiling.
+  which is decidable and always admits a periodic tiling whenever a tiling
+  exists.
 
 : tcolorbox[colback=figblue!6!white,colframe=figblue!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
   This paper (`paper.texlish`) is the *human half* of a
@@ -228,9 +229,9 @@ of Berger's undecidable Wang tiling problem [[Berger]],
 which works in 2D but requires arbitrarily many prototiles.
 With translations alone in 2D, Ollinger [[Ollinger]] reduced the number of
 prototiles to a constant (11), which was improved through a sequence of papers
-[[YangTen,YangNine,YZEight,YZSeven,YZConvex,KimPlane,YZFour]]
-to 3 by the MIT--ULB CompGeom Group [[Trominoes]]
-and most recently to 2 by Yang and Shen [[YangShen]].
+to 5 connected polyominoes [[YangTen,YangNine,YZEight,YZSeven,YZConvex,KimPlane]]
+and, allowing disconnected tiles, to 4 [[YZFour]], 3 by the MIT--ULB CompGeom
+Group [[Trominoes]], and most recently 2 by Yang and Shen [[YangShen]].
 In 3D, translational tiling undecidability progressed from 6 prototiles
 [[YangSix]] to 3 [[YangThree,Trominoes]], 2 [[Kim]], and finally
 1 connected polycube by Demaine and Langerman [[DemaineLangerman2026]].
@@ -324,7 +325,7 @@ prototiles, **1**, completing the classification of every entry in both
     \rowcolor{bgred}\cellcolor{white}%
     11 & \cellcolor{bggreen}R ($\downarrow$) & co-RE-c [[Ollinger]] ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
     \rowcolor{bgred}\cellcolor{white}%
-    $n$ & \cellcolor{bggreen}R [[GTUndecidable]] & co-RE-c [[Berger,Golomb]] ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
+    $n$ & \cellcolor{bggreen}R [[GTTwoTiles]] & co-RE-c [[Berger,Golomb]] ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
     \bottomrule
   \end{tabularx}
   \caption: Complexity of tiling the whole integer lattice by translations only,
@@ -354,15 +355,18 @@ two linearly independent translation vectors.
   reflections are also allowed.
   %
   Tiling $\R^2$ with a single nonempty finite (possibly disconnected)
-  polyomino, using any set of Euclidean motions containing all translations
-  and quarter-turns, is co-RE-hard, and hence undecidable.
+  polyomino, using any set of Euclidean motions containing all lattice
+  translations and quarter-turns
+  ($\{x \mapsto u + J^k x : u \in \Z^2,\, k \in \{0,1,2,3\}\}$),
+  is co-RE-hard, and hence undecidable.
   With translations and rotations (optionally with reflections), the problem
   is co-RE-complete.
   %
-  In all cases, the prototile can be taken centrally symmetric, and there
-  exists such a centrally symmetric prototile that admits a tiling by
-  translates and quarter-turns, yet admits no fully periodic tiling even under
-  arbitrary Euclidean motions (including reflections).
+  In all cases, the prototile can be taken centrally symmetric (and
+  disconnected), and there exists such a centrally symmetric disconnected
+  prototile that admits a tiling by translates and quarter-turns, yet admits no
+  fully periodic tiling even under arbitrary Euclidean motions (including
+  reflections).
 
 ***Co-RE*** is the complexity class of decision problems whose "no" instances
 can be recognized in finite time by an algorithm (Turing machine).
@@ -462,10 +466,11 @@ section structure of the companion AI half (`slop.pdf`):
    Each test $T \in \calR$ is lifted to $\Z^2$ (together with two slightly
    perturbed lifts whose differences enforce $\ker\pi$-periodicity) and placed
    in a formal $J$-orbit of lifts $L_i$ with $L_{Ji} = J L_i$.
-   For a sufficiently large even modulus $m$, we partition the $m^2$ residue
-   classes modulo $m$ into disjoint sets $W_i$ that are equivariant under the
-   free affine quarter-turn $D(w) = Jw + (1,0)$ (so $W_{Ji} = D W_i$) and
-   satisfy the difference-covering property
+   For a sufficiently large even modulus $m$, we partition a system of integer
+   representatives of the $m^2$ residue classes modulo $m$ into disjoint sets
+   $W_i$ that are equivariant under the free affine quarter-turn
+   $D(w) = Jw + (1,0)$ (so $W_{Ji} = D W_i$) and satisfy the integer
+   difference-covering property
    $([-m,m]^2 \cap \Z^2) \setminus m\Z^2 \subset W_i - W_i$.
    Existence is proved by the probabilistic method, so a valid partition is
    found computably by exhaustive search.
@@ -543,7 +548,7 @@ section structure of the companion AI half (`slop.pdf`):
      $\delta \mapsto (e_\delta^a, e_\delta^b \pm \rho_\delta^b)$ are bijections,
      allowing inversion under every rotation.
    * *Second private digit for position seeds:* A position seed varies $\xi$ or
-     $\eta$ using sheared position offsets $U = Lv$, $W = Lw' + [Z - v]_L$.
+     $\eta$ using sheared record coordinates $U = Lv$, $W = Lw' + [Z - v]_L$.
      Under a $90^\circ$ rotation, the active and dummy coordinates swap roles,
      which breaks the ordinary seed inversion.
      We therefore give each position seed a paired private square in physical
@@ -564,7 +569,8 @@ section structure of the companion AI half (`slop.pdf`):
    bar partition has all cuts congruent modulo $3$, incompatible with a
    nonconstant $q$-periodic output).
    Testing triples of consecutive $P$-values forces $P(\xi) = \epsilon_1 \xi + c_1$
-   and then $X(x) = \epsilon_1 x + X(0)$, and analogously for $Q$ and $Y$.
+   (and analogously for $Q$), and testing mixed $(P,X)$ predicates then forces
+   $X(x) = \epsilon_1 x + X(0)$ (and analogously for $Y$).
    Finally, membership indicators for the projections of each prescribed bar
    orbit are multiplied at dedicated bar vertices and transmitted to a common
    vertex; the respecting bar tiling at that vertex decodes directly into a
@@ -595,18 +601,18 @@ section structure of the companion AI half (`slop.pdf`):
    allowing arbitrary angles, real translations, and reflections), we split
    each copy into its constituent copies of $\Omega(T)$ and normalize one
    constituent copy to be $\Omega(T)$ by a single global Euclidean isometry.
-   Any copy covering a generic interior point of a unit-width neck must fit
-   inside a coordinate-aligned strip of width $1$, which forces its rotation
-   matrix to be a signed permutation and aligns its transverse translation to
-   an integer.
+   The unit square of the covering copy containing a generic interior point of
+   a unit-width neck must fit inside a coordinate-aligned strip of width $1$,
+   which forces that copy's rotation matrix to be a signed permutation and
+   aligns its transverse translation to an integer.
    A connected-interior monopoly argument inside the chamber then pins its
    axial translation to an integer and forces it to fill the entire $16$-square
    chamber as a single cut component.
-   Because the $4 \times 3$ chamber attaches asymmetrically to the neck, it has
-   trivial symmetry group even under reflections, so key recognition forces the
-   neighboring copy to occupy the exact grid neighbor $-30 n_i + \Omega(T)$
-   with a *proper* quarter-turn orientation (no reflection relative to the
-   initial copy).
+   Because the $16$-square chamber (the $4 \times 3$ box together with its
+   asymmetrically attached four-square neck) has trivial symmetry group even
+   under reflections, key recognition forces the neighboring copy to occupy the
+   exact grid neighbor $-30 n_i + \Omega(T)$ with a *proper* quarter-turn
+   orientation (no reflection relative to the initial copy).
    Iterating across all four neighbors forces every constituent copy onto the
    $30\Z^2$ grid with proper quarter-turn orientations, collapsing the
    Euclidean tiling back to a lattice tiling of $\Z^2$ by translates and
@@ -669,13 +675,14 @@ section structure of the companion AI half (`slop.pdf`):
       {key $30n_0 + D_0$};
     \node[font=\scriptsize, text=figblue!85!black, below=1pt] at (10,0)
       {recess $D_0$};
-  \caption: The $30 \times 30$ chiral four-key replacement tile $T$ ($900$ unit
-    squares). Each of the four recesses $D_i$ (white) is translated by $30 n_i$
-    to form a protruding key (orange), yielding a fundamental domain for
-    $30\Z^2$ that is invariant under $90^\circ$ rotation $J_{30}$ but has no
-    reflection symmetry. Any Euclidean tiling by copies of $\Omega(T)$ is
-    forced onto a single $30\Z^2$ grid with all copies sharing the same
-    chirality and differing only by quarter-turns.
+  \caption: The chiral four-key replacement tile $T$ ($900$ unit squares;
+    $30 \times 30$ fundamental square, $46 \times 46$ bounding box). Each of
+    the four recesses $D_i$ (white) is translated by $30 n_i$ to form a
+    protruding key (orange), yielding a fundamental domain for $30\Z^2$ that is
+    invariant under $90^\circ$ rotation $J_{30}$ but has no reflection
+    symmetry. Any Euclidean tiling by copies of $\Omega(T)$ is forced onto a
+    single Euclidean image of the $30\Z^2$ grid with all copies sharing the
+    same chirality and differing only by quarter-turns.
   @=fig:chiral-gadget
 
 # Formal Verification in Lean @=sec:lean
