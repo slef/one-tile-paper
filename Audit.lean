@@ -229,3 +229,8 @@ run_cmd do
 #check QuarterTurns.Mask.undecidable_of_source
 #print axioms QuarterTurns.Mask.central_of_source
 #check QuarterTurns.Mask.central_of_source
+#print axioms QuarterTurns.central_reduction
+#check QuarterTurns.central_reduction
+#print axioms QuarterTurns.central_promise_of_source
+#print axioms QuarterTurns.FourKey.proper_of_source
+#print axioms QuarterTurns.FourKey.all_of_source

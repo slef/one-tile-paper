@@ -32,4 +32,4 @@ import QuarterTurns.PlaneOutput
 import QuarterTurns.Directional
 import QuarterTurns.KeyCounts
 import QuarterTurns.CircuitRead
-import QuarterTurns.MaskReduction
+import QuarterTurns.Promise

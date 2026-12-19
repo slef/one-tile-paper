@@ -31,6 +31,9 @@ reflections. See the [technical draft](slop.texlish) and the
   reduction is also available as `Mask.source_tiles`. Theorems
   `Mask.complete_of_source`, `Mask.undecidable_of_source` and
   `Mask.central_of_source` take only `LeanWang.CoREHard Source.Problem`.
+* [central_reduction](QuarterTurns/Promise.lean) reduces the source problem
+  to any total predicate agreeing with tilability on these nonempty
+  centrally symmetric shapes. Its values on other inputs are irrelevant.
 * [Circuit.reduction](QuarterTurns/CircuitReduction.lean) proves
   `Source.Problem ≤₀ Circuit.Problem` using the primitive-recursive
   `Rectangles.encode`. The finite circuit has two coordinate vertices,
@@ -146,6 +149,36 @@ axioms or dependencies outside propext, Classical.choice and Quot.sound.
 It prints the circuit and numerical reductions, the conditional
 conclusions and the hypotheses of the guarded compiler. An axiom check
 does not discharge theorem hypotheses.
+
+### Checking the reduction from orientation drawings
+
+An alternative build starts with the same pinned revision in a generated
+directory under `.lake/straight`. [The preparation script](scripts/straight_source.py)
+uses Lake's package override for this build only. It makes five changes.
+
+* In `CompletionIGuardedDupData`, prove that the 536 offsets are strictly
+  ordered, then derive that the placements are distinct. This replaces a
+  quadratic duplicate check with a check of consecutive offsets.
+* Use the clause gadget's sorted-merge proofs for the four smaller
+  boundary gadgets. Check their exclusion certificates in groups of up
+  to twelve nodes using `TrominoFiniteListExclusion.check_of_prefix`.
+* Split the first five batches of 16-node checks for the copy and
+  clause gadgets into pairs. [Prefix.lean](scripts/Prefix.lean) proves
+  that adjacent checks compose without changing any node's child indices.
+* Use [Wiring.lean](scripts/Wiring.lean) to check groups of nodes in
+  each of the nine circuits. Neighbor lookups use the full node list.
+* In `CompletionSquareNetwork`, import the Boolean network directly and
+  omit the theorems connecting it to geometric L-tromino bricks. The
+  I-tromino proof uses only the grid operations, Boolean network and seam
+  equations from this file. The I-tromino geometry remains necessary.
+
+The preparation script leaves the dependency checkout untouched. The
+alternate build checks the same drawing reduction theorem.
+
+```sh
+python3 scripts/straight_source.py
+LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build QuarterTurns.Orientation
+```
 
 ## From finite existence to computability
 
@@ -732,6 +765,13 @@ of primes, labels and representatives made by the existence proof.
   The proof gives no practical bound on the search time or tile size.
 
 ## Source hardness
+
+[Orientation](QuarterTurns/Orientation.lean) connects the upstream
+drawing compiler to `Mask.symmetric_reduction`. It supplies a computable
+map from periodic orthogonal drawings to nonempty centrally symmetric
+tiles. For every well-formed drawing, orientability is equivalent to
+tilability of the output. This intermediate theorem can be checked with
+`lake build QuarterTurns.Orientation` before building the Wang reduction.
 
 The source theorem is
 `LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard` in
