@@ -59,12 +59,11 @@ theorem realize : Pass a b X Y v (graph P j) := by
       (spin (turn X Y v) k) (ignore_turns X Y v (ignore_graph P j) k g)
 
 omit [DecidableEq J] in
-theorem decode [Fintype J] {E : Set (Space (ZMod p) (ZMod q) (∀ i, K i))}
-    (h : Pass a b X Y v E) :
+theorem decode_plain [Fintype J] {E : Set (Space (ZMod p) (ZMod q) (∀ i, K i))}
+    (plain : ∀ i, Exact E (fun x : ↥(tests a b (∀ i, K i) i) => x.val)) :
     ∃ base : Exact E (offsets (fun _ : Unit => 0) 0),
       (∀ s k, (output base (s,k)).1 = (output base (0,k)).1) ∧
       ∃ j, Symbol.Uses (fun k => (output base (0,k)).1) j := by
-  have plain (i) : Exact E (fun x : ↥(tests a b (∀ i, K i) i) => x.val) := h i 0
   have fixed (g : ZMod p × ZMod q) : Exact E (ignoreOffsets g) := by
     apply of_image
     · exact Channel.injective (fun _ _ _ => Subsingleton.elim _ _) _
@@ -79,5 +78,13 @@ theorem decode [Fintype J] {E : Set (Space (ZMod p) (ZMod q) (∀ i, K i))}
   refine ⟨base,(ignores base).mp fixed,force a b base fixed ?_⟩
   apply of_image (line_inj _)
   exact plain none
+
+omit [DecidableEq J] in
+theorem decode [Fintype J] {E : Set (Space (ZMod p) (ZMod q) (∀ i, K i))}
+    (h : Pass a b X Y v E) :
+    ∃ base : Exact E (offsets (fun _ : Unit => 0) 0),
+      (∀ s k, (output base (s,k)).1 = (output base (0,k)).1) ∧
+      ∃ j, Symbol.Uses (fun k => (output base (0,k)).1) j :=
+  decode_plain a b (fun i => h i 0)
 
 end QuarterTurns.Ordinary

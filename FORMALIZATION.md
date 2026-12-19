@@ -1,18 +1,26 @@
 # Quarter-turn tiling in Lean
 
-This is a partial formalization of [the research draft](quarter-turns.pdf).
-Lean checks the co-RE upper bound, a computable reduction from periodic
-straight-tromino completion to the circuit in Section 5, and the final
-reduction from quotient tests to one tile. **Compiling the circuit into
-quotient tests remains open.** Undecidability and the existence of a
+This is a partial formalization of the [technical draft](slop.texlish).
+See also the [paper overview](paper.texlish).
+Lean checks the lattice co-RE upper bound, a computable reduction from periodic
+straight-tromino completion to the circuit in Section 5, a compiler for
+ordinary variables on a background quotient, and the final reduction
+from quotient tests to one tile. It also checks the four-key reduction
+from lattice quarter-turn tilings to tilings of the real plane by
+arbitrary rotations, with or without reflections. **The full circuit still needs a
+background construction and an effective test enumeration.**
+Undecidability and the existence of a
 centrally symmetric tile that tiles without admitting any doubly periodic
 tiling are conditional on that step and the upstream hardness theorem.
 
 | From | To | Lean status |
 | --- | --- | --- |
 | Periodic straight-tromino completion | Circuit with comparison lines and respecting bar tilings | Proved |
-| Circuit | Simultaneous quotient tests with a bar partition | Open |
+| Circuit | Background tests with ordinary variables and seed rules | Open |
+| Background tests with ordinary variables and seed rules | Simultaneous quotient tests with a bar partition | Equivalence proved, effective enumeration open |
 | Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
+| Lattice quarter-turn tilings | All eight lattice orientations after four-key replacement | Proved |
+| Lattice quarter-turn tilings | Almost-everywhere tilings of the real plane after the same replacement | Proved |
 
 ## Main statements
 
@@ -25,6 +33,13 @@ tiling are conditional on that step and the upstream hardness theorem.
   `Circuit.change_axes` allows other address alphabets and admissible
   position primes. [Circuit.realization](QuarterTurns/AxisData.lean)
   supplies comparison tables on prime axes for the canonical labels.
+* [Copies.combine](QuarterTurns/CompiledTile.lean) gives one nonempty
+  centrally symmetric tile for each instance of the labelled background
+  problem described below. `Copies.one_tile` states the equivalence for
+  the specific assembled tile. `Copies.numerical` applies to any lists
+  representing the compiled tests. `Copies.program` takes a computable
+  membership program with a proof that its answers describe those tests.
+  The existence theorem alone gives no uniform algorithm.
 * [Rectangles.reduction](QuarterTurns/Rectangles.lean) proves
   `Source.Problem ≤₀ Rectangles.Problem`. A rectangle is a product of
   two sets of residues read from the projections of a list of points.
@@ -61,6 +76,16 @@ tiling are conditional on that step and the upstream hardness theorem.
 
 ### Geometric statements
 
+* [FourKey.euclidean](QuarterTurns/Euclidean.lean) proves
+  `Tiles s ↔ PlaneTiles allowed (replace s)` for every finite shape
+  and every collection of allowed rigid motions containing the lattice
+  translations and quarter-turns. The replacement is primitive recursive.
+  `proper_motions` and `all_motions` give the two many-one reductions.
+* [FourKey.output_correct](QuarterTurns/PlaneOutput.lean) applies this
+  construction to the numerical compiler. Its output is nonempty and
+  centrally symmetric about (59/2,59/2). `FourKey.promise` states the
+  conditional undecidability result even for a total algorithm required
+  to be correct only on shapes with that symmetry and nonemptiness.
 * [Batch.combine](QuarterTurns/Combine.lean) starts with a finite quotient
   of the lattice compatible with a quarter-turn, a nonempty family of
   nonempty finite tests and a positive bar spacing. It constructs a
@@ -271,6 +296,81 @@ imports the development.
   to a period-zero instance. The encoding and the bit predicate are
   primitive recursive.
 
+## Compiling ordinary variables
+
+The input to [Copies.Labeled](QuarterTurns/BundlePlanes.lean) is a
+background group W × D. The basic offsets are (w(b),d) for every
+window index b and every output d in D. At a target x in W a solution
+selects one index b and one output. The corresponding source point
+in W is x − w(b). The labelled problem requires all of the following.
+
+* The background passes its basic test and all rotations of the given
+  additional tests.
+* At each source point the ordinary variables take a tuple of values
+  satisfying a prescribed relation. The variables can have different
+  finite alphabets.
+* A seed rule designates a variable, one of its values, a projection
+  of the background output and a family of input shifts. The variable
+  ignores these shifts. Whenever it has the designated value, the
+  projected seed output is constant across the shifted targets.
+  Both the projection and the shifts have to respect rotation.
+* On each bar plane there is a tiling respecting the window index, the
+  background output and the entire tuple of symbols read at the selected
+  source point.
+
+[Copies.compile](QuarterTurns/Compiled.lean) eliminates the ordinary
+variables and rules. Its output uses a single set in an enlarged group
+and a finite family of nonempty offset sets when the background and
+rule indices are finite and the original tests are nonempty. The proof
+allows an extra condition on each bar tiling, such as a prescribed
+period. The following steps are checked in Lean.
+
+1. [Monitor](QuarterTurns/Monitor.lean) lifts a test to an arbitrary
+   surjective projection of the output group. Free offsets account for
+   all the other outputs. The lifted equation is equivalent to the local
+   equation on every input slice. [MonitorTurns](QuarterTurns/MonitorTurns.lean)
+   handles the common translation of the windows under rotation.
+   [ShiftFamily](QuarterTurns/ShiftFamily.lean) and
+   [JointExclusion](QuarterTurns/JointExclusion.lean) check invariances
+   and forbidden tuples through all four rotations.
+2. [OrdinaryData](QuarterTurns/OrdinaryData.lean) assigns prime clock
+   and private digits. [Bundle](QuarterTurns/Bundle.lean) embeds the
+   individual coordinates in one product. [BundleTests](QuarterTurns/BundleTests.lean)
+   shows that every choice of active labels in a passing cover satisfies
+   the pointwise relation. [BundleFamily](QuarterTurns/BundleFamily.lean)
+   lists the tests independently of the solution.
+3. [Extension](QuarterTurns/Extension.lean) preserves every old test
+   when new channels are added. In reverse it recovers a solution on
+   any fixed slice of the new inputs. [BundleAttach](QuarterTurns/BundleAttach.lean)
+   attaches the ordinary output functions at the selected source.
+4. [BundleCopies](QuarterTurns/BundleCopies.lean) uses one copy of each
+   variable for each ordered pair of background points, including pairs
+   of equal points. This larger choice of copy set allows a single tuple
+   of private digits to separate all symbols across the entire quotient.
+   [BundleSlice](QuarterTurns/BundleSlice.lean) proves that targets
+   selecting the same record read the same symbols. The decoder uses
+   one fixed slice for every bar plane and every seed rule.
+5. [Gate](QuarterTurns/Gate.lean) proves the two-channel exclusion by
+   constructing a collision when both channels are active.
+   [SeedRule](QuarterTurns/SeedRule.lean) enforces the independence of
+   the two observations, and [RuleTransfer](QuarterTurns/RuleTransfer.lean)
+   transfers each conditional restriction in both directions.
+6. [ManySquares](QuarterTurns/ManySquares.lean) and
+   [BundleLayer](QuarterTurns/BundleLayer.lean) construct the lattice
+   quotient for any finite number of channels. They choose pairwise
+   coprime prime moduli avoiding the background modulus and verify
+   the action of a physical quarter-turn on each pair of coordinates.
+   [ScaleLayer](QuarterTurns/ScaleLayer.lean) rescales the old quotient
+   by the inverse of the spacing multiplier. [Enlarged](QuarterTurns/Enlarged.lean)
+   proves that the original bar-plane positions are unchanged.
+
+For the one-tile conclusion the background must be a stable layer
+whose rotation acts separately on W and D. The target positions along
+the scaled lattice steps must have zero D coordinate. These are explicit
+hypotheses of [Copies.combine](QuarterTurns/CompiledTile.lean). The
+construction uses classical finite enumerations to assign primes and
+arrange the exclusion cycle.
+
 ## From the source to the circuit
 
 * [Triples](QuarterTurns/Triples.lean) builds bar partitions from
@@ -307,6 +407,80 @@ imports the development.
   gives every address axis ten distinct further indices. Prime lookup
   from the numerical tag is computable.
 
+## The four-key reduction
+
+[FourKey](QuarterTurns/FourKey.lean) moves each cell of a 30 by 30
+square by a multiple of 30 in each coordinate. The four recesses in
+Section 6 become the four protruding keys. The resulting shape has
+900 distinct pixels, is invariant under rotation about (29/2,29/2)
+by a quarter-turn, and has exactly one representative in every residue
+class modulo 30. Replacing a cell x by a copy at 30x therefore takes a
+lattice tiling to a lattice tiling. The converse needs rigidity.
+
+### A local check with four offsets per orientation
+
+The Lean proof uses a short overlap test in place of classifying
+components after removing a gate. Work in the coordinates of a fixed
+host tile. Consider a guest pixel meeting the open rectangle
+|x − 8| < 1/2, |y − 2| < 1/4. The walls on either side constrain the
+entire pixel to a strip of width one. The transverse row (a,b) of its
+orthogonal matrix satisfies |a| + |b| ≤ 1 and a² + b² = 1. Hence it
+is a signed coordinate vector. [NeckMotion](QuarterTurns/NeckMotion.lean)
+proves this for real motions. Quarter-turn symmetry leaves two cases,
+translation and translation after a vertical reflection.
+
+Write p for the guest pixel in its own coordinates after this rotation.
+Its center in the host coordinates differs from (8,2) by strictly less
+than one in each coordinate. If the guest also has a pixel at p plus an
+offset listed below, the open squares of that pixel and the corresponding
+host pixel overlap.
+
+| Orientation | Guest offsets | Host pixels |
+| --- | --- | --- |
+| Either | (−1,0), (1,0) | (7,2), (9,2) in either order |
+| Translation | (0,6), (1,2) | (8,8), (9,4) |
+| Reflection | (3,5), (3,2) | (5,7), (5,4) |
+
+[FourKey.checked](QuarterTurns/Neck.lean) checks all 900 choices of p by
+kernel reduction. Every reflected case overlaps. The only possible
+unreflected p is (8,32). The two side walls force zero horizontal shift.
+The guest pixels (8,37) and (9,35) against host pixels (8,8) and (9,4)
+force the vertical shift to be exactly −30, even for real translations.
+See [NeckAlignment](QuarterTurns/NeckAlignment.lean) and
+[Motion.neighbor](QuarterTurns/NeckHost.lean).
+
+### Recovering the original tiling
+
+[KeyGrid](QuarterTurns/KeyGrid.lean) propagates the lattice neighbor
+rule. [KeyReduction](QuarterTurns/KeyReduction.lean) normalizes one
+copy by reflecting the whole tiling if necessary, splits all placements
+into keys, and reads off the original lattice placements. This gives
+`Tiles s ↔ GridTiles (replace s)` with reflections allowed on the right.
+
+For the real plane, `PlaneTiles` requires exactly one covering placement
+at Lebesgue-almost every point. Each pixel is the closed unit square
+centered at its lattice point. [Rigid](QuarterTurns/Rigid.lean) checks
+changes of frame and [PixelFrame](QuarterTurns/PixelFrame.lean) checks
+how lattice frames transport closed squares. The theorem `orthogonal`
+derives the motion parameters from any two orthonormal matrix columns.
+
+Almost-everywhere uniqueness gives a dense set of uniquely covered
+points. [Mosaic](QuarterTurns/Mosaic.lean) uses density to split the
+parents into keys. Each key is contained in the closure of its open
+pixels, so no key can meet another's interior. In the coordinates of
+one key, [RealGrid](QuarterTurns/RealGrid.lean) forces a properly
+rotated key at every site of the grid. [RealRecovery](QuarterTurns/RealRecovery.lean)
+recovers a lattice tiling from those keys. To prove uniqueness at a
+site, it suffices to compare the two candidate parents' keys at that
+site. The argument does not require a separate classification of
+every other placement.
+
+In the forward direction, `thicken` discards the measure-zero set of
+pixel boundaries by rounding both real coordinates almost everywhere.
+This proves equivalence for existence. Transfer of two independent
+periods from real motions and the general co-RE upper bound for
+Euclidean tiling remain outside this formalization.
+
 ## Periodicity
 
 [Retention](QuarterTurns/Retention.lean) proves that any respecting
@@ -335,12 +509,16 @@ A sufficient remaining reduction is `Circuit.Problem ≤₀ Numerical.Problem`.
 Alternatively, one could compile only the circuits produced by
 `Rectangles.encode` and compose directly with the source reduction.
 
-1. Assemble the channels on one quotient. Realize the frame, guarded
-   invariances, defaults, position probes, comparison lines and symbol
-   constraints at every phase and rotation. Prove that the records on
-   that quotient yield all the hypotheses of the circuit decoder and
-   that one graph realizes the forward construction simultaneously.
-2. Prove computability of the full parameters and test memberships.
+1. Construct the background for the circuit. Combine the two position
+   squares, comparison lines and other seed channels with the frame
+   and defaults. Show how to enforce the restrictions that apply only
+   in the chosen frame. The current seed rules require a family of
+   directions closed under rotation. A test intended for only one
+   physical axis still needs its frame guard. Prove equivalence with
+   the circuit decoder and the simultaneous forward construction.
+2. Prove computability of the full parameters and test memberships,
+   including a uniform enumeration of the new channels and tests.
+   The interface in `Copies.program` accepts a correct enumeration.
    The numerical compiler handles subsequent search and tile assembly.
    Invalid periods can use `Numerical.impossible`.
 3. Apply the source hardness theorem

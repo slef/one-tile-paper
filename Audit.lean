@@ -85,3 +85,41 @@ run_cmd do
 #print axioms QuarterTurns.Channel.line_active
 #print axioms QuarterTurns.Ordinary.realize
 #print axioms QuarterTurns.Ordinary.decode
+#print axioms QuarterTurns.Monitor.slices
+#print axioms QuarterTurns.ShiftFamily.allowed
+#print axioms QuarterTurns.Bundle.decode
+#print axioms QuarterTurns.Bundle.Rule.recover
+#print axioms QuarterTurns.Bundle.Rule.supply
+#print axioms QuarterTurns.Copies.compile
+#print axioms QuarterTurns.Bundle.supply
+#print axioms QuarterTurns.Copies.quotient
+#print axioms QuarterTurns.Copies.one_tile
+#print axioms QuarterTurns.Copies.combine
+#check QuarterTurns.Copies.combine
+#print axioms QuarterTurns.Copies.numerical
+#print axioms QuarterTurns.Copies.program
+#check QuarterTurns.Copies.program
+#print axioms QuarterTurns.FourKey.area
+#print axioms QuarterTurns.FourKey.central
+#print axioms QuarterTurns.FourKey.checked
+#print axioms QuarterTurns.FourKey.Motion.neighbor
+#check QuarterTurns.FourKey.Motion.neighbor
+#print axioms QuarterTurns.FourKey.grid
+#print axioms QuarterTurns.FourKey.proper
+#print axioms QuarterTurns.FourKey.reduction
+#check QuarterTurns.FourKey.correct
+#check QuarterTurns.FourKey.reduction
+#print axioms QuarterTurns.FourKey.orthogonal
+#print axioms QuarterTurns.FourKey.Mosaic.grid
+#print axioms QuarterTurns.FourKey.recover_dense
+#print axioms QuarterTurns.FourKey.thicken
+#print axioms QuarterTurns.FourKey.euclidean
+#check QuarterTurns.FourKey.euclidean
+#print axioms QuarterTurns.FourKey.proper_motions
+#print axioms QuarterTurns.FourKey.all_motions
+#print axioms QuarterTurns.FourKey.output_shape
+#print axioms QuarterTurns.FourKey.output_comp
+#print axioms QuarterTurns.FourKey.output_correct
+#check QuarterTurns.FourKey.output_correct
+#print axioms QuarterTurns.FourKey.promise
+#check QuarterTurns.FourKey.promise
