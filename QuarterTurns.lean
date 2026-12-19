@@ -22,3 +22,8 @@ import QuarterTurns.Queries
 import QuarterTurns.Parameters
 import QuarterTurns.PositionTests
 import QuarterTurns.Rectangles
+import QuarterTurns.AxisData
+import QuarterTurns.Retention
+import QuarterTurns.PeriodicSearch
+import QuarterTurns.Separation
+import QuarterTurns.OrdinaryTests

@@ -61,3 +61,27 @@ run_cmd do
 #check QuarterTurns.Rectangles.reduction
 #print axioms QuarterTurns.Rectangles.undecidable
 #check QuarterTurns.Rectangles.undecidable
+#print axioms QuarterTurns.Probe.build
+#print axioms QuarterTurns.Probe.Valid.runs
+#print axioms QuarterTurns.Grid.iff_solution
+#print axioms QuarterTurns.BarVertex.tiling
+#print axioms QuarterTurns.Address.Network.implements
+#print axioms QuarterTurns.Circuit.reduction
+#check QuarterTurns.Circuit.reduction
+#print axioms QuarterTurns.Circuit.realization
+#check QuarterTurns.Circuit.realization
+#print axioms QuarterTurns.Retention.retained
+#print axioms QuarterTurns.Retention.periodic_completion
+#print axioms QuarterTurns.Periodic.doubly_re
+#print axioms QuarterTurns.Periodic.of_undecidable
+#check QuarterTurns.Periodic.of_undecidable
+#print axioms QuarterTurns.Circuit.undecidable
+#check QuarterTurns.Circuit.undecidable
+#print axioms QuarterTurns.Periodic.central_of_circuit
+#check QuarterTurns.Periodic.central_of_circuit
+#print axioms QuarterTurns.Channel.projected_relation
+#print axioms QuarterTurns.Channel.copies
+#print axioms QuarterTurns.Symbol.plane
+#print axioms QuarterTurns.Channel.line_active
+#print axioms QuarterTurns.Ordinary.realize
+#print axioms QuarterTurns.Ordinary.decode

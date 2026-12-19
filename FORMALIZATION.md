@@ -1,18 +1,30 @@
 # Quarter-turn tiling in Lean
 
 This is a partial formalization of [the research draft](quarter-turns.pdf).
-Lean checks the co-RE upper bound and the first and last computable
-many-one reductions in the proposed proof. **Undecidability and the
-aperiodicity corollary remain open in this development.**
+Lean checks the co-RE upper bound, a computable reduction from periodic
+straight-tromino completion to the circuit in Section 5, and the final
+reduction from quotient tests to one tile. **Compiling the circuit into
+quotient tests remains open.** Undecidability and the existence of a
+centrally symmetric tile that tiles without admitting any doubly periodic
+tiling are conditional on that step and the upstream hardness theorem.
 
 | From | To | Lean status |
 | --- | --- | --- |
-| Periodic straight-tromino completion | Bar tilings respecting periodic rectangles | Proved |
-| Bar tilings respecting periodic rectangles | Simultaneous quotient tests with a bar partition | Open |
+| Periodic straight-tromino completion | Circuit with comparison lines and respecting bar tilings | Proved |
+| Circuit | Simultaneous quotient tests with a bar partition | Open |
 | Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
 
 ## Main statements
 
+* [Circuit.reduction](QuarterTurns/CircuitReduction.lean) proves
+  `Source.Problem ≤₀ Circuit.Problem` using the primitive-recursive
+  `Rectangles.encode`. The finite circuit has two coordinate vertices,
+  a vertex for each coordinate test, a vertex per distinct bar orbit
+  description and one common vertex. Solutions include tilings of the
+  infinite plane. The circuit uses binary address coordinates.
+  `Circuit.change_axes` allows other address alphabets and admissible
+  position primes. [Circuit.realization](QuarterTurns/AxisData.lean)
+  supplies comparison tables on prime axes for the canonical labels.
 * [Rectangles.reduction](QuarterTurns/Rectangles.lean) proves
   `Source.Problem ≤₀ Rectangles.Problem`. A rectangle is a product of
   two sets of residues read from the projections of a list of points.
@@ -42,9 +54,10 @@ aperiodicity corollary remain open in this development.**
   pair of position channels. The same three finite sets of offsets work for
   each choice of activity pattern. The witness graph can change with the
   pattern and is shared by all twelve equations.
-* [Rectangles.undecidable](QuarterTurns/Rectangles.lean) displays both
-  outstanding hypotheses, the middle reduction and the upstream hardness
-  theorem.
+* [Circuit.undecidable](QuarterTurns/CircuitReduction.lean) and
+  [Periodic.central_of_circuit](QuarterTurns/PeriodicSearch.lean) display
+  both outstanding hypotheses. The latter requires no separate assumption
+  about preservation of periods by the missing reduction.
 
 ### Geometric statements
 
@@ -83,8 +96,9 @@ module-system warnings under this Lean release.
 [Audit.lean](Audit.lean) checks every theorem declaration in the imported
 QuarterTurns modules, including generated helpers. It fails on local
 axioms or dependencies outside propext, Classical.choice and Quot.sound.
-It prints the numerical reduction, the conditional undecidability theorem
-and the earlier geometric compiler interface. An axiom check does not discharge theorem hypotheses.
+It prints the circuit and numerical reductions, the two conditional
+conclusions and the earlier geometric compiler interface. An axiom check
+does not discharge theorem hypotheses.
 
 ## From finite existence to computability
 
@@ -174,8 +188,17 @@ imports the development.
 * [Channel](QuarterTurns/Channel.lean) derives the invariance and exclusion
   equations for a monitored direct factor of the quotient. Exclusion uses
   independence of the monitored outputs under the designated input shifts.
+  `batch_equation` allows repeated output offsets in clock tests.
   [Address](QuarterTurns/Address.lean) checks the four-edge paths, uniqueness
   of the assigned lines and transmission of a bit around a cycle.
+* [Forbidden](QuarterTurns/Forbidden.lean) realizes forbidden tuples as
+  exact-cover equations when the context and private digits are additive
+  projections with a common right inverse and each colour reads only its
+  own digits and the context. Excluding all nonconstant tuples forces
+  live copies to agree on a single label. [Separation](QuarterTurns/Separation.lean)
+  chooses private inputs that distinguish all differing symbol vectors
+  at once. The same bar tiling respects the decoded symbols and the other
+  seed outputs, with any given period unchanged.
 * [Frame](QuarterTurns/Frame.lean) checks the exclusion cycle, the existence
   of an active axis for a nonconstant frame, and the inactive perpendicular
   direction for the sum frame. [Symbol](QuarterTurns/Symbol.lean) proves
@@ -192,6 +215,15 @@ imports the development.
   the multiplicities, and forces activity from uniform counts.
   [Slots](QuarterTurns/Slots.lean) proves the block-size arithmetic
   and bijectivity of the shared permutation.
+* [Ordinary](QuarterTurns/Ordinary.lean) proves activity from the batch
+  equation for ordinary and auxiliary lines under the specified colour
+  dependence. It inverts the chosen ordinary digit while retaining the
+  others. [OrdinaryTurns](QuarterTurns/OrdinaryTurns.lean) and
+  [Ignore](QuarterTurns/Ignore.lean) handle rotations of the clock and
+  invariance tests. [OrdinaryTests](QuarterTurns/OrdinaryTests.lean)
+  packages the local tests as nonempty finite sets. `Ordinary.realize`
+  uses one graph for all four rotations. `Ordinary.decode` recovers
+  clock independence and at least one active label from those tests.
 * [Blocks](QuarterTurns/Blocks.lean), [Position](QuarterTurns/Position.lean)
   and [Window](QuarterTurns/Window.lean) verify block inversion, both even
   and odd position batches, sliding-window phase independence and the
@@ -239,26 +271,79 @@ imports the development.
   to a period-zero instance. The encoding and the bit predicate are
   primitive recursive.
 
+## From the source to the circuit
+
+* [Triples](QuarterTurns/Triples.lean) builds bar partitions from
+  disjoint triples. [Probe](QuarterTurns/Probe.lean) realizes the run
+  test using both position seeds and decodes it using just one fixed
+  choice of their companion digits. [Coordinates](QuarterTurns/Coordinates.lean)
+  combines the selectors, intervals and mixed windows. Each axis is
+  recovered up to a sign and a translation.
+* [Move](QuarterTurns/Move.lean) transports bar tilings through signed
+  coordinate changes or transposition. [Grid](QuarterTurns/Grid.lean)
+  recovers the rectangle membership vector from the two axes and the
+  common vertex. Both steps preserve any square period of the input
+  tiling.
+* [Lines](QuarterTurns/Lines.lean) assigns activity throughout the product
+  of address axes, including unused lines. [Routing](QuarterTurns/Routing.lean)
+  routes each Boolean wire along two directed paths of four edges.
+  Comparisons force equality of the bits at its ends. The forward proof
+  constructs respecting planes at intermediate and unused addresses too.
+* [Requests](QuarterTurns/Requests.lean) and [Circuit](QuarterTurns/Circuit.lean)
+  specify the actual vertices and wires. Each bar vertex sees the column
+  and row bits separately and sends their conjunction to the common
+  vertex. Thus it needs a tiling respecting both bits. For the generated
+  orbits [BarVertex](QuarterTurns/BarVertex.lean) constructs such a tiling
+  by aligning parallel triples with the prescribed bar. This step uses
+  divisibility of the period by three. The reduction starts from the
+  source problem because arbitrary rectangle lists need not come with
+  these separate tilings.
+* [Comparison](QuarterTurns/Comparison.lean) proves local inversion of
+  the comparison tables and shows that their outputs depend on the
+  transmitted bits only at the two endpoints. [ComparisonPlanes](QuarterTurns/ComparisonPlanes.lean)
+  supplies one tiling per address respecting those outputs for all
+  private inputs and clocks. [AxisIndex](QuarterTurns/AxisIndex.lean)
+  reserves the first fourteen primes for the two position pairs and
+  gives every address axis ten distinct further indices. Prime lookup
+  from the numerical tag is computable.
+
+## Periodicity
+
+[Retention](QuarterTurns/Retention.lean) proves that any respecting
+tiling for the generated rectangles already contains the prescribed
+bars. A bar meeting a prescribed one has all its cells in that orbit.
+Their combined span is at most four, while the period is at least six,
+so all three cells belong to the same copy. This yields a periodic
+completion directly when the respecting tiling has a square period.
+
+There is also a shorter route to the existential corollary.
+[PeriodTable](QuarterTurns/PeriodTable.lean) checks a finite table of
+placements in one period square. Uniqueness compares the full displacements
+of candidate tiles so that overlapping periodic copies are detected even
+when their origins agree modulo the period. [PeriodicSearch](QuarterTurns/PeriodicSearch.lean)
+proves that this check is primitive recursive and that having a tiling
+with two independent periods is recursively enumerable. If every tileable
+output of a computable reduction had such a tiling, positive and negative
+instances would both be recursively enumerable. Post's theorem would
+then give a decision procedure. Applying this argument to the numerical
+compiler preserves central symmetry. The conclusion excludes two
+independent periods. It makes no claim about a single period.
+
 ## Missing construction
 
-The remaining local goal is `Rectangles.Problem ≤₀ Numerical.Problem`.
-It suffices to generate the numerical data for each rectangle list and
-prove equivalence. The general [Compiler](QuarterTurns/Compiler.lean) interface
-is still available. A proof via the numerical reduction bypasses its
-classical choices of representatives and lifts.
+A sufficient remaining reduction is `Circuit.Problem ≤₀ Numerical.Problem`.
+Alternatively, one could compile only the circuits produced by
+`Rectangles.encode` and compose directly with the source reduction.
 
-1. Assemble the full list of channels, seed prescriptions, symbols,
-   defaults, offsets and run tests on one graph. Prove simultaneous
-   correctness at every phase and rotation. Use the recovered coordinates
-   to decode a bar tiling respecting the full rectangle membership vector.
-2. Prove computability of the input parameters and test memberships
-   for that family. Invalid rectangle periods can use
-   `Numerical.impossible`. The numerical compiler handles the subsequent
-   search and tile assembly.
+1. Assemble the channels on one quotient. Realize the frame, guarded
+   invariances, defaults, position probes, comparison lines and symbol
+   constraints at every phase and rotation. Prove that the records on
+   that quotient yield all the hypotheses of the circuit decoder and
+   that one graph realizes the forward construction simultaneously.
+2. Prove computability of the full parameters and test memberships.
+   The numerical compiler handles subsequent search and tile assembly.
+   Invalid periods can use `Numerical.impossible`.
 3. Apply the source hardness theorem
    LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard from
    [the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/6d5b36c15cec6cb18d30137b7f1c7fb92ea24332/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
    The default build leaves this source theorem as an explicit premise.
-4. For the aperiodicity corollary, carry periods from the respecting
-   bar planes through the final coordinate changes and reinsertion of
-   prescribed bars, and connect to the upstream aperiodic instance.

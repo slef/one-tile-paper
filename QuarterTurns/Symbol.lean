@@ -59,9 +59,9 @@ variable {W : Type}
 
 /-- Copy (u,v) is dedicated to separating the pair of positions u,v.
 Different private types for different copies are allowed. -/
-theorem separate (S : W → J) (D : W × W → J → Type)
+theorem separate {Out : W × W → Type} (S : W → J) (D : W × W → J → Type)
     [∀ i j, Nonempty (D i j)]
-    (c : ∀ i : W × W, W → ((j : J) → D i j) → Y)
+    (c : ∀ i : W × W, W → ((j : J) → D i j) → Out i)
     (spec : ∀ i w l, Uses (c i w) l ↔ l = S w) :
     ∃ k : ∀ i j, D i j, ∀ u v, (∀ i, c i u (k i) = c i v (k i)) → S u = S v := by
   classical

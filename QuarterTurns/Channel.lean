@@ -37,15 +37,20 @@ theorem basic (h : Exact S (offsets w 0)) (z : G) (b : B) (p : P) :
   · rintro ⟨rfl,rfl⟩
     simpa [offsets,output] using he
 
-theorem member (h : Exact S (offsets w 0)) (f : P → G) (z : G) (y : P) (b : B) (e : P) :
-    (z,y) - offsets w f (b,e) ∈ S ↔
-      b = (record h (z-f e)).1 ∧ e + output h (z-f e) = y := by
-  change (z-(w b+f e),y-e) ∈ S ↔ _
+/-- The output offsets of a clock test can repeat. The index of
+the batch also records the input offset. -/
+def batch {X : Type} (w : B → G) (f : X → G) (g : X → P) (t : B × X) : G × P :=
+  (w t.1 + f t.2,g t.2)
+
+theorem batch_member {X : Type} (h : Exact S (offsets w 0)) (f : X → G) (g : X → P) (z : G) (y : P) (b : B) (e : X) :
+    (z,y) - batch w f g (b,e) ∈ S ↔
+      b = (record h (z-f e)).1 ∧ g e + output h (z-f e) = y := by
+  change (z-(w b+f e),y-g e) ∈ S ↔ _
   rw [add_comm (w b),← sub_sub,basic h]
   exact and_congr_right' (by rw [sub_eq_iff_eq_add',eq_comm])
 
-theorem equation (h : Exact S (offsets w 0)) (f : P → G) :
-    Exact S (offsets w f) ↔ ∀ z, Bijective (fun e => e + output h (z-f e)) := by
+theorem batch_equation {X : Type} (h : Exact S (offsets w 0)) (f : X → G) (g : X → P) :
+    Exact S (batch w f g) ↔ ∀ z, Bijective (fun e => g e + output h (z-f e)) := by
   simp only [Exact,Prod.forall,bijective_iff_existsUnique]
   apply forall_congr'
   intro z
@@ -53,15 +58,24 @@ theorem equation (h : Exact S (offsets w 0)) (f : P → G) :
   intro y
   constructor
   · rintro ⟨⟨b,e⟩,hp,hu⟩
-    refine ⟨e,((member h _ _ _ _ _).mp hp).2,fun e' he => ?_⟩
+    refine ⟨e,((batch_member h _ _ _ _ _ _).mp hp).2,fun e' he => ?_⟩
     exact (Prod.mk.inj (hu ((record h (z-f e')).1,e')
-      ((member h _ _ _ _ _).mpr ⟨rfl,he⟩))).2
+      ((batch_member h _ _ _ _ _ _).mpr ⟨rfl,he⟩))).2
   · rintro ⟨e,he,hu⟩
-    refine ⟨((record h (z-f e)).1,e),(member h _ _ _ _ _).mpr ⟨rfl,he⟩,?_⟩
+    refine ⟨((record h (z-f e)).1,e),(batch_member h _ _ _ _ _ _).mpr ⟨rfl,he⟩,?_⟩
     rintro ⟨b,u⟩ hp
-    obtain ⟨hb,he'⟩ := (member h _ _ _ _ _).mp hp
+    obtain ⟨hb,he'⟩ := (batch_member h _ _ _ _ _ _).mp hp
     obtain rfl := hu u he'
     rw [hb]
+
+theorem member (h : Exact S (offsets w 0)) (f : P → G) (z : G) (y : P) (b : B) (e : P) :
+    (z,y) - offsets w f (b,e) ∈ S ↔
+      b = (record h (z-f e)).1 ∧ e + output h (z-f e) = y :=
+  batch_member h f id z y b e
+
+theorem equation (h : Exact S (offsets w 0)) (f : P → G) :
+    Exact S (offsets w f) ↔ ∀ z, Bijective (fun e => e + output h (z-f e)) :=
+  batch_equation h f id
 
 open scoped Classical in
 noncomputable def shift (g : G) (e : P) := if e = 0 then g else 0
