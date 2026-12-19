@@ -44,7 +44,11 @@
 \newaliascnt{lemma}{theorem}
 \newtheorem{lemma}[lemma]{Lemma}
 \aliascntresetthe{lemma}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
 \crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\RR}{\mathbb R}
 \newcommand{\F}{\mathbb F}
@@ -94,10 +98,14 @@
   co-RE-hard, and is co-RE-complete for proper Euclidean motions (translations
   and rotations) as well as for all Euclidean motions (including reflections).
   In all cases the prototile can be taken centrally symmetric (and
-  disconnected), and there exists such a centrally symmetric disconnected
-  prototile admitting a tiling by translates and quarter-turns but no fully
-  periodic tiling even under arbitrary Euclidean motions (including
-  reflections).
+  disconnected).
+
+: corollary @=cor:aperiodic
+  There exists a single centrally symmetric disconnected finite subset
+  $F\subset\Z^2$ that tiles $\Z^2$ (and whose polyomino $\Omega(F)$ tiles
+  $\RR^2$) by lattice translates and quarter-turns, yet admits no fully
+  periodic tiling of $\Z^2$ or $\RR^2$ even under arbitrary Euclidean motions
+  (including reflections).
 
 Throughout, $J(x,y)=(-y,x)$ denotes the counterclockwise quarter-turn of $\Z^2$
 (or $\RR^2$), and a prototile need not be connected. In an abelian group $G$,
@@ -1245,7 +1253,7 @@ semidecidable by exhaustive search for an uncoverable finite box (allowing
 tiles to extend outside the box), by compactness. Applying the same reduction
 to a completable periodic preplacement with no fully periodic completion
 \cite[Corollary~5.8]{Trominoes} proves all lattice quarter-turn assertions of
-@thm:main. \hfill$\square$
+@thm:main and @cor:aperiodic. \hfill$\square$
 
 # Allowing arbitrary Euclidean motions and reflections @=sec:euclidean
 
@@ -1559,14 +1567,15 @@ more than $120m\ge 240$ units.
   $\{u_\alpha+J^{k_\alpha}(F)\}_\alpha$ invariant, proving that the induced
   lattice tiling is fully periodic.
 
-\paragraph{Completing @thm:main.}
+\paragraph{Completing @thm:main and @cor:aperiodic.}
 Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
 Sections~1--5 yields a computable many-one reduction to tiling $\RR^2$ by
 $\Omega(P(F))$ for any set $\mathcal{M}$ of Euclidean motions containing
 $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}$ (and, specializing
 $\mathcal{M}$ to lattice grid isometries, establishes the lattice reflection
 assertion in $\Z^2$), preserving central symmetry, disconnectedness, and
-nonexistence of fully periodic tilings. For co-RE membership in $\RR^2$ with
+nonexistence of fully periodic tilings (proving @cor:aperiodic). For co-RE
+membership in $\RR^2$ with
 proper Euclidean motions ($SE(2)$) or all Euclidean motions ($E(2)$), the
 effective-compactness polynomial-constraint procedure of
 [[DemaineLangerman2026]] applies verbatim in dimension $d=2$ to any finite
@@ -1585,7 +1594,8 @@ anchors at distance at least $1$, so bounded tile diameter implies local
 finiteness; hence the union of placed tiles is closed and contains the dense
 set $\mathbb{Q}^2$, covering all of $\RR^2$ almost everywhere uniquely.
 Finite-precision grid checks on $[-1,1]^{\mathbb N}$ therefore semidecide
-infeasibility by compactness. This completes the proof of @thm:main.
+infeasibility by compactness. This completes the proofs of @thm:main and
+@cor:aperiodic.
 \hfill$\square$
 
 #* Scope of the finite checks
