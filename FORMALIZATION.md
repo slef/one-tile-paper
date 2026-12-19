@@ -1,15 +1,17 @@
 # Quarter-turn tiling in Lean
 
-Lean checks the full computable reduction from periodic straight-tromino
-completion to tiling the integer lattice with translations and quarter
-turns of one finite shape. Every output is nonempty and centrally
-symmetric. The construction permits disconnected shapes. The default
-build takes hardness of the source problem as its only hypothesis for
-co-RE completeness, undecidability and existence of a tileable shape
-without a doubly periodic tiling. It also checks the four-key reduction
-to tilings of the real plane by arbitrary rotations, with or without
-reflections. See the [technical draft](slop.texlish) and the
-[paper overview](paper.texlish).
+Lean proves that deciding whether one input tile tiles the integer
+lattice by translations and quarter-turns is co-RE-complete. The result
+also holds when reflections are allowed and when inputs are restricted
+to centrally symmetric tiles. The tile is a finite list of lattice cells
+and may be disconnected. The [public statements](OneTile/Abstract.lean)
+include the corresponding undecidability result for the real plane.
+
+The default build checks the computable reduction from periodic
+straight-tromino completion. The full build also proves hardness of that
+source problem and checks the unconditional conclusions. See the
+[verification instructions](#reproduce-the-checks), the
+[technical draft](slop.texlish) and the [paper overview](paper.texlish).
 
 | From | To | Lean status |
 | --- | --- | --- |
@@ -25,6 +27,13 @@ reflections. See the [technical draft](slop.texlish) and the
 
 ## Main statements
 
+* [Abstract.tiling_undecidable](OneTile/Abstract.lean) rules out a
+  computable decision procedure for a single input tile. Take
+  `motions = latticeQuarterTurns` for exactly the four rotations and
+  integer translations. `Abstract.tiling_coRE_complete` gives the
+  complexity classification. `Abstract.aperiodic_tile` gives a centrally
+  symmetric tile that tiles by quarter-turns and translations but has
+  no **doubly** periodic tiling even with reflections.
 * [Mask.symmetric_reduction](OneTile/MaskReduction.lean) gives a
   computable map preserving the answer on every input, including malformed
   prefills. Its output is symmetric about (1/2,1/2). The many-one
@@ -95,9 +104,10 @@ reflections. See the [technical draft](slop.texlish) and the
   each choice of activity pattern. The witness graph can change with the
   pattern and is shared by all twelve equations.
 * [Circuit.undecidable](OneTile/CircuitReduction.lean) and
-  [Periodic.central_of_circuit](OneTile/PeriodicSearch.lean) display
-  both outstanding hypotheses. The latter requires no separate assumption
-  about preservation of periods by the missing reduction.
+  [Periodic.central_of_circuit](OneTile/PeriodicSearch.lean) take two
+  inputs, supplied by [Mask.reduction](OneTile/MaskReduction.lean) and
+  [source_hard](OneTile/Hardness.lean). The periodicity argument
+  requires no separate assumption about preservation of periods.
 
 ### Geometric statements
 
@@ -129,9 +139,14 @@ reflections. See the [technical draft](slop.texlish) and the
 
 ## Reproduce the checks
 
-**Verification status.** The default audit and the reduction from
-orientation drawings have passed locally. The separate build of the
-full source hardness proof and its final audit are still in progress.
+**Verification status.** Both audits passed locally at
+[`fa3c5e2`](https://github.com/slef/one-tile-paper/commit/fa3c5e2a84f1ba9a220fd7d6e91739ce4fb320d6).
+The default audit checked 3,866 theorem declarations across 218 modules.
+The [lower-memory build](#lower-memory-source-check) checked the full
+source proof using the modified dependency copies described below.
+All 16 results in the full audit depend only on `propext`,
+`Classical.choice` and `Quot.sound`. The audit also checked 4,229
+transitive dependencies of the public statements and definitions.
 
 The project pins Lean 4.35.0 and the dependency revisions in
 [lake-manifest.json](lake-manifest.json). From the repository root run
@@ -402,8 +417,8 @@ imports the development.
   nonempty and disjoint, or one can be active only at a prescribed point
   with the other active everywhere. [PositionPair](OneTile/PositionPair.lean)
   supplies all choices from any seven increasing indices of the prime
-  sequence. This proves existence of the local layouts. It does not yet
-  compute the membership predicate for a full system of channels.
+  sequence. These local existence proofs feed into the finite
+  certificate search in [Mask.reduction](OneTile/MaskReduction.lean).
 * [Runs](OneTile/Runs.lean) proves that a nonconstant column with a
   period prime to three forces a horizontal bar through it, and gives
   the selected-triple consequence. [Order](OneTile/Order.lean)
