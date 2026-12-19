@@ -340,37 +340,132 @@ or 2--4 connected polyominoes with translations alone).
 
 # Proof Overview @=sec:overview
 
-We prove co-RE-hardness by reducing from ***periodic straight-tromino
-completion***, shown to be co-RE-complete by the MIT--ULB CompGeom Group
-\cite[Theorem~5.7]{Trominoes}, who also proved the existence of a completable
-periodic preplacement admitting no fully periodic completion
-\cite[Corollary~5.8]{Trominoes}.
-An instance consists of a periodic placement of nonoverlapping horizontal and
-vertical $1 \times 3$ straight trominoes (***bars***), normalized to have
-period lattice $N\Z^2$ with $3 \mid N$ and $N \ge 6$.
-The question is whether the remaining uncovered points of $\Z^2$ can be
-partitioned into translates of the horizontal bar $H = \{-e_1, 0, e_1\}$
-and the vertical bar $V = JH$, where $J(x,y) = (-y,x)$ denotes a
-counterclockwise quarter-turn.
+How can a single tile specify an infinite pattern of prescribed trominoes
+and still leave us free to choose how to tile the rest of the plane? The
+key is to separate the *set of points* to be covered from their *partition
+into triples*.  We will force the set to be periodic.  The partition need
+not be fully periodic.
 
-Our reduction first builds a single centrally symmetric finite subset
-$F \subset \Z^2$ that encodes the instance under lattice translates and
-quarter-turns (without reflections), adapting the two-tile translational
-reduction of Yang and Shen [[YangShen]] (which in turn adapts OpenAI's cyclic
-tiling encoding [[OpenAI2026]]) to a rotation-equivariant setting.
-In Yang and Shen's construction, the two translational tiles play asymmetric
-roles and can use two different bar step lengths.
-With a single prototile under quarter-turns, the horizontal and vertical bar
-shapes are rotations of one another, so the two bar steps must be equal, and
-a single set $E_0$ in a finite quotient must simultaneously satisfy every
-finite test *and all of its quarter-turns*---even though $E_0$ itself need not
-be rotationally symmetric.
-We then replace each point of $F$ by a fixed $30 \times 30$ ***chiral four-key
-tile*** $T$ (with $900$ unit squares and exact $90^\circ$ rotational symmetry,
-but no reflection symmetry) to lift the equivalence to arbitrary Euclidean
-motions of $\R^2$, including continuous rotations, real translations, and
-reflections.
-@fig:reduction summarizes the architecture of the reduction.
+## From prescribed bars to two colors
+
+We reduce from ***periodic straight-tromino completion***, proved
+co-RE-complete by the MIT--ULB CompGeom Group
+\cite[Theorem~5.7]{Trominoes}.  A ***bar*** is a translate of
+$H=\{-e_1,0,e_1\}$ or $V=\{-e_2,0,e_2\}$ in $\Z^2$. We are given a periodic
+placement of disjoint bars and asked whether we can cover the remaining
+cells by disjoint bars.  By enlarging the period, we may assume that the
+placement repeats under $N\Z^2$ for some $N\ge 6$ divisible by~$3$.
+
+Color the cells covered by the prescribed bars black and the remaining
+cells white.  Now erase the outlines of the bars and ask for a tiling of
+the whole plane in which every bar is ***monochromatic***. Any completion
+gives such a tiling.  Conversely, keep the white bars of any monochromatic
+tiling and put back the prescribed bars in place of all the black ones.
+This works even if the tiling grouped the black cells into triples in a
+completely different way.
+
+## Encoding a color by a displacement
+
+Write $c(x,y)=0$ for white and $c(x,y)=1$ for black.  Replace each cell
+$(x,y)$ by one point in a $2\times2$ block, displaced one unit to the right
+if the cell is black (@fig:parity).  This gives the periodic set
+$$
+  E_c=\{(2x+c(x,y),2y):(x,y)\in\Z^2\}.
+$$
+A monochromatic bar maps to a translate of $2H$ or $2V$.  Conversely, a bar
+with spacing $2$ preserves the parity of the first coordinate, so its three
+points in $E_c$ have the same color.  Undoing the displacement and dividing
+by $2$ recovers three consecutive cells.  Thus completing the input is
+equivalent to partitioning $E_c$ into spaced bars.
+
+: figure[htbp]
+  \centering
+  : tikzpicture[x=0.70cm,y=0.70cm,>=Latex,font=\small]
+    \foreach \s in {0,8} {
+      \begin{scope}[shift={(\s,0)}]
+        \fill[black!85] (0,2) rectangle (3,3);
+        \fill[black!85] (3,0) rectangle (4,3);
+        \draw[black!35,thin] (0,0) grid[step=0.70cm] (6,3);
+        \draw[black!65] (0,0) rectangle (6,3);
+      \end{scope}
+    }
+    \begin{scope}[shift={(8,0)}]
+      \foreach \y in {0,1} {
+        \draw[figblue,very thick,rounded corners=2pt]
+          (0.08,\y+0.08) rectangle (2.92,\y+0.92);
+      }
+      \foreach \x in {4,5} {
+        \draw[figblue,very thick,rounded corners=2pt]
+          (\x+0.08,0.08) rectangle (\x+0.92,2.92);
+      }
+      \draw[white,thick,rounded corners=2pt] (0.08,2.08) rectangle (2.92,2.92);
+      \draw[white,thick,rounded corners=2pt] (3.08,0.08) rectangle (3.92,2.92);
+    \end{scope}
+    \begin{scope}[shift={(16,0)}]
+      \draw[black!25,thin] (0,0) grid[step=0.70cm] (6,3);
+      \foreach \y in {0,1,2} {
+        \foreach \x in {0,1,2,3,4,5} {
+          \fill[black!25] (\x+0.25,\y+0.5) circle (0.85pt);
+          \fill[black!25] (\x+0.75,\y+0.5) circle (0.85pt);
+        }
+      }
+      \foreach \y in {0,1} {
+        \draw[figblue,very thick] (0.25,\y+0.5) -- (2.25,\y+0.5);
+        \foreach \x in {0,1,2} {
+          \draw[figblue,thick,fill=white] (\x+0.25,\y+0.5) circle (2.5pt);
+        }
+      }
+      \foreach \x in {4,5} {
+        \draw[figblue,very thick] (\x+0.25,0.5) -- (\x+0.25,2.5);
+        \foreach \y in {0,1,2} {
+          \draw[figblue,thick,fill=white] (\x+0.25,\y+0.5) circle (2.5pt);
+        }
+      }
+      \draw[very thick] (0.75,2.5) -- (2.75,2.5);
+      \draw[very thick] (3.75,0.5) -- (3.75,2.5);
+      \foreach \i in {0,1,2} {
+        \fill (\i+0.75,2.5) circle (2.5pt);
+        \fill (3.75,\i+0.5) circle (2.5pt);
+      }
+    \end{scope}
+    \draw[->,semithick] (6.4,1.5) -- (7.6,1.5);
+    \draw[->,semithick] (14.4,1.5) -- (15.6,1.5);
+    \node[below=3pt] at (3,0) {Periodic coloring};
+    \node[below=3pt] at (11,0) {Monochromatic bars};
+    \node[below=3pt] at (19,0) {Spaced bars in $E_c$};
+  \caption: One period of a coloring and a possible completion.
+    In the right panel each box represents a $2\times2$ block.  Its two
+    marked positions have even and odd first coordinate, respectively.
+    The larger dot is the point chosen for $E_c$.
+  @=fig:parity
+
+## Forcing the coloring
+
+If we could specify the region to tile, we would be done.  But our target
+problem gives us only one finite shape and asks us to tile *all* of $\Z^2$.
+How can the shape force the right points to be available for bars?
+
+We first give ourselves a limited way to constrain a periodic set. We
+choose a finite quotient $\pi:\Z^2\to G$, a spacing $d$, and a finite
+family $\calR$ of ***tests*** $T\subseteq G$.  We seek a *single* set
+$E_0\subseteq G$ such that
+$$
+  E_0\oplus T=G \quad\text{for every test }T,
+  \qquad
+  E=\pi^{-1}(E_0)\text{ can be partitioned into translates of }dH,dV.
+$$
+Here $\oplus$ means that every element of $G$ is uniquely a sum of one
+element from each summand.  Equivalently, for each $g\in G$, exactly one
+point of $E_0$ lies in $g-T$.  We design the tests, but a solution gets to
+choose $E_0$.  The challenge is to make *every* solution reveal a
+completion of our particular input.
+
+We adapt the two-tile construction of Yang and Shen [[YangShen]], building
+on OpenAI's cyclic tiling encoding [[OpenAI2026]].  Our two bar
+orientations must come from rotating a single tile.  Consequently they must
+have the same spacing $d$, and the same $E_0$ must pass every test and all
+its quarter-turns, even for an asymmetric input.  @fig:reduction shows
+where these tests fit into the reduction.
 
 : figure[htbp]
   \centering
@@ -391,200 +486,222 @@ reflections.
     \draw[reductionarrow] (tromino) -- node[arrowlabel,above] {2--5} (quotient);
     \draw[reductionarrow] (quotient) -- node[arrowlabel,above] {1} (tile);
     \draw[reductionarrow] (tile) -- node[arrowlabel,above] {6} (euclid);
-  \caption: High-level structure of our reduction for @thm:undecidability.
-    The numbers correspond to the six technical stages described below
-    (matching Sections~1--6 of the companion AI half `slop.pdf`):
-    Stages~1--5 reduce periodic straight-tromino completion to a single
-    centrally symmetric tile $F \subset \Z^2$ with translates and
-    quarter-turns, and Stage~6 applies the chiral four-key replacement $P(F)$
-    to force a common lattice grid and chirality under arbitrary Euclidean
-    motions (including reflections) in $\R^2$.
+  \caption: The reduction for @thm:undecidability.  The numbers refer to
+    sections of the companion technical paper (`slop.pdf`).  We explain the tests
+    first and then show how to pack them into the tile $F$.
   @=fig:reduction
 
-Below we outline the six main components of the construction, matching the
-section structure of the companion AI half (`slop.pdf`):
+\paragraph{Reading several colored planes from one set.}
+In the parity example, a $2\times2$ block holds one point, and its position
+within the block records a color.  Section~2 of the companion paper
+generalizes both parts of this idea.  A basic test requires exactly one
+point in each of a family of sliding windows.  The position of that point
+records several symbols.  Some coordinates in $G$ serve as an *address*, so
+we can have a different colored plane at each address. We use one plane for
+the completion problem and others to check that its colors are correct.
 
-1. **Packing finite tests and a bar partition into one centrally symmetric tile.**
-   Let $\pi : \Z^2 \to G$ be a finite quotient of $\Z^2$ whose kernel is
-   invariant under $J$, let $\calR$ be a finite nonempty $J$-invariant family
-   of nonempty test subsets of $G$, and let $d > 0$ be a common bar spacing.
-   We first reduce finding a single subset $E_0 \subset G$ such that
-   $$
-     E_0 \oplus T = G \quad (\forall\, T \in \calR)
-     \qquad\text{and}\qquad
-     E = \pi^{-1}(E_0) \text{ partitions into translates of } dH, dV
-   $$
-   to tiling $\Z^2$ by translates and quarter-turns of one centrally symmetric
-   tile.
-   Each test $T \in \calR$ is lifted to $\Z^2$ (together with two slightly
-   perturbed lifts whose differences enforce $\ker\pi$-periodicity) and placed
-   in a formal $J$-orbit of lifts $L_i$ with $L_{Ji} = J L_i$.
-   For a sufficiently large even modulus $m$, we partition a system of integer
-   representatives of the $m^2$ residue classes modulo $m$ into disjoint sets
-   $W_i$ that are equivariant under the free affine quarter-turn
-   $D(w) = Jw + (1,0)$ (so $W_{Ji} = D W_i$) and satisfy the integer
-   difference-covering property
-   $([-m,m]^2 \cap \Z^2) \setminus m\Z^2 \subset W_i - W_i$.
-   Existence is proved by the probabilistic method, so a valid partition is
-   found computably by exhaustive search.
-   Setting $S = \bigcup_i (m L_i + W_i)$ makes $S$ invariant under $D$, so
-   the single prototile $F = S \oplus mdH$ is centrally symmetric (invariant
-   under $D^2(w) = (1,1) - w$), and its quarter-turns up to translation are
-   precisely $S \oplus mdH$ and $S \oplus mdV$.
-   In any tiling, the difference-covering property forces local alignment
-   modulo $m$, and a density/compactness argument extracts a common residue
-   coset solving all tests and yielding the bar partition while preserving
-   full periodicity.
+We build $G$ from pairs of cyclic groups, one pair for the coordinates
+modulo $N$ and others for the windows and auxiliary data.  By the Chinese
+Remainder Theorem, we can arrange that a step of length $d$ along either
+axis advances the corresponding grid coordinate by one modulo $N$ and
+leaves the auxiliary coordinates unchanged.  For a fixed address and fixed
+auxiliary inputs, we superimpose the relevant cosets of $d\Z^2$, each
+rescaled to a copy of $\Z^2$.  The window test selects exactly one point
+over each cell.  A spaced bar stays in a single coset, just as a bar of
+spacing $2$ preserves parity.  We thus read off an ordinary tiling by bars
+on which the recorded colors are constant.
 
-2. **Equal bar steps via a square quotient and sliding windows.**
-   To make the horizontal and vertical bar steps both equal to $d$, we build
-   the finite quotient $G$ as a product of square factors:
-   * the period square $(\Cyc{N})^2$ carrying ordinary coordinates $(x,y)$;
-   * two ***position squares*** $(\Cyc{p^2})^2$ and $(\Cyc{q^2})^2$ for fresh
-     primes $p, q \ge 7$ coprime to $N$, using physical axes $(e_1, e_2)$ for
-     $p$ and rotated axes $(e_2, -e_1)$ for $q$, each with one active high
-     digit ($\xi$ for $p$, $\eta$ for $q$) and one dummy high digit; and
-   * ***auxiliary squares*** $(\Cyc{r^j})^2$ ($j \in \{1,2\}$) for primes
-     $r \equiv 1 \pmod 4$, equipped (except for paired position-seed digits)
-     with an eigenbasis of $J$ (with eigenvalues $\pm i_r$).
-     In a square of order $r^2$, each high output sits above the *other* low
-     input so varying one input reads its output without carries.
+\paragraph{What can an exact-cover test enforce?}
+Consider a simplified example in which $E_0$ is the graph of a function
+$f:A\to C$ in a product of finite abelian groups $A\times C$. The test
+$\{0\}\times C$ enforces exactly this graph condition. Move just the offset
+$(0,0)$ of that test to $(a,0)$. Over an input $u$, the unchanged offsets
+cover every value except $f(u)$. The moved offset supplies $f(u-a)$.  Thus
+the new test succeeds precisely when $f(u-a)=f(u)$ for every $u$.  We can
+make a symbol ignore a coordinate by making it invariant under a generator
+of that coordinate.
 
-   We choose $d$ to be $pq$ times the product of all auxiliary moduli and scale
-   the CRT projection so that steps of size $d$ advance $(x,y)$ and the active
-   position high digits by $1$ while leaving auxiliary squares fixed.
-   A basic window test $T_0$ (with all four rotations) fills each position
-   square with the length-$L$ window $I_L = \{0, \dots, L-1\}$ ($L \in \{p,q\}$).
-   This forces every product of sliding length-$L$ windows to contain a unique
-   point of $E_0$ (its ***record***).
-   By CRT, fixing window phases and auxiliary inputs turns any bar partition
-   of $E$ into an ordinary bar tiling of $\Z^2$ whose tiles respect the
-   auxiliary outputs of the records along every bar step.
+Sections~3 and~4 develop tests that also let us impose finite relations
+among symbols.  Each possible value of a symbol gets a private input digit.
+A digit is *active* if varying it can change an output. We make two copies
+of a variable, require at least one active digit in each, and forbid
+different values from being active in different copies.  This forces a
+unique common value.  We can then impose a Boolean AND by excluding each
+triple of input and output bits that gives a wrong answer. Section~5 uses
+comparisons between addresses to transmit a bit from one plane to another.
+Keeping the planes separate matters because a bar must respect *all* the
+information it sees.  If we exposed the full pair of coordinates at the
+completion plane, even adjacent cells would have different colors.
 
-3. **Symbol calculus and choosing an axis (frame guard).**
-   As in [[YangShen,OpenAI2026]], each channel has a clock $s \in \Cyc{a} \times \Cyc{b}$,
-   an output $c$ in the opposite eigencoordinates, and private digits with
-   outputs $\beta$.
-   ***Invariance tests*** force $c$ to ignore specified input shifts, and
-   ***exclusion cycles*** forbid simultaneous activity of designated digits
-   across a cycle of channels; using multiple copies of each ordinary variable
-   enforces arbitrary pointwise finite relations among symbols.
+\paragraph{Choosing axes.}
+A rule about columns poses a problem.  Its quarter-turn is also a test, and
+we may have no reason to want the same rule about rows. We give the
+solution a choice of frame.  An auxiliary symbol is forced to vary along at
+least one of two perpendicular directions.  We make directional rules
+conditional on this variation, then rotate the whole solution so that the
+first direction is active.  Conversely, when building a solution we can
+make the symbol constant along the second direction, so the perpendicular
+rules impose no additional conditions. Some tests, in particular those
+forcing activity, must work in all four orientations unconditionally.  For
+example, a quarter-turn exchanges the roles of the two axes of a position
+window.  Section~4 gives the corresponding activity test a second private
+digit so it can also work in the perpendicular direction.
 
-   The key obstacle under quarter-turns is that directional rules (such as
-   ignoring dummy indices or applying directional exclusions) cannot be forced
-   unconditionally in both orientations simultaneously.
-   We resolve this with a dedicated ***frame square*** $(\Cyc{D^2})^2$ in the
-   eigenbasis (inputs $t, u$) carrying an ordinary variable $F$ that depends
-   only on $(t, u)$ and is forced unconditionally to be nonconstant on each
-   $t$-line.
-   Because the lines spanned by $f = (1,1)$ and $Jf$ are independent, $c_F$
-   must vary along at least one of them.
-   Rotating the entire solution if necessary fixes $f$ as the active frame
-   direction.
-   Adding direction $f$ of $c_F$ into any directional exclusion or invariance
-   cycle ***guards*** that constraint: it applies everywhere in the chosen
-   frame, yet in the forward construction we set $F = t + u$, which is constant
-   along $Jf = (i_D, -i_D)$, so odd ($90^\circ$ and $270^\circ$) rotations of
-   every guarded test hold automatically.
+## Recognizing the prescribed cells
 
-4. **Activity tests in all orientations and the second private digit.**
-   Unlike exclusions and invariances, ***activity tests***---which use
-   quadratic-character clock multiplicities $\mu(i,j) = 1 + \chi_a(i)\chi_b(j)$
-   to force at least one active point on every line---cannot be turned off by
-   the frame guard, because their odd rotations must still be satisfied in the
-   forward construction.
-   We overcome this in two ways:
-   * *Sign-symmetric clock offsets:* Under rotation, eigenbasis coordinates
-     multiply clock and output offsets by units whose ratio is $\pm 1$.
-     We construct clock offsets $(\rho_\delta, e_\delta)$ such that all four
-     maps $\delta \mapsto (e_\delta^a \pm \rho_\delta^a, e_\delta^b)$ and
-     $\delta \mapsto (e_\delta^a, e_\delta^b \pm \rho_\delta^b)$ are bijections,
-     allowing inversion under every rotation.
-   * *Second private digit for position seeds:* A position seed varies $\xi$ or
-     $\eta$ using sheared record coordinates $U = Lv$, $W = Lw' + [Z - v]_L$.
-     Under a $90^\circ$ rotation, the active and dummy coordinates swap roles,
-     which breaks the ordinary seed inversion.
-     We therefore give each position seed a paired private square in physical
-     axes with two private digits $(k_1, k_2)$ and combined output
-     $c = c_1 + c_2$: the first digit implements the line seed for $0^\circ$
-     and $180^\circ$ rotations, while the second digit is everywhere active and
-     inverts the $90^\circ$ and $270^\circ$ rotations cleanly.
+We need labels $X(x)$ and $Y(y)$ giving the column and row modulo $N$. It
+is easy to require that $X$ be constant on each column.  How do we ensure
+that the columns are numbered in the right order?  This is where we use the
+geometry of the bars themselves.
 
-5. **Address network, coordinate recovery, and encoding the preplacement.**
-   With the rotation-equivariant calculus in place, the final encoding follows
-   \cite[Sections~4.4--7]{YangShen}.
-   An address network of auxiliary squares shares bits across vertices along
-   directed cycles of axis-parallel paths (implemented by one seed per axis).
-   At coordinate vertices, variables $(X(x), P(\xi))$ and $(Y(y), Q(\eta))$
-   are constrained via column and row run tests using pairs of position seeds:
-   selecting a column forbids simultaneous activity of the two $\eta$-seeds'
-   first digits, which rules out maximal runs of length $1$ or $2$ (a vertical
-   bar partition has all cuts congruent modulo $3$, incompatible with a
-   nonconstant $q$-periodic output).
-   Testing triples of consecutive $P$-values forces $P(\xi) = \epsilon_1 \xi + c_1$
-   (and analogously for $Q$), and testing mixed $(P,X)$ predicates then forces
-   $X(x) = \epsilon_1 x + X(0)$ (and analogously for $Y$).
-   Finally, membership indicators for the projections of each prescribed bar
-   orbit are multiplied at dedicated bar vertices and transmitted to a common
-   vertex; the respecting bar tiling at that vertex decodes directly into a
-   completion of the periodic straight-tromino instance while preserving full
-   periodicity (and conversely, any completion supplies all required respecting
-   tilings).
+\paragraph{Testing three consecutive columns.}
+On an auxiliary plane, mark some columns by a bit and require each bar to
+respect that bit.  For each marked column, the tests give us a choice of
+auxiliary inputs for which an additional color varies along that column
+with prime period $q>3$.  Now suppose the column belongs to a maximal run
+of just one or two marked columns.  A horizontal bar through it would cross
+into an unmarked column.  The whole column must therefore be tiled by
+vertical bars.  All cuts between successive bars would then be congruent
+modulo $3$.  But a change of color forces a cut, and the same change occurs
+$q$ cells higher.  This is impossible because $3\nmid q$.  Thus no maximal
+run of marked columns has length one or two.  Conversely, if the marked
+columns come in triples, we can arrange the colors to agree across each
+triple and tile it horizontally.
 
-6. **Lifting to arbitrary Euclidean motions and reflections in $\R^2$.**
-   To pass from lattice translates and quarter-turns in $\Z^2$ to arbitrary
-   Euclidean motions (continuous rotations, real translations, and reflections)
-   in $\R^2$ (as well as lattice reflections in $\Z^2$), we adapt the
-   key-and-recess rigidity construction of
-   [[DemaineLangerman2026]] to 2D with a crucial twist: instead of breaking
-   rotational symmetry completely, we design a connected $900$-square
-   ***chiral four-key polyomino*** $T$ (replacing each lattice point with
-   its centered unit square) that is a fundamental domain for $30\Z^2$ and has
-   exact $90^\circ$ rotational symmetry $J_{30}(T) = T$ (where
-   $J_{30}(x,y) = (29 - y, x)$) but *no* reflection symmetry
-   (@fig:chiral-gadget).
-   On each of the four sides of the $30 \times 30$ square $Q_{30}$, we carve a
-   recess $D_i$ consisting of a five-square unit-width neck leading to an
-   off-center $4 \times 3$ rectangular box, and translate each recess across
-   $Q_{30}$ by $30 n_i$ to form a protruding key (leaving a connected body $B$
-   of $832$ squares).
-   Replacing each lattice point $e \in F$ by $30 e + T$ defines a computable
-   polyomino $P(F) = \bigcup_{e \in F} (30 e + T)$ of $900 |F|$ unit squares
-   that preserves central symmetry and satisfies $J_{30}^k(P(F)) = P(J^k(F))$,
-   so any lattice quarter-turn tiling by $F$ lifts directly to a tiling of
-   $\R^2$ by translations and quarter-turns of $P(F)$.
+First apply this test to a helper numbering $P$ of the columns modulo a
+fresh prime $p\ge7$ coprime to $N$.  Other tests make $P$ a permutation.
+For every $h$ mark the columns with labels $h,h+1,h+2$ modulo $p$. Exactly
+three columns per period are marked, so they must occur together.
+Successive triples overlap in two columns, forcing the labels to run in
+order around the cycle, in one direction or the other.
 
-   Conversely, in any Euclidean tiling of $\R^2$ by $P(F)$ (even allowing
-   arbitrary angles, real translations, and reflections), we split each copy
-   into its constituent copies of $T$ and normalize one constituent copy to be
-   $T$ by a single global Euclidean isometry.
-   The unit square of the covering copy containing a generic interior point of
-   a unit-width neck must fit inside a coordinate-aligned strip of width $1$,
-   which forces that copy's rotation matrix to be a signed permutation and
-   aligns its transverse translation to an integer.
-   A connected-interior monopoly argument inside the recess then pins its
-   axial translation to an integer and forces it to fill the entire $16$-square
-   chamber behind the neck's entrance gate square (the $4 \times 3$ box
-   together with its asymmetrically attached four-square inner neck) as a
-   single cut component.
-   Because this $16$-square chamber has trivial symmetry group even under
-   reflections, key recognition forces the neighboring copy to occupy the
-   exact grid neighbor $-30 n_i + T$ with a *proper* quarter-turn
-   orientation (no reflection relative to the initial copy).
-   Iterating across all four neighbors forces every constituent copy onto the
-   $30\Z^2$ grid with proper quarter-turn orientations, collapsing the
-   Euclidean tiling back to a lattice tiling of $\Z^2$ by translates and
-   quarter-turns of $F$, while preserving full periodicity.
-   (In particular, any tiling of $\Z^2$ using lattice reflections also lifts to
-   a Euclidean tiling of $\R^2$ and therefore collapses in the same way.)
-   Combining this with the 2D grid-snapping co-RE membership argument
-   establishes @thm:undecidability. Applying the reduction to a completable periodic straight-tromino preplacement with no
-   fully periodic completion \cite[Corollary~5.8]{Trominoes} establishes
-   @cor:aperiodic.
+We now have isolated windows of three columns labeled $0,1,2$ by $P$. For
+each $h$ modulo $N$, mark just those columns in a window whose label $r$
+under $P$ satisfies $X=h+r$.  Each window must be entirely marked or
+entirely unmarked.  Choose $h$ to be the $X$-value of the column labeled
+$0$ in a particular window.  That column is marked, so the columns labeled
+$1$ and $2$ must have $X$-values $h+1$ and $h+2$.  As $p$ is coprime to
+$N$, every residue modulo $N$ occurs in a column labeled $0$. Repeating the
+argument for rows gives
+$$
+  X(x)=\epsilon_1 x+c_1,\qquad Y(y)=\epsilon_2 y+c_2 \pmod N,
+  \qquad \epsilon_1,\epsilon_2\in\{-1,1\}.
+$$
+These choices of origins and directions amount to a single isometry of the
+grid, which we can undo when we read off the completion.
+
+\paragraph{What the completion plane sees.}
+Modulo $N$, each prescribed bar is the Cartesian product of its two
+coordinate projections.  Thus for each orbit $B$ of bars under $N\Z^2$ we
+can compute the membership bit $I_B$ from two independent tests. For
+example, the horizontal bar from $(2,5)$ to $(4,5)$ gives
+$$
+  I_B=[X\in\{2,3,4\}]\ \land\ [Y=5].
+$$
+We compute the conjunction at a separate address for each $B$ and send the
+resulting bits to one common address.  Here the technical construction uses
+a slightly finer coloring than black and white.  The color is the whole
+vector $(I_B)_B$.  White is the all-zero vector, and each prescribed orbit
+has its own nonzero color.  Keeping the bits separate saves us the step of
+computing their disjunction.
+
+Every solution therefore gives a bar tiling of the white cells, from which
+we recover a completion.  Conversely, given a completion, we use the
+ordinary coordinates and the indicated bits.  Each prescribed bar has the
+color of its orbit, and every added bar is white. The auxiliary planes also
+admit the required tilings.  For example, on the plane receiving the two
+membership bits for a horizontal bar, the three distinguished columns and
+the other $N-3$ columns can each be grouped into triples, so horizontal
+bars respect both bits on every row. Section~5 gives the corresponding
+choices at all addresses and assembles the resulting tilings into a
+partition of $E$.
+
+## Packing the tests and the bars into one tile
+
+Section~1 of the companion paper builds $F$ from a finite set $S$ with
+quarter-turn symmetry about $(\tfrac12,\tfrac12)$.  For a large even
+integer $m$, we place three disjoint copies of $S$ in a row at spacing
+$md$, obtaining
+$$
+  F=S\oplus mdH=(S-md e_1)\sqcup S\sqcup(S+md e_1).
+$$
+A quarter-turn gives three copies of the *same* $S$ in a column. Thus a
+tiling by $F$ does two jobs at once.  The individual copies of $S$ cover
+the plane exactly once, and their translation vectors come grouped into
+spaced bars.  How can we make exact coverage by $S$ enforce all the tests
+on its translation vectors?
+
+First lift each test to a set $L\subset\Z^2$ by choosing one representative
+of each of its elements.  We want $E\oplus L=\Z^2$.  Also require this
+equation after shifting just one point of $L$ by a period vector $b$. The
+unchanged translates of $E$ leave exactly the same gap in both equations,
+so the two translates filling it must coincide.  Hence $E+b=E$. Doing this
+for a basis of $\ker\pi$ forces precisely the periodicity we need to read
+the equations back in $G$.
+
+List all the lifts, including their rotations, as $L_i$.  Divide a set of
+representatives modulo $m$ into parts $W_i$, one per lift, and put
+$$
+  S=\bigcup_i(mL_i+W_i).
+$$
+To see how this works, place a copy of $S$ at each point of $mE$. In the
+residue class of $w\in W_i$ we see exactly $m(E+L_i)+w$, with
+multiplicities.  Thus covering that class exactly once checks the equation
+for $L_i$.  Every class checks one equation, and all equations use the same
+$E$.  A bar partition of $E$ now tells us how to group these copies of $S$
+into copies of $F$.
+
+An arbitrary tiling by $F$ need not come with this alignment. We choose
+each $W_i$ so that two translates with offsets differing by at most $m$ in
+each coordinate overlap unless the offsets agree modulo $m$.  Thus, for
+each fixed $i$, placing an $m\times m$ square at the offset of every copy
+of $W_i$ gives a packing, and squares sharing an edge must line up.
+Counting covered points gives arbitrarily large boxes where all these
+packings have no gaps.  Taking a limit of translates gives a tiling in
+which each packing covers the whole plane. The alignments agree because
+every copy of $F$ contains every $W_i$ at offsets divisible by $m$ relative
+to its own origin.  After one translation we can divide the offsets by $m$
+and recover $E$ and its bar partition.  For a fully periodic tiling, any
+gap would repeat with positive density, and no limit is needed. Rotating
+the $W_i$ about $(\tfrac12,\tfrac12)$ as we rotate the $L_i$ about the
+origin gives $S$ its quarter-turn symmetry and $F$ its central symmetry.
+Choosing the lifts far apart keeps $F$ disconnected.  A probabilistic
+existence proof lets us find suitable finite sets by exhaustive search.
+
+## Allowing arbitrary Euclidean motions
+
+Finally, how do we keep reflections from giving spurious solutions? We
+adapt the key-and-recess construction of [[DemaineLangerman2026]] to
+preserve quarter-turns.  We replace each point $e$ of $F$ by a copy $30e+T$
+of the same ***chiral four-key tile*** $T$ (@fig:chiral-gadget).  We obtain
+a single polyomino $P(F)$. Moving each key back into the opposite recess
+restores a $30\times30$ square.  Thus translates of $T$ by $30\Z^2$ tile
+the plane, and its quarter-turn symmetry lets us lift any lattice tiling by
+$F$ to a tiling by $P(F)$.
+
+Conversely, split the placed copies of $P(F)$ into their constituent copies
+of $T$ and fix one of these by a global isometry.  Each recess has a neck
+just one unit wide.  A unit square deep in the neck must align with it, and
+the off-center chamber at its end determines which way the key faces.
+Section~6 shows that the only possible neighbor is then exactly $30$ units
+away in the required direction and has the same chirality.  Propagating to
+all four neighbors recovers one common grid. Grouping the constituents back
+into the original copies of $P(F)$ gives a lattice tiling by $F$ using
+translations and quarter-turns.
+
+This proves hardness for every motion set in @thm:undecidability.
+When every allowed orientation can be translated arbitrarily, the
+grid-snapping argument in @sec:intro gives the matching co-RE upper
+bound.  Together with lattice compactness, this proves @thm:undecidability.
+
+A fully periodic tiling would give a fully periodic bar partition and hence
+a fully periodic completion.  Applying our reduction to the periodic
+preplacement of \cite[Corollary~5.8]{Trominoes}, which admits a completion
+but no fully periodic completion, proves @cor:aperiodic.
 
 : figure[htbp]
   \centering
-  : tikzpicture[scale=0.155]
+  : tikzpicture[scale=0.132]
     % Body square Q = [0,30]^2
     \fill[figblue!20, draw=figblue!80!black, line width=0.7pt] (0,0) rectangle (30,30);
     % Carve out the four recesses D_0, D_1, D_2, D_3 in white (opening cleanly at the gates)
@@ -637,15 +754,10 @@ section structure of the companion AI half (`slop.pdf`):
       {key $30n_0 + D_0$};
     \node[font=\footnotesize, text=figblue!85!black, below=2pt] at (10,0)
       {recess $D_0$};
-  \caption: The chiral four-key replacement tile $T$ ($900$ unit squares;
-    $30 \times 30$ fundamental square, $46 \times 46$ bounding box), consisting
-    of the connected body $B$ (blue) and four protruding keys (orange). Each of
-    the four recesses $D_i$ (white) is translated by $30 n_i$ to form a key,
-    yielding a fundamental domain for $30\Z^2$ that is
-    invariant under $90^\circ$ rotation $J_{30}$ but has no reflection
-    symmetry. Any Euclidean tiling by copies of $T$ is forced onto a
-    single Euclidean image of the $30\Z^2$ grid with all copies sharing the
-    same chirality and differing only by quarter-turns.
+  \caption: The chiral four-key tile $T$.  Moving the four white recesses
+    by $30$ units gives the orange keys.  Together with the blue body
+    $B$ they form a fundamental domain for $30\Z^2$ with quarter-turn
+    symmetry and no reflection symmetry.
   @=fig:chiral-gadget
 
 # Formal Verification in Lean @=sec:lean
