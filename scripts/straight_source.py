@@ -216,6 +216,49 @@ body = data[start:].replace("  decide +kernel +revert", "  -- split fan")
 body = body.replace("  decide +kernel", "  intro data\n  -- split fan")
 outer.write_text(data[:start] + helper + body.replace("  -- split fan", split))
 
+# The clause ends use a Boolean instead of a slot count and have the
+# same three-way indexing, named top, left and right.
+clause = ribbon.with_name("PeriodicPlanarOneInThreeToThreeDMRibbonClauseOuterFans.lean")
+data = clause.read_text()
+helper = (helper.replace("VariableSiteSlot", "X3CClauseTerminalGroup")
+          .replace(".first", ".top").replace(".second", ".left").replace(".third", ".right"))
+start = data.index("/-- Active clause groups correspond")
+clause.write_text(data[:start] + helper + data[start:].replace("  decide +kernel", """  rintro ⟨right,d⟩
+  obtain ⟨a,b,c,rfl⟩ := slot_cases d
+  cases right <;> cases a <;> decide +kernel +revert"""))
+
+# Check the interactions between the gates and all 28 templates one
+# template at a time. The final goal checks the entire remaining list.
+coordinated = ribbon.with_name("PeriodicPlanarOneInThreeToThreeDMRibbonVariableCoordinatedFans.lean")
+data = coordinated.read_text()
+start = data.index("private theorem localOuterAvoid_check")
+helper = """set_option Elab.async false
+
+private theorem check_one {α : Type} [Inhabited α] {xs : List α} {p : α → Bool}
+    (first : p (xs.headD default) = true)
+    (rest : xs.tail.all p = true) : xs.all p = true := by
+  cases xs with
+  | nil => rfl
+  | cons x xs =>
+    rw [List.all_cons, Bool.and_eq_true]
+    exact ⟨by simpa using first, rest⟩
+
+"""
+stop = data.index("private theorem joinedLocalOuterSimple_check")
+endpoint_checks = data[start:stop].replace("private theorem", "set_option maxHeartbeats 0 in\nprivate theorem")
+endpoint_checks = endpoint_checks.replace("  decide +kernel", """  iterate 28
+    refine check_one ?_ ?_
+    · rw [finiteAll_eq_true]
+      intro localSlot
+      cases localSlot <;> rw [finiteAll_eq_true] <;> intro outerSlot <;>
+        cases outerSlot <;> decide +kernel
+  decide +kernel""")
+join_checks = data[stop:].replace("  decide +kernel", """  iterate 28
+    refine check_one ?_ ?_
+    · decide +kernel
+  decide +kernel""")
+coordinated.write_text(data[:start] + helper + endpoint_checks + join_checks)
+
 # The final Wang-to-orientation reduction only uses two definitions
 # from GadgetReductionComputability. Extract them verbatim and leave out
 # the *subsequent* corollary for periodic regions without a prefill.
@@ -242,6 +285,14 @@ wang = lib / "ThreeDM/PeriodicWangPlanarThreeDMReduction.lean"
 data = wang.read_text()
 wang.write_text(data[:data.index("/-- The completed source reduction")]
                 + data[data.index("end PeriodicWangPlanarThreeDMReduction"):])
+
+# The first clause is already fixed by the upstream generator. Also
+# split on the second clause before evaluating the route certificates.
+cross = fan.with_name("RetainedAngularFanDirectSourceCrossClauseCertificates.lean")
+data = cross.read_text().replace("set_option maxRecDepth", "set_option Elab.async false\nset_option maxRecDepth")
+cross.write_text(data.replace("  decide +kernel", """  rw [crossoverOtherTargetsCheck, finiteAll_eq_true]
+  intro second
+  fin_cases second <;> decide +kernel""", 26))
 
 override = {
     "version": manifest["version"],

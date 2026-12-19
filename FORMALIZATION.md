@@ -171,9 +171,21 @@ default audit.
 
 ### Lower-memory source check
 
+On Linux with a systemd user manager and cgroup v2, run
+[`scripts/check_bounded.sh`](scripts/check_bounded.sh) after fetching
+the dependencies and the mathlib cache. This prepares the sources,
+builds the full proof, then runs the final audit. One worker has a
+shared limit with Lake of 3 GiB RAM and 256 MiB swap. The CPU quota
+is one core. The script checks the hard memory limits before starting.
+A named scope prevents overlapping runs of this script.
+
+```sh
+bash scripts/check_bounded.sh
+```
+
 An alternative build starts with generated copies of the pinned
 lean-trominoes and lean-wang sources under `.lake/straight`. [The preparation script](scripts/straight_source.py)
-uses Lake's package override for this build only. It makes twelve changes.
+uses Lake's package override for this build only. The changes are listed below.
 
 * In `CompletionIGuardedDupData`, prove that the 536 offsets are strictly
   ordered, then derive that the placements are distinct. This replaces a
@@ -195,9 +207,13 @@ uses Lake's package override for this build only. It makes twelve changes.
 * Compare the cached envelope tables for direct clauses entry by entry.
   Checking the remaining tails includes any additional rows or columns.
 * Verify the two angular bounds separately for each direct clause.
-* Check variable-side wire templates by the number of active slots
+* Check variable and clause wire templates by their active slots
   and first direction. An equality proved by cases on the three slots
-  accounts for every direction function.
+  accounts for every direction function. Check the interaction of each
+  variable template with the local gates separately for each pair of
+  endpoints. The two large proofs have no elaborator heartbeat limit.
+* For crossover routes, split the universal check by the second clause
+  after the upstream generator has fixed the first clause.
 * Copy the definitions of `NormalizedOrientationReduction` and
   `NormalizedOrientationCoREHard` verbatim into a small module. Import
   `LeanWang.Final` directly and drop the later corollary for periodic
@@ -211,7 +227,9 @@ uses Lake's package override for this build only. It makes twelve changes.
 
 The preparation script leaves both dependency checkouts untouched. The
 alternate build checks the same theorem statements, with the same audit
-and no additional axioms allowed.
+and no additional axioms allowed. On systems without the Linux resource
+controls the individual commands below run the same checks without
+enforcing the memory caps.
 
 ```sh
 python3 scripts/straight_source.py
