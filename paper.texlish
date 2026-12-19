@@ -147,7 +147,7 @@ even when the single prototile is centrally symmetric
 
 : figure[htbp]
   \centering
-  : tikzpicture[>=Latex, scale=0.62]
+  : tikzpicture[>=Latex, scale=0.78]
     % Left: single disconnected centrally symmetric prototile F = {(0,0),(2,0),(4,0)}
     \begin{scope}[shift={(0,1.6)}]
       \draw[figblue!70!black, line width=1.4pt] (0.5,0.5) -- (4.5,0.5);
@@ -162,7 +162,7 @@ even when the single prototile is centrally symmetric
 
     % Arrow with question mark and motion label
     \draw[->, semithick] (5.9,2.1) -- node[above, font=\small] {$?$}
-      node[below, font=\scriptsize, text=black!70] {Euclidean motions} (8.6,2.1);
+      node[below, font=\footnotesize, text=black!70] {Euclidean motions} (8.6,2.1);
 
     % Right: 6x6 tiled patch by horizontal (blue) and vertical (orange) copies of F
     \begin{scope}[shift={(9.6,-0.9)}]
@@ -578,7 +578,7 @@ section structure of the companion AI half (`slop.pdf`):
 
 : figure[htbp]
   \centering
-  : tikzpicture[scale=0.105]
+  : tikzpicture[scale=0.155]
     % Body square Q = [0,30]^2
     \fill[figblue!20, draw=figblue!80!black, line width=0.7pt] (0,0) rectangle (30,30);
     % Carve out the four recesses D_0, D_1, D_2, D_3 in white (opening cleanly at the gates)
@@ -626,10 +626,10 @@ section structure of the companion AI half (`slop.pdf`):
       (30,22) -- (38,22) -- (38,18) -- (35,18) -- (35,21) -- (30,21);
 
     % Subtle labels
-    \node[font=\small, text=figblue!85!black] at (15,15) {$B$};
-    \node[font=\scriptsize, text=figorange!85!black, above=1pt] at (10,38)
+    \node[font=\normalsize, text=figblue!85!black] at (15,15) {$B$};
+    \node[font=\footnotesize, text=figorange!85!black, above=2pt] at (10,38)
       {key $30n_0 + D_0$};
-    \node[font=\scriptsize, text=figblue!85!black, below=1pt] at (10,0)
+    \node[font=\footnotesize, text=figblue!85!black, below=2pt] at (10,0)
       {recess $D_0$};
   \caption: The chiral four-key replacement tile $T$ ($900$ unit squares;
     $30 \times 30$ fundamental square, $46 \times 46$ bounding box), consisting
@@ -655,9 +655,8 @@ Instead, this paper (`paper.texlish`) is the *human half* of a hybrid human/AI
 paper, containing only the part intended for humans:
 an explanation of the problem and its history (@sec:intro),
 the main intuition behind the reduction (@sec:overview),
-and (once complete) the precise formalization of the theorem statements
-(@sec:lean).
-The rigor of the proof will come from the Lean~4 formalization rather than
+and the precise formalization of the theorem statements (@sec:lean).
+The rigor of the proof comes from the Lean~4 formalization rather than
 from the text.
 
 The companion *AI half* (`slop.pdf`, source `slop.texlish`) is an LLM-generated
