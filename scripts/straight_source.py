@@ -135,6 +135,51 @@ network.write_text(
     + text[text.index("end LeanTrominoes.CompletionPattern.LBricks"):]
 )
 
+# The 10,368 adjacent-route combinations share the same Boolean check.
+# Enumerate the offset and first turn separately to bound kernel memory.
+ribbon = dest / "LeanTrominoes/ThreeDM/Reduction/FromSAT/PeriodicPlanarOneInThreeToThreeDMRibbonMacrocellBounds.lean"
+data = ribbon.read_text()
+goal = "allOriginAdjacentRibbonMacrocellRoutesAvoid = true := by"
+if data.count(goal + "\n  decide +kernel") != 1:
+    raise ValueError("Unexpected adjacent-route check")
+ribbon.write_text(data.replace(goal + "\n  decide +kernel", goal + """
+  rw [allOriginAdjacentRibbonMacrocellRoutesAvoid, List.all_eq_true]
+  intro offset mem
+  simp only [adjacentRibbonMacrocellOffsets, List.mem_cons, List.not_mem_nil, or_false] at mem
+  rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals
+    rw [List.all_eq_true]
+    intro turn ht
+    simp only [legalRibbonTurns, List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    all_goals decide +kernel"""))
+
+# Check cached envelope tables one entry at a time. Comparing the tails
+# at the end also covers any rows or columns beyond the first three.
+fan = dest / "LeanTrominoes/SAT/Planar/OccurrenceSplit/AngularFan/Direct/RetainedAngularFanDirectSourceTailSeparation.lean"
+data = fan.read_text()
+start = data.index("private theorem envelopeTable_case0")
+stop = data.index("private theorem cachedEnvelopeTable_eq_computed")
+helper = """set_option Elab.async false
+
+private theorem compare_entries {α : Type} [Inhabited α] {xs ys : List α}
+    (empty : xs = [] ↔ ys = [])
+    (head : xs.headD default = ys.headD default)
+    (tail : xs.tail = ys.tail) : xs = ys := by
+  cases xs <;> cases ys <;> simp_all
+
+"""
+tables = data[start:stop].replace("  decide +kernel", """  iterate 3
+    refine compare_entries ?_ ?_ ?_
+    · decide +kernel
+    · iterate 3
+        refine compare_entries ?_ ?_ ?_
+        · decide +kernel
+        · decide +kernel
+      decide +kernel
+  decide +kernel""")
+fan.write_text(data[:start] + helper + tables + data[stop:])
+
 override = {
     "version": manifest["version"],
     "packages": [{

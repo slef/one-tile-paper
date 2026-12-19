@@ -129,6 +129,10 @@ reflections. See the [technical draft](slop.texlish) and the
 
 ## Reproduce the checks
 
+**Verification status.** The default audit and the reduction from
+orientation drawings have passed locally. The separate build of the
+full source hardness proof and its final audit are still in progress.
+
 The project pins Lean 4.35.0 and the dependency revisions in
 [lake-manifest.json](lake-manifest.json). From the repository root run
 
@@ -150,11 +154,26 @@ It prints the circuit and numerical reductions, the conditional
 conclusions and the hypotheses of the guarded compiler. An axiom check
 does not discharge theorem hypotheses.
 
-### Checking the reduction from orientation drawings
+To check the full source proof as well, run
+
+```sh
+LEAN_NUM_THREADS=1 lake build QuarterTurns.Hardness
+lake env lean AuditHardness.lean
+```
+
+This separate target builds the upstream reductions through Wang tiles,
+periodic matching, orientation drawings and tromino completion. It can
+take hours. Even one worker needs substantial memory for the finite
+certificate checks. [AuditHardness.lean](AuditHardness.lean) checks the
+transitive axiom dependencies of the drawing reduction, the source
+theorem and all seven conclusions, using the same allowed axioms as the
+default audit.
+
+### Lower-memory source check
 
 An alternative build starts with the same pinned revision in a generated
 directory under `.lake/straight`. [The preparation script](scripts/straight_source.py)
-uses Lake's package override for this build only. It makes five changes.
+uses Lake's package override for this build only. It makes seven changes.
 
 * In `CompletionIGuardedDupData`, prove that the 536 offsets are strictly
   ordered, then derive that the placements are distinct. This replaces a
@@ -171,13 +190,19 @@ uses Lake's package override for this build only. It makes five changes.
   omit the theorems connecting it to geometric L-tromino bricks. The
   I-tromino proof uses only the grid operations, Boolean network and seam
   equations from this file. The I-tromino geometry remains necessary.
+* Split the 10,368 checks of routes between adjacent cells in the Wang
+  reduction by the eight offsets and twelve possible initial turns.
+* Compare the cached envelope tables for direct clauses entry by entry.
+  Checking the remaining tails includes any additional rows or columns.
 
 The preparation script leaves the dependency checkout untouched. The
-alternate build checks the same drawing reduction theorem.
+alternate build checks the same theorem statements, with the same audit
+and no additional axioms allowed.
 
 ```sh
 python3 scripts/straight_source.py
-LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build QuarterTurns.Orientation
+LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build QuarterTurns.Hardness
+lake --packages=.lake/straight/packages.json env lean AuditHardness.lean
 ```
 
 ## From finite existence to computability
@@ -777,3 +802,9 @@ The source theorem is
 `LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard` in
 [the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/6d5b36c15cec6cb18d30137b7f1c7fb92ea24332/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
 The default build leaves this source theorem as an explicit premise.
+[Hardness](QuarterTurns/Hardness.lean) imports it directly to supply
+`source_hard`. Its main lattice statements are `tiles_coREComplete`,
+`tiles_undecidable`, `central_undecidable` and
+`central_no_double_period`. The real-plane statements are
+`FourKey.rotations_undecidable`, `FourKey.isometries_undecidable` and
+`FourKey.symmetric_undecidable`.
