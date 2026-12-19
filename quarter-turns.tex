@@ -1,0 +1,735 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb Z/}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathcal R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sq}{\mathbin{\dot\cup}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ord}{\operatorname{ord}}
+\allowdisplaybreaks
+\title{One lattice tile with quarter-turns\\[3pt]\large A proposed reduction from straight tromino completion}
+\author{Research draft for checking}
+\date{19 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a rotation-equivariant variant of the two-tile reduction of Yang and
+Shen. The key changes are a choice of coordinate frame detected by a pair of
+auxiliary inputs, a square window for each position prime, and a second
+private digit that handles the perpendicular version of a test. The windows
+permit the two bar steps to be equal. We give both directions of the proposed
+reduction. This draft has not been independently reviewed or formalized.
+\end{abstract}
+
+\begin{theorem}\label{main}
+Given a nonempty finite subset of $\Z^2$, deciding whether its lattice translates
+and quarter-turns tile $\Z^2$ is co-RE-complete. The tile can be taken centrally
+symmetric. There is also such a tile admitting a tiling but no fully periodic tiling.
+\end{theorem}
+Here $J(x,y)=(-y,x)$, reflections are excluded, and a tile need not be connected.
+A fully periodic tiling has two independent translation periods. A tile used in
+the reduction is computed from the instance. The assertion concerns the decision
+problem with one input tile.
+
+\paragraph{Source and organization.}
+We use the straight-bar case of the periodic completion theorem and its
+aperiodicity corollary from \cite[Theorem 5.7 and Corollary 5.8]{bars}.
+The structure, including the packing argument, symbol tests, address paths and
+coordinate recovery, follows \cite{ys}, which in turn adapts the method of
+\cite{openai}. We spell out the construction to distinguish what must work
+simultaneously after rotation. A single set $E_0$ must tile with every
+rotated test. The set $E_0$ itself need not have rotational symmetry.
+
+\paragraph{Road map.}
+Section~\ref{pack} reduces the task to finite exact-cover tests and one
+bar partition. Section~\ref{windows} replaces the two different bar steps
+in \cite{ys} by a common step. Section~\ref{calculus} gives a way to turn
+off directional restrictions in the perpendicular frame. The tests forcing
+activity cannot be turned off in this way. Section~\ref{act} solves that
+problem separately, using a second private digit in
+Section~\ref{posseed}. Section~\ref{end} uses these mechanisms to impose
+the prescribed bars. In reading the reverse implication, first use the
+unconditional frame tests, then choose the axes, and only then read the
+remaining symbols.
+
+\section{From finite tests to one tile}\label{pack}
+Let $G$ be a finite quotient of $\Z^2$ with quarter-turn invariant kernel,
+and $\pi$ the quotient map. Let $\R$ be a finite nonempty family of nonempty
+subsets of $G$, closed under $J$. Let $d>0$, $H=\{-e_1,0,e_1\}$,
+$V=JH$. We seek $E_0\subset G$ such that
+\begin{equation}\label{problem}
+ E_0\oplus T=G\quad(T\in\R),\qquad E=\pi^{-1}E_0
+ \text{ admits a partition into translates of }dH,dV .
+\end{equation}
+The symbol $\oplus$ requires unique representations.
+
+\begin{lemma}\label{combine}
+One can compute a finite $S\subset\Z^2$, invariant under the affine rotation
+$w\mapsto Jw+(1,0)$, and $m>0$ such that $S\oplus mdH$ tiles with
+quarter-turns iff \eqref{problem} has a solution. A fully periodic tiling gives
+a fully periodic bar partition in \eqref{problem}.
+\end{lemma}
+\begin{proof}
+For each $T$ choose a lift $L$ containing one representative of each element.
+For one representative include two additional versions of $L$, moving just
+this representative by one or the other basis vector of $\ker\pi$. Choose
+the representatives far enough apart for both bar sums to be direct in
+every version. Include each list entry in a formal orbit of four lifts
+$L_i$, with $L_{Ji}=JL_i$, keeping duplicate entries distinct.
+For sets of bar centers $A,B$, put
+$e=\one_A*\one_{dH}+\one_B*\one_{dV}$, with $*$ denoting convolution.
+The simultaneous equations $\one_{L_i}*e=1$ are equivalent to
+\eqref{problem} with these centers. Indeed, nonnegativity forces $e$ to be
+binary, and subtraction of the two modified equations from the original
+makes it periodic under both kernel generators. Conversely lift the finite
+factorizations and use the given bar partition.
+
+Write $s$ for the list length and $Q=[0,m-1]^2\cap\Z^2$. For sufficiently
+large even $m$ choose disjoint $W_i$ whose union represents all classes mod
+$m$, satisfying, for $D(w)=Jw+(1,0)$,
+\[
+ W_{Ji}=D W_i,\qquad
+ ([-m,m]^2\cap\Z^2)\setminus m\Z^2\subset W_i-W_i .
+\]
+Here are details of existence. The action of $D$ modulo $m$ is free since
+$D^2w=(1,1)-w$. Independently for each orbit choose the label of one
+class uniformly among all $s$ indices and lift that class from $Q$ by adding
+$m z$ with $z$ uniform in $[-3,3]^2\cap\Z^2$. Propagate both choices by
+$D$. At every class every lift from $Q$ with $z\in[-1,1]^2$ has probability
+at least $1/49$ since the affine correction to the canonical representative
+in each coordinate has magnitude at most $m$. For a required difference
+$u$, consider the $m^2$ directed pairs $x,x+u$ modulo $m$. At most eight
+are internal to one orbit, by solving $D^k x=x+u$ for $k=1,2,3$ (the
+kernel sizes are at most $2,4,2$). Greedily keeping pairs with disjoint
+orbits retains at least $(m^2-8)/16$ pairs. Each independently realizes
+difference $u$ with both labels $i$ with probability at least $(49s)^{-2}$.
+Indeed the canonical displacement differs from $u$ by at most $m$ in
+each coordinate. A union bound over $s(2m+1)^2$ choices proves existence,
+so exhaustive search terminates.
+
+Set $S=\bigcup_i(m L_i+W_i)$. Then $DS=S$ and the rotations of the
+tile up to translation are $S\oplus mdH,S\oplus mdV$. All sums are
+direct by the residue representatives. A simultaneous solution gives
+a tiling with centers $mA,mB$. Conversely, given centers $A',B'$ for
+these two shapes put
+\[
+ D_i=(A'+m(L_i+dH))\cup(B'+m(L_i+dV)).
+\]
+Every representation here is unique, since a repetition repeats a whole
+$W_i$. The sets $D_i\oplus W_i$ partition the plane. Centers in a given
+$D_i$ within sup distance $m$ agree modulo $m$, so $D_i\oplus Q$ is a
+packing. If $h_i(n)$ counts its holes in $[-n,n]^2$, counting the two
+families of translates up to boundary error gives
+\[
+ \sum_i |W_i|h_i(n)=O(n)
+\]
+since $\sum_i|W_i|=m^2$. For any fixed radius the holes rule out only
+$O(n)$ possible box centers in the interior. Translate larger and larger
+common hole-free boxes to the origin and take a diagonal limit of the two
+center indicators. All local covering and packing conditions survive.
+For a fully periodic tiling the original hole sets are already empty by
+the estimate. In each resulting square tiling, centers of squares sharing a
+unit edge agree modulo $m$. Connectivity gives $D_i=r_i+m\Z^2$.
+Both lifted bar shapes for every $i$ are nonempty, so every anchor
+lies in each of these cosets. There is at least one anchor, hence the cosets
+coincide. Subtract the
+common residue and divide both anchor sets by $m$. Uniqueness in $D_i$
+gives the simultaneous equations, preserving full periodicity after
+intersection with $m\Z^2$.
+\end{proof}
+
+\section{The square quotient and its windows}\label{windows}
+Write $C_n=\Z/n\Z$. Normalize the prescribed bars to period $N\Z^2$,
+$3\mid N$, $N\ge6$, by taking a multiple of the index of the given
+period lattice. Use distinct new primes $p,q\ge7$ prime to $N$.
+Take a product of the following square factors of $G$, using distinct
+primes outside $N$ except for the indicated pairs.
+\begin{itemize}
+\item $(C_N)^2$ with inputs $x,y$.
+\item Two position squares $(C_{L^2})^2$, for $L=p,q$. Use ordered physical axes $(e_1,e_2)$
+for $p$ and $(e_2,-e_1)$ for $q$. In either square write the coordinates
+as $(U,W)$. The first high digit is denoted $v$ ($\xi$ for $p$, $\eta$
+for $q$). The second high digit is a dummy.
+\item Auxiliary squares $(C_{r^j})^2$, $j=1$ or $2$, for primes
+$r\equiv1\pmod4$. Except where stated, use an eigenbasis of $J$ with
+eigenvalues $i_r,-i_r$, where $i_r^2=-1$ modulo $r^j$. Such a basis exists
+by lifting a root modulo $r$ and using the two independent eigenvectors.
+\end{itemize}
+Choose $d$ equal to $pq$ times the product of the auxiliary moduli.
+Use CRT reduction of the lattice onto these squares, scaling both
+coordinates by $d^{-1}$ modulo $N$ and by $(d/L)^{-1}$ modulo $L^2$
+in each position square. Thus steps of size $d$ add one in the appropriate
+high digit (with the specified axis signs), one modulo $N$, and zero on
+the auxiliary squares. This quotient commutes with $J$. In particular
+the $p$ and $q$ factors have different jobs even though the geometry of
+the steps is the same. The spare high index in each square absorbs carries
+from its second low digit.
+
+An auxiliary square of prime order in each coordinate has one input and
+one output. A square with order $r^2$ in each coordinate has two low inputs
+and two high outputs. The high output for either input sits above the
+\emph{other} low input. Consequently offsets varying one low input can read
+its associated output without a carry, leaving the high offset above the
+varied input free. Use physical axes in the paired private digits of
+Section~\ref{posseed}.
+
+Let $I_L=\{0,\ldots,L-1\}$. The basic test $T_0$ has zero input offsets,
+all auxiliary output offsets free and both position squares filled with
+$I_L^2$. Include it and all its rotations. Its equation says precisely
+that at fixed ordinary lattice inputs $x,y$ and auxiliary inputs, every
+product of two windows of $L$ consecutive residues in each position
+coordinate contains exactly one point of $E_0$, counting all auxiliary
+outputs. We call this point the record of those windows. Partition each
+cyclic coordinate into windows
+\[
+ b+Lh+I_L,\qquad h\in C_L
+\]
+with any fixed phase $b$. This gives a graph indexed by the high indices
+$h$, the inputs $x,y$ and the auxiliary inputs. Changing all phases by
+fixed amounts is allowed. Below ``free window'' in an offset means
+$I_L$, so a target coordinate determines a window by subtraction.
+
+\begin{lemma}\label{read}
+For any fixed phases and fixed auxiliary inputs, a bar partition of $E$
+induces a bar tiling of the ordinary plane respecting the auxiliary outputs
+of the records along the bar steps. The initial high indices and $x,y$
+can be prescribed arbitrarily.
+\end{lemma}
+\begin{proof}
+For a fixed choice of low position residues and auxiliary outputs, their
+joint fiber in the lattice (including the fixed auxiliary inputs) is a coset
+of $d\Z^2$, by CRT. In each such coset choose an origin realizing the
+prescribed initial window indices and $x,y$, possible by coprimality.
+Index the coset by the two bar steps. At each index exactly one of these
+cosets contributes a point of $E$, by the record condition. Every bar stays
+in its coset. Superimpose their partitions in index coordinates. Conversely,
+if a tiling respects the complete coset label, restrict it to each label and
+transfer back. The argument works with periods by intersecting the period
+lattice with $d\Z^2$.
+\end{proof}
+
+\paragraph{A useful observation about phases.}
+If a record output is independent of one high index for all phases, it
+is independent of the corresponding phase as well. Fix all other windows
+and inputs. The multiset of possible positions along this coordinate has
+exactly one point in each sliding window of length $L$. Subtract consecutive
+window counts to see it is one residue class modulo $L$. Any partition into
+windows selects exactly this same set of points. Constancy on one partition
+therefore suffices.
+
+\section{Symbol calculus and an axis choice}\label{calculus}
+We give test specifications in offset coordinates. Include the four rotations
+of every test. A free high offset always ranges over its entire group,
+including when a carry is possible. Unless specified, inputs have zero
+offset, auxiliary outputs are free and position coordinates use free windows.
+In the next tests a shift in a high index is implemented by adding $L$ times
+the shift to its free window. A shift in an auxiliary input uses an arbitrary
+lift with free high offset above it.
+
+A channel has a clock $s\in P=C_a\times C_b$ and output $c\in P$ in the
+opposite eigencoordinates, and private digits $k$ with outputs $\beta$.
+Here $a,b$ are new primes $1\bmod 4$. Each ordinary label has one prime
+digit of order $r>ab$ paired with an output in the opposite eigencoordinate.
+The product of the digit groups is $K$. A seed has one designated digit
+and sometimes a companion digit. The basic inputs $w$ comprise $x,y$,
+the four window indices and the address and frame inputs below. Require
+each $c$ to depend only on $w$ and its own private digits.
+
+\paragraph{Invariance.}
+For a nonzero input shift $g$ to be ignored by $c$, use the offsets of
+$T_0$ with nonzero $c$ offset, together with the offsets with zero $c$
+offset shifted by $g$. Here and below a shift acts on windows as above.
+The two parts have disjoint $c$ offsets.
+At a target, the first part supplies every $c$ value except the current
+one, the second supplies the shifted value. This enforces precisely the
+desired invariance at every phase. Use generators to ignore all clocks
+and other channels' private inputs. Groups of inputs ignored as a whole
+in this unconditional step are rotation invariant.
+
+\paragraph{Exclusion.}
+Activity of a digit means that changing it alone can change $c$ for some
+choice of that channel's private inputs. To forbid simultaneous activity
+in different channels, put them in a cycle. For every tuple of offsets
+$e_j\in P_j$ on their $c_j$, shift the designated digit of channel $j$
+by $f_j(e_{j-1})$. Include one test for every choice of maps $f_j$ to the
+digit groups. More generally a designated direction may be a cyclic line
+of inputs of that channel ignored by all the others. At fixed target inputs
+the map to be bijective has components
+\[
+ e_j+c_j(\text{target inputs shifted back by }f_j(e_{j-1})).
+\]
+The offsets are distinguished by $e$. An inactive direction allows inversion
+starting there and proceeding around the cycle. If all are active, take
+witnesses with differences $\epsilon_j\ne0$ in $c_j$ between the unshifted
+and shifted inputs. Set $f_j(0)=0$ and choose $f_j(\epsilon_{j-1})$ to give
+the witness shift. Then $0$ and $\epsilon$ collide. The private witnesses
+can be chosen independently. The same proof works with a single channel.
+
+Use at least two copies of each ordinary variable. Exclude unequal labels
+on distinct copies. The activity test below ensures nonemptiness, so every
+copy has the same singleton active set, the symbol. By excluding tuples one
+can impose arbitrary pointwise finite relations on symbols and prohibit
+seed activity conditional on ordinary symbols. A repeated variable is read
+only once in a relation.
+
+\paragraph{Choosing an axis.}
+Use a fresh auxiliary square of coordinate order $D^2$ in the eigenbasis,
+with low inputs $t,u$. Give a separate ordinary variable $F$ with alphabet
+$C_D$ dependence only on these two inputs and its private digits.
+Force its symbol to be nonconstant on each $t$ line by two seeds varying
+$t$, allowed to be active only on disjoint sets of $F$ values as specified
+in Section~\ref{inverse}. These frame channels ignore all other basic
+inputs. All nonframe channels ignore both frame inputs. These requirements
+are unconditional. In particular the activity and exclusion tests for the
+frame itself need no choice of axis.
+
+Write $f=(1,1)$ in the low eigenbasis. The lines spanned by $f,Jf$ are
+independent. In a solution a fixed copy of $c_F$ changes somewhere along
+at least one of them, since its symbol is nonconstant. By rotating the
+solution if necessary take this line to be $f$. Add the direction $f$ of
+$c_F$ to any exclusion cycle that should apply in the chosen frame only.
+This enforces the exclusion everywhere since the frame witness is independent
+of all the other inputs. More explicitly, choose the frame inputs and
+the private digits of this copy to witness a change along $f$. Combine
+that witness with any proposed forbidden tuple by varying the other
+private digits. The collision argument above now applies. Frame outputs
+ignore every high index and hence every window phase by the observation
+in Section~\ref{windows}. Rotation permutes the product windows, rotates
+the low inputs linearly, and scales this copy's $c$ by units. Thus a change
+along $Jf$ becomes a change along $f$ after one inverse rotation of the
+entire solution. This operation preserves \eqref{problem} because the
+family of tests is closed under rotation and the two steps are equal.
+
+Likewise to impose conditional invariance of $c$
+under $g$, use a two-channel cycle with directions $f$ and $\langle g\rangle$.
+The latter shifts the inputs read by $c$ and ignored by $c_F$. This is
+valid even for window indices. In the forward construction take $F=t+u$,
+using the same realization of each symbol at every occurrence. The line
+$Jf=(i_D,-i_D)$ leaves $c_F$ unchanged. Thus odd rotations of all such
+guarded tests are automatic, and even rotations test the same lines.
+Use this guard for all directional dependence requirements and exclusions
+outside the frame. In particular require all nonframe $c$ to ignore the two
+dummy indices. The phase observation then applies to their dummy windows.
+
+\section{Activity tests in all orientations}\label{act}
+\paragraph{Clock offsets.}
+We need the two inversions of \cite[(11)]{ys} for both relative signs
+of clock and output. Let $\chi_r$ be the quadratic character, zero at
+zero. Choose primes $a,b\equiv1\bmod4$, both at least $13$. Make a list
+$e_\delta\in P$ with multiplicities
+\[
+ \mu(i,j)=1+\chi_a(i)\chi_b(j).
+\]
+There are $ab$ entries. Choose $\rho_\delta\in P$ such that all four maps
+\begin{equation}\label{pm}
+ \delta\mapsto(e_\delta^a\pm\rho_\delta^a,e_\delta^b),
+ \qquad
+ \delta\mapsto(e_\delta^a,e_\delta^b\pm\rho_\delta^b)
+\end{equation}
+are bijections. To see this, in a row of length $r$ the desired
+multiplicities are $1+\sigma\chi_r$ for $\sigma=0,1,-1$. For zero use
+$\rho=0$. Otherwise enumerate by $x\in\F_r$, putting $e(0)=\rho(0)=0$
+and $e(x)=c_{\chi_r(x)}x$, $\rho(x)=x-e(x)$ for $x\ne0$.
+Choose nonzero $c_+,c_-$ of characters $\sigma,-\sigma$ respectively
+with $2c_\pm-1$ nonzero squares. These exist since the nonzero values
+$(1+y^2)/2$ for $y\ne0$ have both characters. Indeed
+$\sum_y\chi_r(1+y^2)=-1$ by counting $(z-y)(z+y)=1$, and removing
+$y=0$ leaves sum $-2$ with $r-3$ nonzero terms. Then $e+\rho=x$ and
+$e-\rho=(2c_{\chi_r(x)}-1)x$ are permutations, and $e$ has the required
+multiplicities. Assign row and column offsets independently to occurrences
+of each entry. This proves \eqref{pm}.
+
+\paragraph{Three line types.}
+An ordinary channel has a singleton line $L=1$. An auxiliary seed varies
+a low input $v$ of order $L$ in an eigenbasis square, with associated high
+output $z_v$. A position seed varies $v=\xi$ or $\eta$ of order $L$.
+Take $b>L$ and $a\nmid L$. For a position seed use a paired private
+square of order $r^2$ per coordinate in physical axes, with low digits
+$k_1,k_2$ and high outputs $\beta_1,\beta_2$ over the opposite digits.
+For this test $k=k_1,\beta=\beta_1,K=C_r$, keeping $k_2$ fixed.
+For the other channels use the whole private $k,\beta$ of Section~\ref{calculus}.
+
+For each $\delta$, each $l\in K$, and each $\tau\in C_L$, put the
+following offsets into one test:
+\[
+  \Delta s=\rho_\delta,\quad \Delta c=e_\delta,\quad
+  \Delta k=l,\quad \Delta\beta=0 .
+\]
+Use the following further offsets in the three cases.
+\begin{enumerate}
+\item Ordinary: no further changes.
+\item Auxiliary: $\Delta v=\tau,\ \Delta z_v=0$ with the other high offset free.
+\item Position: replace the position square's free windows by
+\begin{equation}\label{batch}
+  \Delta U\in L\tau+I_L,\qquad \Delta W=[-\tau]_L,
+\end{equation}
+where brackets give the representative in $I_L$.
+\end{enumerate}
+All choices give disjoint batches by \eqref{pm} and their input offsets.
+Each test has size $|T_0|$.
+
+\begin{lemma}\label{force}
+Every line contains a point with an active designated digit (some label
+for ordinary channels). For a position seed the assertion holds at every
+fixed $k_2$ in the chosen frame.
+\end{lemma}
+\begin{proof}
+Fix phases and the other inputs. Suppose no such activity occurs.
+Then the source $c$ is independent of $k$ and of clocks. Let $Q$ count
+its values along the line. In the auxiliary case sum the exact covering
+equations over target $z_v$, holding target $c$ fixed. In the ordinary
+case simply count at fixed target $c$. The free offsets select a unique
+record for each source input, and the monitored $\beta$ must also be
+summed over. Thus each source position and each $\delta$ contributes
+$|K|$ times to its shifted $c$ value.
+
+For the position case fix the target $U$ giving the chosen first window
+and sum over $L$ consecutive target $W$ coordinates and over target
+$\beta$. For each $\tau$ the source $U$ window is shifted by $-L\tau$,
+and the source $W$ window is translated by $-[-\tau]_L$. There is one
+record in this product. Its $c$ is unchanged by the latter translation
+by dummy invariance and the phase observation. The target $\beta$ is
+over the unchanged low input, so it is counted once. This gives the same
+count, including for a window crossing zero.
+
+Dividing by $|K|$ yields $Q*\mu=L$ on $P$. The character term in $\mu$
+has nonzero Fourier transform at every frequency with both coordinates
+nonzero. Indeed each nontrivial transform of $\chi_r$ is a nonzero scalar
+multiple of the first by change of variable, and they cannot all vanish.
+Consequently $Q(i,j)=Q(i,0)-Q(i_0,0)+Q(i_0,j)$, since the mixed
+differences vanish. Minimize $Q(i_0,0)$ over $i_0$. Both summands
+$Q(i,0)-Q(i_0,0)$ and $Q(i_0,j)$ are nonnegative integers. Summing
+expresses $L$ as $b$ times a nonnegative integer plus $a$ times another.
+This contradicts $b>L$ and $a\nmid L$.
+\end{proof}
+There is no circular use of the frame. Apply the ordinary and auxiliary
+arguments first to the frame channels alone. They ignore all window
+indices, hence also phases. Choose the active frame direction once and
+then apply the guarded dummy invariances before using the position argument.
+
+\subsection{Realizing the tests}\label{inverse}
+Here and below formulas for outputs refer to the unrotated graph being
+constructed. Under rotation the pair of offsets on a clock component and
+its $c$ component is multiplied by units $\gamma_s,\gamma_c$ with
+$\gamma_s/\gamma_c=\pm1$ in the corresponding prime field. Thus
+\eqref{pm} holds for the transformed offsets too. Denote them by
+$\rho,e$ in the inversions below. Digit offsets still run over the
+whole designated digit group, and a zero monitored high offset stays
+zero, since the low offset under it is zero.
+
+\paragraph{Active digit.}
+Partition the selected digit of prime size $r>ab$ into blocks of sizes
+$a,b$ (take $n$ blocks of size $b$ with $0\le n<a$, $bn\equiv r\bmod a$).
+Use identical partitions for identical choices in a channel. Keep the
+other digits unchanged. On an $a$-block with label $h\in C_a$ put
+$c=(h,0)$ and let $\beta$ be the same entry with label advanced by $s^a$.
+Interchange $a,b$ for a $b$-block. For a target $(c^*,\beta^*)$ and
+target clock $s$, the rotated label $h^*$ of the target block gives
+\begin{equation}\label{inv}
+ e^a+\rho^a=c^{*a}+s^a-h^*,\qquad e^b=c^{*b}.
+\end{equation}
+This determines $\delta$, then $h=c^{*a}-e^a$ and the private input
+offset uniquely. The other block type uses the other bijection. This
+settles ordinary tests for all rotations.
+
+\paragraph{One or two seeds on a line.}
+Use the following permutation $Z$ of the positions, depending on the
+clocks. Divide the line according to which seeds are inactive. In each
+region group the positions into copies of $\prod_{j\text{ inactive}}C_{a_j}$.
+For an inactive seed $j$ with label $h_j$ put $c_j=(h_j,0)$ and
+$\beta_j=k_j$. For an active seed use the block rule. Add $s_j^a$ to
+each inactive label in its copy and then apply a fixed enumeration of
+the positions by $C_L$ to obtain $Z$. With $Z$ known, undo the other
+seed's rotation, if any. This identifies the source position for an
+active seed, or gives $h^*$ for an inactive one. In the latter case
+\eqref{inv} recovers $\delta$ and $h$, hence the source position, with
+$k'=\beta^*$. This inverts the auxiliary test with $z_v=Z$ since all
+source positions occur once. Data specifying the groups are fixed during
+the test. Scaling the varying low offset under rotation still enumerates
+all source positions.
+
+For a pair choose $L>2a_1a_2$, $L\equiv1\bmod a_1a_2$. We use three
+patterns:
+\begin{itemize}
+\item Both active, $Z=v$.
+\item Disjoint active sets of respective sizes $m_1,m_2$ in $[1,a_1a_2]$
+with $(m_1,m_2)\equiv(1,0)\bmod a_1$ and $(0,1)\bmod a_2$.
+The remaining size is divisible by $a_1a_2$.
+\item The first active only at a specified point, the second everywhere.
+\end{itemize}
+These have exactly the required divisibilities. For the frame take the
+second pattern using two fixed disjoint sets of $F$ values, since
+$F=t+u$ enumerates each value on every $t$ line.
+
+\subsection{The perpendicular position test}\label{posseed}
+For each position seed use the preceding rule for its first digit and,
+independently, the everywhere active block rule for its second digit,
+using the same clock. Store the two $\beta$ values separately and put
+\[
+ c=c_1+c_2 .
+\]
+Both summands ignore clocks. For the position square store, at first
+and second high indices $v,w'$,
+\begin{equation}\label{shear}
+ U=Lv,\qquad W=Lw'+[Z-v]_L .
+\end{equation}
+The prescription is independent of the dummy index $w'$ except for the
+displayed term, and all other data ignore that index. The choice of $Z$ may depend on the first index
+of the other position square. It never uses either dummy index.
+At most one square has nonzero displacement at any given address. Each first window
+selects a unique $v$ and each second window then selects a unique $w'$.
+All auxiliary outputs at fixed first indices are independent of the dummy
+choices. This verifies $T_0$ and permits the free-window arguments for
+the constructed graph even when offsets change the address or clocks.
+
+For the unrotated test let $v_0$ be the index selected by the target
+first window at $\tau=0$. At $\tau$ the source has $v=v_0-\tau$.
+Reducing the target second coordinate modulo $L$ gives
+\[
+ W_{\rm target}\equiv Z-v-\tau=Z-v_0\pmod L .
+\]
+Hence $Z$ is known. Subtract the fixed companion contribution $c_2$
+from the target and use the seed inversion. The source $w'$ is then
+unique, even across a carry. A half-turn changes the sign of $\tau$
+and reverses the free window, leaving this argument unchanged after
+reindexing $\tau$ and choosing the new $v_0$.
+
+For an odd rotation the offsets instead have the form
+\[
+ \Delta U=\mp[-\tau]_L,\qquad \Delta W\in\pm(L\tau+I_L).
+\]
+The target $U$ modulo $L$ determines $\tau$ uniquely because the source
+first low digit is zero. Its full value then determines $v$, including
+any carry. Now the varied private digit is the second one and the monitored
+output is $\beta_2$. The first contribution $c_1$ is fixed independently
+of $\delta$, since it ignores clocks and the second digit. Subtract it
+and invert the always active block on the second digit. The remaining
+free second window selects one $w'$ after the clocks are known.
+This is why the extra digit is needed. Under all rotations carries above
+the varied private digit are absorbed by the free high offset there.
+
+
+\section{Encoding a periodic preplacement}\label{end}
+We specify the remaining variables and relations. This section follows
+\cite[Sections 4.4--7]{ys}. Fix zero phases in the reverse direction,
+after orienting the frame. Start all high indices and $x,y$ at zero in
+Lemma~\ref{read}. The relevant positions of a bar plane are then
+\[
+ (x,y,\xi,\eta)=(i\bmod N,j\bmod N,i\bmod p,j\bmod q)
+\]
+at $(i,j)$. The dummy indices can be dropped from $c$ by guarded
+invariance. For each ordinary variable make $2+(N^2pq)^2$ copies.
+For fixed address and frame inputs, clocks and seed digits, one can
+choose ordinary private inputs so that the tuple of $c$ outputs
+distinguishes all differing ordinary symbols simultaneously. Assign a
+separate copy to each pair of positions with differing symbols. Its two
+functions of the private digits have distinct singleton active sets,
+so some common input distinguishes them. The choices use independent
+digits. Lemma~\ref{read} therefore supplies a tiling respecting all
+these symbols and the fixed seed outputs at once.
+
+\subsection{Addresses and comparisons}
+Different vertices will require separate respecting tilings. To share
+a bit across its occurrences at different vertices, identify local
+duplicates, arrange the remaining occurrences in a directed cycle and
+impose implications along the cycle. Use one address axis per original
+vertex and one private axis per directed link. Place vertex $i$ at
+the unit vector $e_i$. For a link $i\to j$ with private axis $r$, take
+the path
+\[
+ e_i,\quad e_i+e_r,\quad e_i+e_r+e_j,\quad e_j+e_r,\quad e_j.
+\]
+At internal vertices use just the transmitted bit. Each edge has its
+own axis-parallel line since its binary endpoints determine it, and
+different paths have distinct internal vertices. Replace each binary
+axis by a fresh prime group $C_D$, with auxiliary square of coordinate
+order $D^2$ in an eigenbasis and low inputs $t,u$.
+
+On each axis give global ordinary variables $T(t),U'(u),S'(t+u)$
+the indicated dependencies by invariance, and impose
+$T(t)+U'(u)=S'(t+u)$ in $C_D$. Force $U'$ nonconstant by a disjoint
+pair of seeds varying $u$ as for the frame. Subtraction of the values
+at zero makes all three functions equal to a common nonzero additive
+map, hence bijections. The address tuple consists of the $T$ values.
+All vertex variables may depend on the $t$ inputs and their indicated
+position inputs alone, and have fixed default symbols away from their
+own address. These defaults are imposed by finite relations.
+In the forward direction use identity maps.
+
+One seed varying $t$ on each axis implements every edge on that axis.
+On an assigned line permit activity only at its source if the bit there
+is zero or at its destination if the bit there is one. The forced
+activity gives the implication, hence equality around every cycle.
+In the forward direction exactly one endpoint qualifies. Use a fixed
+enumeration with one active slot and $D-1$ inactive slots grouped in
+$a$-tuples, $a\mid D-1$. Swap which endpoint occupies the active
+slot and one distinguished inactive slot according to the bit. Use
+the rotated slot number as $Z$, without undoing this swap. This is the
+one-seed inversion with a fixed enumeration of slots. Away from the
+endpoints the assigned slot and its output are unchanged by the bit.
+On unused lines use all active slots. Thus at fixed auxiliary inputs
+the comparison outputs reveal only bits at the current vertex. The
+two seeds varying $u$ and the seed varying $t$ monitor opposite high
+digits and leave each other's offsets free.
+
+\subsection{Forcing coordinates}
+At two vertices put $(X(x),P(\xi))$ and $(Y(y),Q(\eta))$ with values in
+$C_N\times C_p$ and $C_N\times C_q$ respectively. Use two position
+seeds for each of $\xi,\eta$. Require the two $\xi$ seed $c$ outputs
+to ignore $x$ and the two $\eta$ seed $c$ outputs to ignore $y$, by
+guarded invariance. Consequently at fixed auxiliary inputs their words
+along rows and columns have periods $p$ and $q$, respectively.
+By default take both active everywhere with $Z=v$ in the forward
+construction.
+
+For each $h\in C_p$ send the indicator of $P=h$ to its own vertex,
+allowing the first $\xi$ seed to be active there only when the bit is
+one. By Lemma~\ref{force}, $P$ is onto, hence bijective. Use the same
+procedure for $Q$. In the forward direction take $P,Q$ to be identities,
+the first seed active just at $h$ and the second everywhere. All outputs
+and low residues depend only on the indicated column or row, permitting
+bars in the perpendicular direction.
+
+For a column bit $C(x,\xi)$ send just that bit to a test vertex.
+Where $C=1$ forbid simultaneous activity of the first digits of the
+two $\eta$ seeds. We claim that no maximal run of selected columns
+can have length one or two. Otherwise fix a column of that run and fix
+the other auxiliary inputs, including the second digits of both seeds.
+At $y=0$ some $\eta_1$ has the first digit of the first seed active
+at its fixed companion value, and some $\eta_2$ has the first digit of
+the second seed active there, by Lemma~\ref{force}. At $\eta_2$ the
+first seed's first digit must be inactive for every companion value by
+the exclusion. Its two functions at $\eta_1,\eta_2$ therefore differ
+at some common first digit. This persists for all $y$. Choose ordinary
+inputs separating the column bit in this same coloring. Horizontal
+bars cannot meet the chosen column. All cuts in its vertical partition
+are congruent modulo three, but the nonconstant $q$-periodic output
+forces cuts a distance $q$ apart, impossible. The row argument interchanges
+the roles of the axes.
+
+Conversely if selected columns split into consecutive triples, use the
+same disjoint pair pattern for the $\eta$ seeds in every selected column
+and the default elsewhere. All outputs and low residues depend at most
+on $C,\eta$. Use horizontal bars in each selected triple and vertical
+bars elsewhere. The row test uses the transposed prescription. These
+choices satisfy the guarded independence of $y$ and $x$ respectively,
+including the constant companion contributions.
+
+For every $h\in C_p$ apply the column test to membership of $P$ in
+$\{h,h+1,h+2\}$. Exactly three residues are selected, necessarily a
+cyclic interval. Consecutive such intervals overlap in two points, so
+their starts move by one step in a consistent direction (a reversal
+would repeat an interval). Their successive differences identify the
+individual inverse images. Thus $P(\xi)=\epsilon_1\xi+c_1$ for a sign
+$\epsilon_1$, and similarly $Q(\eta)=\epsilon_2\eta+c_2$.
+For each $h\in C_N$ test the column bit
+\[
+ \exists r\in\{0,1,2\}\quad P(\xi)=r,\quad X(x)=h+r .
+\]
+Each separated three-column window is empty or full. For any $x$,
+take a column with that residue and $P=0$ by CRT and put $h=X(x)$.
+Fullness gives $X(x+\epsilon_1)=X(x)+1$. Hence
+$X(x)=\epsilon_1 x+X(0)$ and analogously $Y(y)=\epsilon_2 y+Y(0)$.
+The identity choices satisfy all tests, since then each window is
+empty or full.
+
+\subsection{Decoding and constructing a solution}
+For each prescribed bar orbit $B$ give a separate vertex the two bits
+indicating membership of $X,Y$ in the respective projections of $B$
+modulo $N$. Compute these at the coordinate vertices. Impose their
+product $I_B$ at the bar vertex and transmit just this product to
+one common vertex for all bars. A tiling there respecting the whole
+vector exists by separation. The all-zero class is tiled by bars.
+Apply
+\[
+ (i,j)\longmapsto(\epsilon_1 i+X(0),\epsilon_2 j+Y(0))
+\]
+using integer representatives. The image is exactly the uncovered
+region. Reinsert the prescribed bars. All steps preserve full periodicity
+in this direction by intersecting with the period lattices of the
+cosets and prescribed pattern.
+
+Conversely, from a completion use the identity coordinates, all indicated
+bits, defaults and seed prescriptions. Form $E_0$ by the auxiliary
+output rules and \eqref{shear} at each input and high index. At a fixed
+address only one type of position seed can depart from the default.
+The offset inversions verify every activation test and its rotations.
+For the invariance and exclusion tests, at fixed target the first
+windows determine the high indices, shifted by any specified high
+offsets. The second windows then determine the dummy indices. Thus
+the graph computations of Section~\ref{calculus} apply at all phases,
+including reversed windows. All unconditional dependencies hold in all
+rotations, the frame relations use eigenlines preserved by rotation,
+and the guarded odd rotations invert using the inactive frame direction.
+
+To apply the converse of Lemma~\ref{read}, fix all auxiliary inputs.
+Every ordinary channel's outputs use only its local symbol. The address
+and frame outputs are position independent except for comparisons reading
+local bits. For coordinate and individual value vertices use perpendicular
+bars, and for run tests use the tilings above. At a horizontal bar vertex
+the two column intervals have lengths $3,N-3$, so partition each along
+each row into triples. Transpose for a vertical bar. At the common vertex
+use the completion. For an internal path vertex reuse either endpoint's
+tiling, and use any bar tiling at unused addresses. All these tilings
+respect the full coset label, including both low displacements in
+\eqref{shear} and the private outputs. This proves \eqref{problem}.
+
+\paragraph{Effectivity and conclusion.}
+Choose the two small clock primes $a_1,a_2$ for each position pair first,
+then $p,q$ larger than twice the corresponding product and $1$ modulo
+that product. The required vertices and edges are now finite. For each
+address or frame square choose its seeds' small primes and then $D$
+larger than twice their product and $1$ modulo four times their product.
+Choose the ordinary copies' small primes, all remaining clock primes
+$b>L$ for their respective lines and then private primes $r>ab$. Use
+fresh primes throughout, avoiding divisors of $N$, with every auxiliary
+prime $1\bmod4$. The position primes $p,q$ need no condition modulo four.
+Dirichlet's theorem ensures termination.
+All finite relations and all maps in the tests can be enumerated.
+Lemma~\ref{combine} now gives the claimed reduction. Nonexistence of a
+tiling is semidecidable by exhaustive search for an uncoverable finite
+box, allowing tiles to extend outside, by compactness. Applying the same
+reduction to a completable preplacement without fully periodic completion
+proves the final assertion of Theorem~\ref{main}. \hfill$\square$
+
+\section*{Scope of the finite checks}
+The accompanying \texttt{check-rotation.cpp} checks \eqref{pm} and
+selected fibers of the forward position tests. It is separate from the
+proof. For reproducibility the line length is $443$, and the two seeds
+use the following parameters:
+\[
+\begin{array}{c|rrrr}
+ &a&b&r&\text{number of active positions}\\ \hline
+ 1&13&449&5849&170\\
+ 2&17&457&7789&52
+\end{array}
+\]
+The disjoint active regions leave $221=13\cdot17$ positions with both
+seeds inactive. The program enumerates the offsets of \eqref{batch}
+after each of the four rotations, using the actual residues modulo
+$443^2$. It fixes the target first coordinate, second high digit,
+clock, monitored private output and other inputs. It checks every
+remaining pair of second low digit and $c$ for exactly one preimage.
+Two choices per seed and rotation use opposite boundaries of the position
+square and different block sizes. The private shifts are eliminated by
+the permutation within the target block. These checks cover neither
+the entire finite group nor the reverse implication, and give no
+independent verification of the full reduction.
+
+\begin{thebibliography}{9}
+\bibitem{bars} MIT--ULB CompGeom Group et al.,
+\emph{Undecidability of Tiling with a Tromino},
+\href{https://arxiv.org/abs/2509.07906v1}{arXiv:2509.07906v1}.
+\bibitem{ys} C. Yang and J. Shen,
+\emph{Undecidability of tiling the plane by translations of two tiles},
+\href{https://arxiv.org/abs/2612.28486v1}{arXiv:2612.28486v1}.
+\bibitem{openai} OpenAI, \emph{A translational tile with no fully periodic
+tiling in dimension three}, manuscript cited as reference 8 in \cite{ys}.
+\end{thebibliography}
+\end{document}
