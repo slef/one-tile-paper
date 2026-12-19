@@ -18,3 +18,7 @@ import QuarterTurns.Stable
 import QuarterTurns.Address
 import QuarterTurns.Shear
 import QuarterTurns.Graph
+import QuarterTurns.Queries
+import QuarterTurns.Parameters
+import QuarterTurns.PositionTests
+import QuarterTurns.Rectangles

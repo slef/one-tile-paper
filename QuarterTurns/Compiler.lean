@@ -59,6 +59,15 @@ structure Compiler where
   encode : ∀ i, Source.Problem i → (plan i).tests.FiniteTests (plan i).d
   decode : ∀ i, (plan i).tests.FiniteTests (plan i).d → Source.Problem i
 
+theorem undecidable_of_complete (complete : LeanWang.CoREComplete Tiles) :
+    ¬ ComputablePred Tiles := by
+  intro dec
+  have neg : LeanWang.CoREPred (fun c : Nat.Partrec.Code => ¬ (c.eval 0).Dom) :=
+    (ComputablePred.halting_problem_re 0).of_eq (fun _ => not_not.symm)
+  have he := ComputablePred.computable_of_manyOneReducible
+    (complete.2 _ neg) dec
+  exact ComputablePred.halting_problem 0 (he.not.of_eq fun _ => not_not)
+
 namespace Compiler
 variable (C : Compiler)
 
@@ -76,13 +85,8 @@ theorem complete_of_source (source : LeanWang.CoREHard Source.Problem) :
   ⟨tiles_coRE,fun p hp => (source p hp).trans C.reduction⟩
 
 theorem undecidable_of_source (source : LeanWang.CoREHard Source.Problem) :
-    ¬ ComputablePred Tiles := by
-  intro dec
-  have neg : LeanWang.CoREPred (fun c : Nat.Partrec.Code => ¬ (c.eval 0).Dom) :=
-    (ComputablePred.halting_problem_re 0).of_eq (fun _ => not_not.symm)
-  have he := ComputablePred.computable_of_manyOneReducible
-    ((C.complete_of_source source).2 _ neg) dec
-  exact ComputablePred.halting_problem 0 (he.not.of_eq fun _ => not_not)
+    ¬ ComputablePred Tiles :=
+  undecidable_of_complete (C.complete_of_source source)
 
 end Compiler
 end QuarterTurns

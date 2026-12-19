@@ -40,3 +40,24 @@ run_cmd do
 #print axioms QuarterTurns.Order.recover
 #check QuarterTurns.Compiler.undecidable_of_source
 #print QuarterTurns.Compiler
+#print axioms QuarterTurns.Numerical.reduction
+#check QuarterTurns.Numerical.reduction
+#print axioms QuarterTurns.Numerical.output_shape
+#print axioms QuarterTurns.Numerical.periodic_windows
+#print axioms QuarterTurns.PositionSeed.all_turns
+#print axioms QuarterTurns.Parameters.prime_comp
+#print axioms QuarterTurns.Queries.Program.computable
+#print axioms QuarterTurns.Queries.Program.windows
+#print axioms QuarterTurns.Queries.Program.periodic
+#print axioms QuarterTurns.Numerical.undecidable_of_source
+#check QuarterTurns.Numerical.undecidable_of_source
+#print axioms QuarterTurns.PositionSeed.PairData.correct
+#print axioms QuarterTurns.PositionSeed.supply_pair
+#print axioms QuarterTurns.PositionSeed.PairData.tests_exact
+#check QuarterTurns.PositionSeed.PairData.tests_exact
+#print axioms QuarterTurns.Source.legal_pr
+#print axioms QuarterTurns.Rectangles.bit_pr
+#print axioms QuarterTurns.Rectangles.reduction
+#check QuarterTurns.Rectangles.reduction
+#print axioms QuarterTurns.Rectangles.undecidable
+#check QuarterTurns.Rectangles.undecidable

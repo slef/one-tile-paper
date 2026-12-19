@@ -74,16 +74,20 @@ theorem decode (hn : 0 < n) (h : M.Valid X) (per : Period n X) :
   change X (k,y + M.m • (x+n • v)) = X (k,y + M.m • x)
   rw [smul_add,smul_comm M.m n,← add_assoc,per]
 
-theorem common (p : Plan) (hn : 0 < n) (h : Tiling n p.tile) :
-    ∃ Z, p.mask.Common Z ∧ Period n Z := by
+theorem packed {S : Shape} {L : A → Shape} {d : ℤ} (assembly : Assembled M L S)
+    (bars : ∀ a, HasBars (M.U a) (L a) d) (symmetry : Invariant S) (hn : 0 < n)
+    (h : Tiling n (triple S (M.m*d))) : ∃ Z, M.Common Z ∧ Period n Z := by
   obtain ⟨P,hP,h⟩ := h
   have pair := map_cover_on normalize (fun a => a.1 < 4) (fun _ _ hp => hp.1)
-    (normalize_correct p.symmetry p.data.2) P h
-  have valid := Mask.valid_of_pair (assemble_correct p.mask p.lifts p.order p.enumerates)
-    p.bars _ pair
+    (normalize_correct symmetry (M.m*d)) P h
+  have valid := Mask.valid_of_pair assembly bars _ pair
   apply decode hn valid
   intro k x v
   simp only [normalize_period hP k x v]
+
+theorem common (p : Plan) (hn : 0 < n) (h : Tiling n p.tile) :
+    ∃ Z, p.mask.Common Z ∧ Period n Z :=
+  packed (assemble_correct p.mask p.lifts p.order p.enumerates) p.bars p.symmetry hn h
 
 theorem extract_bars (p : Plan) (hn : 0 < n) (h : Tiling n p.tile) :
     ∃ S : Set p.G, (∀ i, Exact S (p.π ∘ p.tests.original i)) ∧ Bars n p.d (p.π ⁻¹' S) := by

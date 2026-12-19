@@ -1,13 +1,52 @@
 # Quarter-turn tiling in Lean
 
 This is a partial formalization of [the research draft](quarter-turns.pdf).
-Lean checks the co-RE upper bound and the mathematical reduction from
-finite quotient tests with a bar partition to a single centrally symmetric
-tile. The latter is an existence theorem. A computable reduction from
-periodic straight-tromino completion and the aperiodicity corollary are
-still open in this development.
+Lean checks the co-RE upper bound and the first and last computable
+many-one reductions in the proposed proof. **Undecidability and the
+aperiodicity corollary remain open in this development.**
+
+| From | To | Lean status |
+| --- | --- | --- |
+| Periodic straight-tromino completion | Bar tilings respecting periodic rectangles | Proved |
+| Bar tilings respecting periodic rectangles | Simultaneous quotient tests with a bar partition | Open |
+| Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
 
 ## Main statements
+
+* [Rectangles.reduction](QuarterTurns/Rectangles.lean) proves
+  `Source.Problem ≤₀ Rectangles.Problem`. A rectangle is a product of
+  two sets of residues read from the projections of a list of points.
+  A solution tiles the plane by straight trominoes, with each rectangle
+  membership bit constant on each tile. The input period must be at
+  least six and divisible by three.
+* [Numerical.reduction](QuarterTurns/ReductionMap.lean) proves
+  `Numerical.Problem ≤₀ Tiles`. The input is a modulus m, a bar spacing d,
+  and a nonempty list of tests given by lists of integer points. Positive
+  m and d and nonempty tests are required. A solution is a subset of
+  (ℤ/mℤ)² that exactly complements each test in all four orientations
+  and whose inverse image in ℤ² can be partitioned into three-point
+  bars of spacing d. Only the quotient tests are finite. The bar partition
+  need not be periodic.
+* `Numerical.output_comp`, `output_correct` and `output_shape` apply on
+  **all** inputs. The output is nonempty and centrally symmetric about
+  (1/2,1/2). Invalid input maps to the output of a fixed inconsistent
+  pair of tests. The singleton demands the whole quotient, which makes the
+  two-point test impossible.
+* [Queries.Program.windows](QuarterTurns/Queries.lean) connects a computable
+  membership predicate for a family including the basic test to the
+  corresponding window records and respecting bar tilings. Its periodic
+  version uses [Numerical.periodic_windows](QuarterTurns/Preserve.lean)
+  to recover the same square period on all bar planes.
+* [PositionSeed.PairData.tests_exact](QuarterTurns/PositionTests.lean)
+  checks all twelve combinations of three tests and four turns on one
+  pair of position channels. The same three finite sets of offsets work for
+  each choice of activity pattern. The witness graph can change with the
+  pattern and is shared by all twelve equations.
+* [Rectangles.undecidable](QuarterTurns/Rectangles.lean) displays both
+  outstanding hypotheses, the middle reduction and the upstream hardness
+  theorem.
+
+### Geometric statements
 
 * [Batch.combine](QuarterTurns/Combine.lean) starts with a finite quotient
   of the lattice compatible with a quarter-turn, a nonempty family of
@@ -44,8 +83,41 @@ module-system warnings under this Lean release.
 [Audit.lean](Audit.lean) checks every theorem declaration in the imported
 QuarterTurns modules, including generated helpers. It fails on local
 axioms or dependencies outside propext, Classical.choice and Quot.sound.
-It prints the conditional undecidability theorem and the fields of the
-missing compiler. An axiom check does not discharge theorem hypotheses.
+It prints the numerical reduction, the conditional undecidability theorem
+and the earlier geometric compiler interface. An axiom check does not discharge theorem hypotheses.
+
+## From finite existence to computability
+
+The [translation tiling project](https://github.com/edemaine/translation-tiling-paper)
+suggested two useful proof techniques. Its
+[computable search](https://github.com/edemaine/translation-tiling-paper/blob/f2c0c1f49f0c06846275267b71046ef7662582a4/lean/TranslationTiling/Proofs/ComputableSearch.lean)
+and [parameter selection](https://github.com/edemaine/translation-tiling-paper/blob/f2c0c1f49f0c06846275267b71046ef7662582a4/lean/TranslationTiling/FiniteCompiler/Effective/ParameterSelection.lean)
+separate existence from finding a verifiable witness. Its
+[shared seed inversion](https://github.com/edemaine/translation-tiling-paper/blob/f2c0c1f49f0c06846275267b71046ef7662582a4/lean/TranslationTiling/FiniteCompiler/SharedSeedInverse.lean)
+uses a common permutation for two tests. The proofs here are local and
+add no dependency on that project.
+
+* [Certificate](QuarterTurns/Certificate.lean) encodes a side length
+  and labelled representatives as ordinary lists. A finite check covers
+  all residue classes, consistency, rotation and the difference conditions.
+  [Search](QuarterTurns/Search.lean) proves that check primitive recursive
+  and applies computable search to the counting existence theorem.
+  [Emit](QuarterTurns/Emit.lean) proves correctness for every accepted
+  certificate.
+* [Numerical](QuarterTurns/Numerical.lean) separates the offsets and
+  adds shifted copies for the two generators of the kernel.
+  [Effective](QuarterTurns/Effective.lean) uses these to force periodicity
+  of the occupied set, and proves computability and correctness of the
+  assembled tile. [Normalize](QuarterTurns/Normalize.lean) allows
+  repeated points, any representatives and any presentation of the
+  square quotient.
+* [Parameters](QuarterTurns/Parameters.lean) supplies a computable
+  increasing prime sequence. Each new prime is 1 modulo four times
+  the product of earlier primes and is large enough for the line and
+  block partitions. This is separate from the search for representatives.
+* These are proofs of total computability in Lean. The exhaustive
+  certificate search and prime bounds are impractical for producing
+  large example tiles.
 
 ## Checked results
 
@@ -124,6 +196,24 @@ imports the development.
   and [Window](QuarterTurns/Window.lean) verify block inversion, both even
   and odd position batches, sliding-window phase independence and the
   reverse activity test under the stated local record hypotheses.
+* [Seed](QuarterTurns/Seed.lean) proves the common permutation and
+  inversion rules for two seeds. [RotatedClock](QuarterTurns/RotatedClock.lean)
+  identifies the physical rotations in eigenbasis coordinates.
+  [PositionSeed](QuarterTurns/PositionSeed.lean) and
+  [PositionEquation](QuarterTurns/PositionEquation.lean) check the basic
+  test and the four turns of a position test on one fixed graph with
+  the clock, both private digits and the free high offset.
+* [SharedPosition](QuarterTurns/SharedPosition.lean) and
+  [SharedTurns](QuarterTurns/SharedTurns.lean) put two such seeds on
+  a single position square. The untested channel's inputs are recoverable
+  from the target. Its free offsets absorb the remaining outputs.
+  [Patterns](QuarterTurns/Patterns.lean) realizes the three cases in the
+  draft. Both seeds can be active everywhere, their active sets can be
+  nonempty and disjoint, or one can be active only at a prescribed point
+  with the other active everywhere. [PositionPair](QuarterTurns/PositionPair.lean)
+  supplies all choices from any seven increasing indices of the prime
+  sequence. This proves existence of the local layouts. It does not yet
+  compute the membership predicate for a full system of channels.
 * [Runs](QuarterTurns/Runs.lean) proves that a nonconstant column with a
   period prime to three forces a horizontal bar through it, and gives
   the selected-triple consequence. [Order](QuarterTurns/Order.lean)
@@ -134,24 +224,38 @@ imports the development.
   common_vertex gives the final colouring equivalence for a legal
   prefill when the free cells form a single distinguished class and
   each prescribed footprint is monochromatic.
+* [Legality](QuarterTurns/Legality.lean) proves a primitive-recursive
+  test for full rank and compatibility. Two prescribed tiles can overlap
+  only at a relative shift equal to the difference of two motif cells.
+  Check whether that shift belongs to the period lattice and, if so,
+  whether the shifted footprints agree wherever they meet. This accepts
+  duplicate descriptions.
+* [Rectangles](QuarterTurns/Rectangles.lean) chooses six times the absolute
+  determinant as a square period. It enumerates translated motif bars
+  using both lattice coefficients modulo that period. Each orbit is the
+  product of its projections because one coordinate is constant. The
+  all-zero class consists exactly of the free cells, and legality forces
+  every bit to be constant along a prescribed bar. Invalid inputs map
+  to a period-zero instance. The encoding and the bit predicate are
+  primitive recursive.
 
 ## Missing construction
 
-The precise boundary is the structure Compiler in
-[Compiler.lean](QuarterTurns/Compiler.lean). There is no inhabitant
-constructed in this project. The following work is needed to supply one.
+The remaining local goal is `Rectangles.Problem ≤₀ Numerical.Problem`.
+It suffices to generate the numerical data for each rectangle list and
+prove equivalence. The general [Compiler](QuarterTurns/Compiler.lean) interface
+is still available. A proof via the numerical reduction bypasses its
+classical choices of representatives and lifts.
 
-1. For each prefill, specify the complete list of primes, channels and
-   offsets. Prove that the local tests and seed permutations work on a
-   single graph at every required phase and rotation. Instantiate the
-   vertex constructions, including the default values, run tests and
-   recovery of the prescribed pattern. The individual lemmas above do
-   not yet supply these witnesses.
-2. Prove computability of the resulting finite mask and spacing on every
-   source input, including rank-deficient or overlapping prefills.
-   Batch.plan uses classical choices, including the difference cover.
-   The finite existence proof does not implement a computable search.
-3. Instantiate Compiler and apply the source hardness theorem
+1. Assemble the full list of channels, seed prescriptions, symbols,
+   defaults, offsets and run tests on one graph. Prove simultaneous
+   correctness at every phase and rotation. Use the recovered coordinates
+   to decode a bar tiling respecting the full rectangle membership vector.
+2. Prove computability of the input parameters and test memberships
+   for that family. Invalid rectangle periods can use
+   `Numerical.impossible`. The numerical compiler handles the subsequent
+   search and tile assembly.
+3. Apply the source hardness theorem
    LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard from
    [the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/6d5b36c15cec6cb18d30137b7f1c7fb92ea24332/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
    The default build leaves this source theorem as an explicit premise.
