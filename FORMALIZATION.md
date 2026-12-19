@@ -154,20 +154,31 @@ It prints the circuit and numerical reductions, the conditional
 conclusions and the hypotheses of the guarded compiler. An axiom check
 does not discharge theorem hypotheses.
 
-To check the full source proof as well, run
+To check the full source proof and the self-contained formal abstract as well, run
 
 ```sh
-LEAN_NUM_THREADS=1 lake build OneTile.Hardness
+LEAN_NUM_THREADS=1 lake build OneTile.Hardness OneTile.Abstract
 lake env lean AuditHardness.lean
 ```
+
+[OneTile/Abstract.lean](OneTile/Abstract.lean) states the main `ℤ²` and `ℝ²`
+theorems using minimal definitions referencing only itself, Mathlib, and
+`LeanWang.CoRE`. To verify that the formalization proves the intended main
+results, a reader only needs to inspect the definitions and theorem statements
+in [OneTile/Abstract.lean](OneTile/Abstract.lean); Lean verifies the proofs
+through [OneTile/AbstractBridge.lean](OneTile/AbstractBridge.lean) and the rest
+of the project.
 
 This separate target builds the upstream reductions through Wang tiles,
 periodic matching, orientation drawings and tromino completion. It can
 take hours. Even one worker needs substantial memory for the finite
 certificate checks. [AuditHardness.lean](AuditHardness.lean) checks the
 transitive axiom dependencies of the drawing reduction, the source
-theorem and all seven conclusions, using the same allowed axioms as the
-default audit.
+theorem, all seven internal conclusions, and all seven public theorems in
+[OneTile/Abstract.lean](OneTile/Abstract.lean), using the same allowed axioms
+as the default audit, and verifies that no `OneTile.Abstract` definition or
+statement transitively references implementation declarations in `OneTile` or
+`LeanTrominoes`.
 
 ### Lower-memory source check
 
@@ -233,7 +244,7 @@ enforcing the memory caps.
 
 ```sh
 python3 scripts/straight_source.py
-LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build OneTile.Hardness
+LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build OneTile.Hardness OneTile.Abstract
 lake --packages=.lake/straight/packages.json env lean AuditHardness.lean
 ```
 
