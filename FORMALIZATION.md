@@ -227,6 +227,14 @@ uses Lake's package override for this build only. The changes are listed below.
   a separate kernel proof for each pair of clauses. Each of the 26
   possible first crossover clauses has its own module, so Lake can
   reuse completed checks when the build is interrupted.
+* For adjacent variable and clause fans in the three-dimensional
+  matching reduction, check all 28 × 28 pairs of outer templates
+  separately. Split the other fan separation checks by template or
+  offset. Check each local gate by the number of active slots and
+  selected triple or slot. In the variable core, enumerate connector
+  assignments by their values on the three slots. Check clause contacts
+  one template at a time. The larger enumerations run without an
+  elaborator heartbeat limit, under the same process memory limits.
 * Copy the definitions of `NormalizedOrientationReduction` and
   `NormalizedOrientationCoREHard` verbatim into a small module. Import
   `LeanWang.Final` directly and drop the later corollary for periodic

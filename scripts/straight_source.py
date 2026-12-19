@@ -259,6 +259,81 @@ join_checks = data[stop:].replace("  decide +kernel", """  iterate 28
   decide +kernel""")
 coordinated.write_text(data[:start] + helper + endpoint_checks + join_checks)
 
+stub = ribbon.with_name("PeriodicPlanarOneInThreeToThreeDMRibbonSourceClauseCoreStubSeparation.lean")
+data = stub.read_text()
+start = data.index("private def firstTailContactCheck")
+stub.write_text(data[:start] + helper + "set_option maxHeartbeats 0\nset_option maxRecDepth 10000\n" +
+                data[start:].replace("    decide +kernel", """    iterate 28
+      refine check_one ?_ ?_
+      · as_aux_lemma => decide +kernel
+    decide +kernel"""))
+
+# Two neighboring outer fans have 28 x 28 template pairs. Leave the
+# slots, colors and offsets for the kernel after choosing the pair.
+for suffix in ["AdjacentVariableOuterFans", "AdjacentVariableFans", "AdjacentClauseFans",
+               "VariableFanMacrocellSeparation"]:
+    part = ribbon.with_name(f"PeriodicPlanarOneInThreeToThreeDMRibbon{suffix}.lean")
+    data = part.read_text().replace("set_option maxHeartbeats 2000000", "set_option maxHeartbeats 0")
+    data = data.replace("set_option maxHeartbeats 3000000", "set_option maxHeartbeats 0")
+    if "import Mathlib.Tactic.FinCases" not in data:
+        data = data.replace("import LeanTrominoes.", "import Mathlib.Tactic.FinCases\nimport LeanTrominoes.", 1)
+    data = data.replace("namespace LeanTrominoes", "set_option Elab.async false\nnamespace LeanTrominoes", 1)
+    single = """    rw [finiteAll_eq_true]
+    intro i
+    fin_cases i <;> as_aux_lemma => decide +kernel"""
+    pair = """rw [finiteAll_eq_true]
+  intro i
+  rw [finiteAll_eq_true]
+  intro j
+  fin_cases i <;> fin_cases j <;> as_aux_lemma => decide +kernel"""
+    if suffix == "AdjacentVariableOuterFans":
+        data = data.replace("    decide +kernel\n", "    " + pair.replace("\n", "\n  ") + "\n")
+    else:
+        data = data.replace("    decide +kernel\n", single + "\n")
+        if suffix == "AdjacentClauseFans":
+            data = data.replace("\n  decide +kernel\n", "\n  " + pair + "\n")
+    part.write_text(data)
+
+# At the variable core, separate counts and triples. For checks over a
+# function on three slots, enumerate the three values by extensionality.
+site = ribbon.with_name("PeriodicPlanarOneInThreeToThreeDMRibbonVariableCoreLocalGates.lean")
+data = site.read_text().replace("set_option maxHeartbeats 2000000", "set_option maxHeartbeats 0\nset_option Elab.async false")
+data = data.replace("import LeanTrominoes.", "import Mathlib.Tactic.FinCases\nimport LeanTrominoes.", 1)
+site.write_text(data.replace("\n  decide +kernel\n", """
+  rw [finiteAll_eq_true]
+  intro count
+  rw [finiteAll_eq_true]
+  intro tripleOrSlot
+  fin_cases count <;> fin_cases tripleOrSlot <;> as_aux_lemma => decide +kernel
+"""))
+
+kind_helper = """
+private def kindAtSlot (a b c : VariableConnectorKind) : VariableSiteSlot → VariableConnectorKind
+  | .first => a
+  | .second => b
+  | .third => c
+
+"""
+check_kind = """rw [finiteAll_eq_true]
+  intro n
+  rw [finiteAll_eq_true]
+  intro k
+  have h : ∃ a b c, k = kindAtSlot a b c :=
+    ⟨k .first, k .second, k .third, by funext s; cases s <;> rfl⟩
+  obtain ⟨a,b,c,rfl⟩ := h
+  fin_cases n <;> cases a <;> cases b <;> cases c <;> as_aux_lemma => decide +kernel"""
+for suffix in ["CoordinatedFans", "MacrocellSeparation"]:
+    part = site.with_name(site.name.replace("LocalGates", suffix))
+    data = part.read_text().replace("import LeanTrominoes.", "import Mathlib.Tactic.FinCases\nimport LeanTrominoes.", 1)
+    start = data.index("/--")
+    data = data[:start] + kind_helper + data[start:]
+    for limit in [2000000, 2500000]:
+        data = data.replace(f"set_option maxHeartbeats {limit}", "set_option maxHeartbeats 0\nset_option Elab.async false")
+    for indent in ["  ", "    "]:
+        data = data.replace("\n" + indent + "decide +kernel\n",
+                            "\n" + indent + check_kind.replace("\n  ", "\n" + indent) + "\n")
+    part.write_text(data)
+
 # The final Wang-to-orientation reduction only uses two definitions
 # from GadgetReductionComputability. Extract them verbatim and leave out
 # the *subsequent* corollary for periodic regions without a prefill.
