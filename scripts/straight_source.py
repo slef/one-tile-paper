@@ -288,26 +288,46 @@ wang.write_text(data[:data.index("/-- The completed source reduction")]
 
 # Check each pair in a separate kernel declaration. A separate module
 # per first clause lets Lake keep the completed rows across retries.
+def split_clause_pairs(source, check):
+    crossover = "crossover" + check
+    duplicator = "duplicator" + check
+    count = source.count("theorem " + crossover + "_")
+    if source.count("  decide +kernel") != count + source.count("theorem " + duplicator + "_"):
+        raise ValueError(f"Unexpected {check} clause checks")
+    return source.replace("  decide +kernel", f"""  rw [{crossover}, finiteAll_eq_true]
+  intro second
+  fin_cases second <;> as_aux_lemma => decide +kernel""", count).replace(
+        "\n  decide +kernel", f"""
+  rw [{duplicator}, finiteAll_eq_true]
+  intro arm
+  cases arm <;> rw [finiteAll_eq_true] <;> intro second
+  all_goals fin_cases second <;> as_aux_lemma => decide +kernel""")
+
+
 cross = fan.with_name("RetainedAngularFanDirectSourceCrossClauseCertificates.lean")
 data = cross.read_text().replace("set_option maxRecDepth", "set_option Elab.async false\nset_option maxRecDepth")
 row = "theorem crossoverOtherTargetsCheck_case"
 first = data.index(row)
 stop = data.index("theorem crossoverOtherTargetsCheck_correct")
+dup_start = data.index("theorem duplicatorOtherTargetsCheck_left0")
+dup_end = data.index("theorem duplicatorOtherTargetsCheck_correct")
 imports = []
 for i in range(26):
     part = cross.with_name(f"{cross.stem}Row{i}.lean")
     start = data.index(f"{row}{i} :")
     end = data.index(f"{row}{i+1} :") if i < 25 else stop
-    proof = data[start:end].replace("  decide +kernel", """  rw [crossoverOtherTargetsCheck, finiteAll_eq_true]
-  intro second
-  fin_cases second <;> as_aux_lemma => decide +kernel""")
+    proof = split_clause_pairs(data[start:end], "OtherTargetsCheck")
     part.write_text(data[:first] + proof + "end LeanTrominoes.PeriodicEightOccurrenceSplit\n")
     imports.append("import " + ".".join(part.relative_to(dest).with_suffix("").parts))
 header = data[:first].replace("/-! Kernel", "\n".join(imports) + "\n\n/-! Kernel")
-cross.write_text(header + data[stop:].replace("  decide +kernel", """  rw [duplicatorOtherTargetsCheck, finiteAll_eq_true]
-  intro arm
-  cases arm <;> rw [finiteAll_eq_true] <;> intro second
-  all_goals fin_cases second <;> as_aux_lemma => decide +kernel"""))
+cross.write_text(header + data[stop:dup_start]
+                 + split_clause_pairs(data[dup_start:dup_end], "OtherTargetsCheck") + data[dup_end:])
+
+same = fan.with_name("RetainedAngularFanDirectSourceSameTargetCertificates")
+for group in range(8):
+    part = same / f"Group{group}.lean"
+    data = part.read_text().replace("set_option maxRecDepth", "set_option Elab.async false\nset_option maxRecDepth")
+    part.write_text(split_clause_pairs(data, "SameTargetCheck"))
 
 override = {
     "version": manifest["version"],
