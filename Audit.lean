@@ -25,6 +25,17 @@ run_cmd do
 
 #print axioms QuarterTurns.tiles_coRE
 #print axioms QuarterTurns.Plan.correct
+#print axioms QuarterTurns.Batch.combine
+#check QuarterTurns.Batch.combine
+#print axioms QuarterTurns.Periodic.combine
+#print axioms QuarterTurns.Periodic.read
+#print axioms QuarterTurns.Layers.Layer.one_tile
+#print axioms QuarterTurns.Layers.Layer.Stable.rotations
+#print axioms QuarterTurns.Channel.exclusion
+#print axioms QuarterTurns.Address.Links.assigned
+#print axioms QuarterTurns.Address.Links.share
+#print axioms QuarterTurns.Graph.tile_of_bijections
+#check QuarterTurns.Layers.Layer.one_tile
 #print axioms QuarterTurns.Window.active
 #print axioms QuarterTurns.Order.recover
 #check QuarterTurns.Compiler.undecidable_of_source

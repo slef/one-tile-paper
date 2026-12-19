@@ -211,15 +211,15 @@ def Common (Z : Config) := ∀ a z, count (M.U a) 1 Z z = 1
 
 /-- All tables use both kinds of anchors, so a single occupied anchor
 pins down the phase simultaneously in every square packing. -/
-theorem decode (X : Config) (h : M.Valid X) : ∃ Z, M.Common Z := by
-  obtain ⟨Y,hy,full⟩ := h.fill
+theorem extract (Y : Config) (hy : M.Valid Y)
+    (full : ∀ a z, ∑ b, count (M.U a) M.m Y (z-M.Q b) = 1) :
+    ∃ y : Cell, M.Common (fun p => Y (p.1,y+M.m • p.2)) := by
   have ex : ∃ p, Y p ≠ 0 := by
     by_contra! hn
     have hh := hy 0
     simp [count,hn] at hh
   obtain ⟨⟨k,y⟩,hp⟩ := ex
-  let Z : Config := fun p => Y (p.1,y+M.m • p.2)
-  refine ⟨Z, fun a z => ?_⟩
+  refine ⟨y, fun a z => ?_⟩
   obtain ⟨u,hu⟩ := M.both a k
   have hx : 0 < count (M.U a) M.m Y (y + M.m • u) := by
     have hb := Finset.single_le_sum (f := fun p : Bool × Cell =>
@@ -235,9 +235,12 @@ theorem decode (X : Config) (h : M.Valid X) : ∃ Z, M.Common Z := by
   unfold count
   apply Finset.sum_congr rfl
   intro p _
-  simp [Z,smul_sub,add_sub_assoc]
+  simp [smul_sub,add_sub_assoc]
 
-
+theorem decode (X : Config) (h : M.Valid X) : ∃ Z, M.Common Z := by
+  obtain ⟨Y,hy,full⟩ := h.fill
+  obtain ⟨_,hz⟩ := M.extract Y hy full
+  exact ⟨_,hz⟩
 
 /-- The forward direction uses only anchors on the scaled lattice. -/
 theorem encode (Z : Config) (h : M.Common Z) : ∃ X, M.Valid X := by

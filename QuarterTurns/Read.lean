@@ -21,8 +21,11 @@ structure Chart (d : ℤ) (E : Set Cell) (c : α → Cell → β) where
 variable {d : ℤ} {E : Set Cell} {c : α → Cell → β} (C : Chart d E c)
 include C
 
-theorem read (h : Partition d E) (a : α) : ∃ B, Respects (c a) B := by
-  obtain ⟨A,inj,rangeA⟩ := h
+def project (A : Set (Bool × Cell)) (a : α) : Set (Bool × Cell) :=
+  {p | ∃ b, (p.1,C.coord (a,b,p.2)) ∈ A}
+
+theorem projected (A : Set (Bool × Cell)) (inj : Injective (points d A))
+    (rangeA : Set.range (points d A) = E) (a : α) : Respects (c a) (project C A a) := by
   subst E
   let B : Set (Bool × Cell) := {p | ∃ b, (p.1,C.coord (a,b,p.2)) ∈ A}
   have fixed (k : Bool) (x : Cell) (b : β) (hp : (k,C.coord (a,b,x)) ∈ A)
@@ -34,7 +37,7 @@ theorem read (h : Partition d E) (a : α) : ∃ B, Respects (c a) B := by
     rintro ⟨k,x⟩ ⟨b,hb⟩ j
     rw [← fixed k x b hb j]
     simpa [barPoint,show ((0,0) : Cell) = 0 from rfl] using fixed k x b hb 1
-  refine ⟨B, ⟨?_,?_⟩, respect⟩
+  refine ⟨⟨?_,?_⟩, respect⟩
   · rintro ⟨⟨⟨k,x⟩,hk⟩,j⟩ ⟨⟨⟨l,y⟩,hl⟩,j'⟩ he
     change barPoint 1 (k,x) j = barPoint 1 (l,y) j' at he
     obtain ⟨b,hb⟩ := hk
@@ -53,6 +56,10 @@ theorem read (h : Partition d E) (a : α) : ∃ B, Respects (c a) B := by
     rw [C.step] at e
     obtain ⟨rfl,_,he⟩ := by simpa only [Equiv.apply_eq_iff_eq,Prod.mk.injEq] using e
     exact ⟨(⟨(k,z),b,hy⟩,j),he⟩
+
+theorem read (h : Partition d E) (a : α) : ∃ B, Respects (c a) B := by
+  obtain ⟨A,inj,rangeA⟩ := h
+  exact ⟨_,projected C A inj rangeA a⟩
 
 theorem reconstruct (h : ∀ a, ∃ B, Respects (c a) B) : Partition d E := by
   choose B hB using h

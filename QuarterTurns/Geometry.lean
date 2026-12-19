@@ -97,6 +97,19 @@ theorem normalize_correct {S : Shape} (h : Invariant S) (d : ℤ) (p : ℕ × Ce
 
 /-- Transfer an exact cover along a map that preserves each legal footprint.
 The map need not be injective on the space of all placements. -/
+theorem map_cover_on {A B Z : Type} {P : A → Z → Prop} {Q : B → Z → Prop}
+    (f : A → B) (legal : A → Prop)
+    (valid : ∀ a z, P a z → legal a)
+    (same : ∀ a, legal a → ∀ z, P a z ↔ Q (f a) z)
+    (t : Set A) (ht : ∀ z, ∃! a, a ∈ t ∧ P a z) :
+    ∀ z, ∃! b, b ∈ f '' {a | a ∈ t ∧ legal a} ∧ Q b z := by
+  intro z
+  obtain ⟨a,⟨ha,hp⟩,hu⟩ := ht z
+  have hl := valid a z hp
+  refine ⟨f a,⟨⟨a,⟨ha,hl⟩,rfl⟩,(same a hl z).mp hp⟩,?_⟩
+  rintro _ ⟨⟨b,⟨hb,hbl⟩,rfl⟩,hq⟩
+  exact congrArg f (hu b ⟨hb,(same b hbl z).mpr hq⟩)
+
 theorem map_cover {A B Z : Type} {P : A → Z → Prop} {Q : B → Z → Prop}
     (f : A → B) (legal : A → Prop)
     (valid : ∀ a z, P a z → legal a)
@@ -104,12 +117,7 @@ theorem map_cover {A B Z : Type} {P : A → Z → Prop} {Q : B → Z → Prop}
     (h : ∃ t : Set A, ∀ z, ∃! a, a ∈ t ∧ P a z) :
     ∃ t : Set B, ∀ z, ∃! b, b ∈ t ∧ Q b z := by
   obtain ⟨t,ht⟩ := h
-  refine ⟨f '' {a | a ∈ t ∧ legal a}, fun z => ?_⟩
-  obtain ⟨a,⟨ha,hp⟩,hu⟩ := ht z
-  have hl := valid a z hp
-  refine ⟨f a,⟨⟨a,⟨ha,hl⟩,rfl⟩,(same a hl z).mp hp⟩,?_⟩
-  rintro _ ⟨⟨b,⟨hb,hbl⟩,rfl⟩,hq⟩
-  exact congrArg f (hu b ⟨hb,(same b hbl z).mpr hq⟩)
+  exact ⟨_,map_cover_on f legal valid same t ht⟩
 
 /-- The last geometric step of Lemma 2 holds for arbitrary infinite tilings. -/
 theorem triple_iff {S : Shape} (h : Invariant S) (d : ℤ) :

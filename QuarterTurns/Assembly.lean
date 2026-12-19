@@ -91,17 +91,23 @@ theorem covers_iff (assembly : Assembled M L S)
     · right; left; rw [smul_add]; abel
     · right; right; rw [smul_sub]; abel
 
+open scoped Classical in
+theorem valid_of_pair (assembly : Assembled M L S) (bars : ∀ a, HasBars (M.U a) (L a) d)
+    (P : Set (Bool × Cell)) (hP : ∀ z, ∃! p, p ∈ P ∧ PairCovers S (M.m*d) p z) :
+    M.Valid (fun p => if p ∈ P then 1 else 0) := by
+  refine (M.valid_iff _).mpr (fun z => ?_)
+  obtain ⟨p,⟨hp,hc⟩,hu⟩ := hP z
+  obtain ⟨i,rfl⟩ := (covers_iff assembly bars p z).mp hc
+  refine ⟨i,by simp [hp],fun j hj => M.anchor_inj z (hu _ ⟨?_,?_⟩)⟩
+  · simpa using hj
+  · exact (covers_iff assembly bars _ _).mpr ⟨j,rfl⟩
+
 theorem pair_iff (assembly : Assembled M L S) (bars : ∀ a, HasBars (M.U a) (L a) d) :
     PairTiles S (M.m*d) ↔ ∃ X, M.Valid X := by
   classical
   constructor
   · rintro ⟨P,hP⟩
-    refine ⟨fun p => if p ∈ P then 1 else 0, (M.valid_iff _).mpr (fun z => ?_)⟩
-    obtain ⟨p,⟨hp,hc⟩,hu⟩ := hP z
-    obtain ⟨i,rfl⟩ := (covers_iff assembly bars p z).mp hc
-    refine ⟨i,by simp [hp],fun j hj => M.anchor_inj z (hu _ ⟨?_,?_⟩)⟩
-    · simpa using hj
-    · exact (covers_iff assembly bars _ _).mpr ⟨j,rfl⟩
+    exact ⟨_,valid_of_pair assembly bars P hP⟩
   · rintro ⟨X,hX⟩
     refine ⟨{p | X p = 1},fun z => ?_⟩
     obtain ⟨i,hi,hu⟩ := (M.valid_iff X).mp hX z

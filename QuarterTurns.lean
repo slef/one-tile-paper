@@ -8,3 +8,13 @@ import QuarterTurns.Source
 import QuarterTurns.Compiler
 import QuarterTurns.Symbol
 import QuarterTurns.Slots
+import QuarterTurns.Combine
+import QuarterTurns.Periodic
+import QuarterTurns.BasicTest
+import QuarterTurns.Channel
+import QuarterTurns.Rotation
+import QuarterTurns.Eigen
+import QuarterTurns.Stable
+import QuarterTurns.Address
+import QuarterTurns.Shear
+import QuarterTurns.Graph
