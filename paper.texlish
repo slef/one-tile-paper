@@ -335,7 +335,7 @@ prototile with no fully periodic tiling:
 
 The main remaining open problem for one prototile in 2D is whether
 undecidability still holds when the single polyomino is required to be
-***connected*** (and likewise for 2 connected polyominoes with rotations,
+*connected* (and likewise for 2 connected polyominoes with rotations,
 or 2--4 connected polyominoes with translations alone).
 
 # Proof Overview @=sec:overview
@@ -374,12 +374,12 @@ reflections.
 
 : figure[htbp]
   \centering
-  \begin{tikzpicture}[
-    font=\small, >=Latex,
-    stage/.style={draw=black!55, rounded corners=2pt, fill=black!3,
-      text width=3.2cm, minimum height=1.6cm, align=center},
-    arrowlabel/.style={font=\small\bfseries, fill=white, inner sep=2pt},
-    reductionarrow/.style={->, semithick, draw=black!65}]
+  : tikzpicture[font=\small, >=Latex]
+    \tikzset:
+      stage/.style={draw=black!55, rounded corners=2pt, fill=black!3,
+        text width=3.2cm, minimum height=1.6cm, align=center},
+      arrowlabel/.style={font=\small\bfseries, fill=white, inner sep=2pt},
+      reductionarrow/.style={->, semithick, draw=black!65}
     \node[stage] (tromino) at (0,0)
       {Periodic straight-\\tromino completion\\on $\Z^2$ (period $N\Z^2$)};
     \node[stage] (quotient) at (4.3,0)
@@ -391,7 +391,6 @@ reflections.
     \draw[reductionarrow] (tromino) -- node[arrowlabel,above] {2--5} (quotient);
     \draw[reductionarrow] (quotient) -- node[arrowlabel,above] {1} (tile);
     \draw[reductionarrow] (tile) -- node[arrowlabel,above] {6} (euclid);
-  \end{tikzpicture}
   \caption: High-level structure of our reduction for @thm:undecidability.
     The numbers correspond to the six technical stages described below
     (matching Sections~1--6 of the companion AI half `slop.pdf`):
@@ -541,10 +540,11 @@ section structure of the companion AI half (`slop.pdf`):
    fundamental domain for $30\Z^2$ and has exact $90^\circ$ rotational symmetry
    $J_{30}(T) = T$ (where $J_{30}(x,y) = (29 - y, x)$) but *no* reflection
    symmetry (@fig:chiral-gadget).
-   On each of the four sides of the $30 \times 30$ square $Q$, we carve a
+   On each of the four sides of the $30 \times 30$ square $Q_{30}$, we carve a
    recess $D_i$ consisting of a five-square unit-width neck leading to an
-   off-center $4 \times 3$ rectangular chamber, and translate each recess across
-   $Q$ by $30 n_i$ to form a protruding key.
+   off-center $4 \times 3$ rectangular box, and translate each recess across
+   $Q_{30}$ by $30 n_i$ to form a protruding key (leaving a connected body $B$
+   of $832$ squares).
    Replacing each lattice point $e \in F$ by $30 e + T$ defines a computable
    polyomino $P(F) = \bigcup_{e \in F} (30 e + T)$ of size $900 |F|$ that
    preserves central symmetry and satisfies $J_{30}^k(P(F)) = P(J^k(F))$, so
@@ -559,12 +559,13 @@ section structure of the companion AI half (`slop.pdf`):
    a unit-width neck must fit inside a coordinate-aligned strip of width $1$,
    which forces that copy's rotation matrix to be a signed permutation and
    aligns its transverse translation to an integer.
-   A connected-interior monopoly argument inside the chamber then pins its
+   A connected-interior monopoly argument inside the recess then pins its
    axial translation to an integer and forces it to fill the entire $16$-square
-   chamber as a single cut component.
-   Because the $16$-square chamber (the $4 \times 3$ box together with its
-   asymmetrically attached four-square neck) has trivial symmetry group even
-   under reflections, key recognition forces the neighboring copy to occupy the
+   chamber behind the neck's entrance gate square (the $4 \times 3$ box
+   together with its asymmetrically attached four-square inner neck) as a
+   single cut component.
+   Because this $16$-square chamber has trivial symmetry group even under
+   reflections, key recognition forces the neighboring copy to occupy the
    exact grid neighbor $-30 n_i + \Omega(T)$ with a *proper* quarter-turn
    orientation (no reflection relative to the initial copy).
    Iterating across all four neighbors forces every constituent copy onto the
@@ -631,9 +632,10 @@ section structure of the companion AI half (`slop.pdf`):
     \node[font=\scriptsize, text=figblue!85!black, below=1pt] at (10,0)
       {recess $D_0$};
   \caption: The chiral four-key replacement tile $T$ ($900$ unit squares;
-    $30 \times 30$ fundamental square, $46 \times 46$ bounding box). Each of
-    the four recesses $D_i$ (white) is translated by $30 n_i$ to form a
-    protruding key (orange), yielding a fundamental domain for $30\Z^2$ that is
+    $30 \times 30$ fundamental square, $46 \times 46$ bounding box), consisting
+    of the connected body $B$ (blue) and four protruding keys (orange). Each of
+    the four recesses $D_i$ (white) is translated by $30 n_i$ to form a key,
+    yielding a fundamental domain for $30\Z^2$ that is
     invariant under $90^\circ$ rotation $J_{30}$ but has no reflection
     symmetry. Any Euclidean tiling by copies of $\Omega(T)$ is forced onto a
     single Euclidean image of the $30\Z^2$ grid with all copies sharing the
