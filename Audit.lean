@@ -211,3 +211,21 @@ run_cmd do
 #print axioms QuarterTurns.Circuit.Layout.Forward.equivalence
 #print axioms QuarterTurns.Circuit.Layout.Forward.compile_circuit
 #check QuarterTurns.Circuit.Layout.Forward.compile_circuit
+#print axioms QuarterTurns.Mask.total
+#check QuarterTurns.Mask.total
+#print axioms QuarterTurns.Mask.sound
+#check QuarterTurns.Mask.sound
+#print axioms QuarterTurns.Mask.check_pr
+#check QuarterTurns.Mask.check_pr
+#print axioms QuarterTurns.Mask.reduction
+#check QuarterTurns.Mask.reduction
+#print axioms QuarterTurns.Mask.source_tiles
+#check QuarterTurns.Mask.source_tiles
+#print axioms QuarterTurns.Mask.symmetric_reduction
+#check QuarterTurns.Mask.symmetric_reduction
+#print axioms QuarterTurns.Mask.complete_of_source
+#check QuarterTurns.Mask.complete_of_source
+#print axioms QuarterTurns.Mask.undecidable_of_source
+#check QuarterTurns.Mask.undecidable_of_source
+#print axioms QuarterTurns.Mask.central_of_source
+#check QuarterTurns.Mask.central_of_source

@@ -1,4 +1,5 @@
 import QuarterTurns.ForwardBase
+import QuarterTurns.MaskAttach
 
 /-! Plug a table of ordinary symbols and background data into the
 common cover. The frame and address functions have unit slope. -/
@@ -112,10 +113,29 @@ structure Valid : Prop where
   comparisons : Comparisons N l b f
   points : ∀ z, acceptance N l (Values N) (legal N l) (label N l b z)
   guards : additional N l (requirements N l) (label N l b) (colours N l f)
-  planes : Planes N l b f
 
-theorem construct (h : Valid N l b f) : Full N l := by
-  refine ⟨cover N l f,basic N l f,label N l b,?_,?_,?_,?_,bars N l b f h.planes⟩
+abbrev accept (u : VertexTests.Data N l) :=
+  sums N l (VertexTests.Labels N l) u ∧ acceptance N l (Values N) (legal N l) u
+abbrev tests := Sum.elim (checks N l) (Sum.elim (compareTests N l) (Pos.tests N l))
+abbrev limits := Sum.elim (rules N l) (Sum.elim (Book.forbid N l)
+    (fun u : Empty => (u.elim : Rule (spin N l) (reply N l))))
+abbrev varAt : Limits N l ⊕ Denied N l ⊕ Empty → Var N l (Option Keys) :=
+  Sum.elim (Book.index N l) (Sum.elim (indexOf N l) (fun u : Empty => u.elim))
+abbrev deniedAt := required N l (VertexTests.Labels N l)
+  (Sum.elim (indexOf N l) (fun u : Empty => u.elim))
+  (expected N l (Values N) (fun u : Empty => u.elim) (fun u => u.elim))
+abbrev demand := joint N l (VertexTests.Labels N l)
+    (Book.together N l (Values N) (additional N l (requirements N l)))
+
+def Prepared := Ready (win N l) (accept N l) (tests N l) (limits N l) (varAt N l) (deniedAt N l)
+  (pos N l) (N,l) (fun a d => demand N l a d ∧ Live N l (VertexTests.Labels N l) a ∧
+    Affine N l (VertexTests.Labels N l) a)
+
+theorem construct (h : Valid N l b f)
+    (planes : ∀ a, Mask.Supports (N,l) (fun z =>
+      (Bundle.entry (basic N l f) (pos N l a z),
+       label N l b (Bundle.origin (basic N l f) (pos N l a z))))) : Prepared N l := by
+  refine ⟨cover N l f,basic N l f,label N l b,?_,?_,?_,?_,planes⟩
   · rintro (g|g|g)
     · exact h.controlTests g
     · exact h.wireTests g
@@ -152,6 +172,17 @@ theorem construct (h : Valid N l b f) : Full N l := by
     rintro (_|g)
     · exact ⟨supported N l b f,h.guards⟩
     · exact tasks N l b _ g
+
+theorem Prepared.full (h : Prepared N l) (sol : Problem (N,l)) : Full N l := by
+  obtain ⟨S,base,a,check,ok,rules,need,planes⟩ := h
+  refine ⟨S,base,a,check,ok,rules,need,fun i => ?_⟩
+  exact ((planes i).respects sol).imp (fun _ t => ⟨trivial,t⟩)
+
+theorem Prepared.ready (h : Prepared N l) :
+    Ready (win N l) (accept N l) (tests N l) (limits N l) (varAt N l) (deniedAt N l)
+      (pos N l) (N,l) (demand N l) := by
+  obtain ⟨S,base,a,check,ok,rules,need,planes⟩ := h
+  exact ⟨S,base,a,check,ok,rules,need.1,planes⟩
 
 end
 end QuarterTurns.Circuit.Layout.Forward

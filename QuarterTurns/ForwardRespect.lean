@@ -43,14 +43,14 @@ theorem body_eq {a : Addr N l} {z t : XY N} (h : SameAt N l (owner N l a) z t) :
 def Local (f : Plan N l) := ∀ (u : Low N l) (d : D N l) (z t : XY N),
   SameAt N l (owner N l (addressOf N l (z,u,d))) z t → f (z,u,d) = f (t,u,d)
 
-theorem respects [NeZero N] (sol : Problem (N,l)) (f : Plan N l) (h : Local N l f) :
-    Planes N l (body N l) f := by
-  intro a
+theorem supports [NeZero N] (f : Plan N l) (h : Local N l f) (a : A N l) :
+    Mask.Supports (N,l) (fun z =>
+      (f (fixedAt N l a z),card N l (body N l) (fixedAt N l a z))) := by
   let addr := addressOf N l (fixedAt N l a 0)
-  obtain ⟨U,bij,eq⟩ := tiled N l sol (owner N l addr)
-  refine ⟨U,bij,?_⟩
-  intro p hp j
-  have he := eq p hp j
+  obtain ⟨m,ok,eq⟩ := covered N l (owner N l addr)
+  refine ⟨m,ok,?_⟩
+  intro z t ht
+  have he := eq z t ht
   refine Prod.ext (h _ _ _ _ he) ?_
   funext k
   rcases k with i|i|i|i
@@ -58,6 +58,18 @@ theorem respects [NeZero N] (sol : Problem (N,l)) (f : Plan N l) (h : Local N l 
   · rfl
   · rfl
   · exact congrFun (body_eq N l (a := addr) he) i
+
+theorem respects [NeZero N] (sol : Problem (N,l)) (f : Plan N l) (h : Local N l f) :
+    Planes N l (body N l) f := fun a => (supports N l f h a).respects sol
+
+theorem mask_entries [NeZero N] (f : Plan N l) (h : Local N l f) (a : A N l) :
+    Mask.Supports (N,l) (fun z =>
+      (Bundle.entry (basic N l f) (pos N l a z),
+       label N l (body N l) (Bundle.origin (basic N l f) (pos N l a z)))) := by
+  apply (supports N l f h a).factor
+  intro z t e
+  obtain ⟨p,q⟩ := Prod.mk.inj e
+  simp only [entry,indexAt,label,origin,readAt,p,q]
 
 end
 end QuarterTurns.Circuit.Layout.Forward

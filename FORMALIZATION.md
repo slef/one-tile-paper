@@ -1,19 +1,15 @@
 # Quarter-turn tiling in Lean
 
-This is a partial formalization of the [technical draft](slop.texlish).
-See also the [paper overview](paper.texlish).
-Lean checks the lattice co-RE upper bound, a computable reduction from periodic
-straight-tromino completion to the circuit in Section 5, the circuit's
-finite quotient, a compiler for ordinary variables and guarded rules,
-and the final reduction from quotient tests to one tile. On the circuit
-quotient it compiles the frame, addresses, wires, vertex constraints,
-position activity, selectors and run tests together, in both directions. It also checks the four-key reduction
-from lattice quarter-turn tilings to tilings of the real plane by
-arbitrary rotations, with or without reflections. **The remaining reduction must
-compute a suitable instance uniformly from the input.**
-Undecidability and the existence of a
-centrally symmetric tile that tiles without admitting any doubly periodic
-tiling are conditional on that step and the upstream hardness theorem.
+Lean checks the full computable reduction from periodic straight-tromino
+completion to tiling the integer lattice with translations and quarter
+turns of one finite shape. Every output is nonempty and centrally
+symmetric. The construction permits disconnected shapes. The default
+build takes hardness of the source problem as its only hypothesis for
+co-RE completeness, undecidability and existence of a tileable shape
+without a doubly periodic tiling. It also checks the four-key reduction
+to tilings of the real plane by arbitrary rotations, with or without
+reflections. See the [technical draft](slop.texlish) and the
+[paper overview](paper.texlish).
 
 | From | To | Lean status |
 | --- | --- | --- |
@@ -21,13 +17,20 @@ tiling are conditional on that step and the upstream hardness theorem.
 | Circuit parameters | Stable quotient with bar planes, address squares and frame | Proved |
 | Tiling of the compiled tile for an admissible period | Circuit solution | Proved, including selectors and run tests |
 | Circuit solutions | Solutions of the full family of background tests and rules | Proved for nonzero periods |
-| Supplied background tests, ordinary variables and guarded rules | Simultaneous quotient tests with a bar partition | Equivalence proved for implemented constraints, effective enumeration open |
+| Supplied background tests, ordinary variables and guarded rules | Simultaneous quotient tests with a bar partition | Equivalence proved for implemented constraints |
+| Circuit | Numerical instance of quotient tests and bar partition | Computable many-one reduction proved by finite certificate search |
 | Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
 | Lattice quarter-turn tilings | All eight lattice orientations after four-key replacement | Proved |
 | Lattice quarter-turn tilings | Almost-everywhere tilings of the real plane after the same replacement | Proved |
 
 ## Main statements
 
+* [Mask.symmetric_reduction](QuarterTurns/MaskReduction.lean) gives a
+  computable map preserving the answer on every input, including malformed
+  prefills. Its output is symmetric about (1/2,1/2). The many-one
+  reduction is also available as `Mask.source_tiles`. Theorems
+  `Mask.complete_of_source`, `Mask.undecidable_of_source` and
+  `Mask.central_of_source` take only `LeanWang.CoREHard Source.Problem`.
 * [Circuit.reduction](QuarterTurns/CircuitReduction.lean) proves
   `Source.Problem ≤₀ Circuit.Problem` using the primitive-recursive
   `Rectangles.encode`. The finite circuit has two coordinate vertices,
@@ -701,18 +704,36 @@ then give a decision procedure. Applying this argument to the numerical
 compiler preserves central symmetry. The conclusion excludes two
 independent periods. It makes no claim about a single period.
 
-## Missing construction
+## Searching for a circuit compilation
 
-A sufficient remaining reduction is `Circuit.Problem ≤₀ Numerical.Problem`.
-Alternatively, one could compile only the circuits produced by
-`Rectangles.encode` and compose directly with the source reduction.
+[MaskReduction](QuarterTurns/MaskReduction.lean) proves
+`Circuit.Problem ≤₀ Numerical.Problem`. It searches for a finite
+certificate of a correct compilation. This avoids computing the choices
+of primes, labels and representatives made by the existence proof.
 
-1. Prove computability of the full parameters and test memberships,
-   including a uniform enumeration of the new channels and tests.
-   The interface in `Copies.program_with` accepts a correct enumeration.
-   The numerical compiler handles subsequent search and tile assembly.
-   Invalid periods can use `Numerical.impossible`.
-2. Apply the source hardness theorem
-   LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard from
-   [the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/6d5b36c15cec6cb18d30137b7f1c7fb92ea24332/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
-   The default build leaves this source theorem as an explicit premise.
+* [MaskProof](QuarterTurns/MaskProof.lean) specifies a numerical test
+  family, plane representatives, forward masks, reverse coordinate
+  changes and finite patches. The first test separates the planes.
+  A forward witness is a passing background together with a mask for
+  each plane. Mask agreement implies agreement of the plane records,
+  which allows the circuit's bar tilings to be used on those planes.
+* For every passing background, the checker requires a finite obstruction
+  to a bar partition or a way to read all common and row labels from
+  plane records. [MaskPatch](QuarterTurns/MaskPatch.lean) proves by
+  compactness that every background with no partition has such a finite
+  obstruction. Patch tests allow bar centers outside the patch.
+* [MaskModel](QuarterTurns/MaskModel.lean) tracks these labels through
+  the construction. [MaskTotal](QuarterTurns/MaskTotal.lean) produces
+  a certificate for every nonzero period. [MaskBounds](QuarterTurns/MaskBounds.lean)
+  reduces the agreement conditions to finite grids, and
+  [MaskEffective](QuarterTurns/MaskEffective.lean) proves that the
+  checker is primitive recursive. Thus unbounded search terminates for
+  admissible periods. Other periods map to `Numerical.impossible`.
+  The proof gives no practical bound on the search time or tile size.
+
+## Source hardness
+
+The source theorem is
+`LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard` in
+[the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/6d5b36c15cec6cb18d30137b7f1c7fb92ea24332/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
+The default build leaves this source theorem as an explicit premise.

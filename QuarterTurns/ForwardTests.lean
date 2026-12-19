@@ -82,9 +82,10 @@ structure Batches : Prop where
   cmp : ∀ i, good N l (compareTests N l ⟨i,none⟩)
   pos : ∀ s j, good N l (Pos.tests N l ⟨(s,j),none⟩)
 
-theorem complete_of_batches (b : Batches N l) (h : Problem (N,l)) : Full N l := by
+theorem prepare (b : Batches N l) : Prepared N l := by
   refine construct N l (body N l) (assemble N l) ⟨?_,?_,?_,controls N l,comparisons N l,
-    fun _ => valid_card N l _,guards N l _ (displays N l),plane_records N l h⟩
+    fun _ => valid_card N l _,guards N l _ (displays N l)⟩
+      (mask_entries N l _ (local_outputs N l))
   · rintro ⟨i,j,_|x⟩
     · exact b.ctrl i j
     · exact control_lock N l i j x
@@ -94,6 +95,9 @@ theorem complete_of_batches (b : Batches N l) (h : Problem (N,l)) : Full N l := 
   · rintro ⟨⟨s,j⟩,_|x⟩
     · exact b.pos s j
     · exact position_lock N l s j x
+
+theorem complete_of_batches (b : Batches N l) (h : Problem (N,l)) : Full N l :=
+  Prepared.full N l (prepare N l b) h
 
 end
 end QuarterTurns.Circuit.Layout.Forward
