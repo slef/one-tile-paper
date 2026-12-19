@@ -21,10 +21,10 @@ translations and quarter-turns, yet admits no doubly periodic tiling even
 when lattice reflections are allowed.
 
 For the solid body in `ℝ²` (the union of unit squares), we show that deciding
-tilability is co-RE-hard (and hence undecidable) for any set of Euclidean
-motions containing all compositions of integer translations and quarter-turns
-— in particular, for arbitrary translations and rotations, with or without
-reflections — again even for centrally symmetric prototiles.
+tilability of a centrally symmetric prototile is co-RE-hard (and hence
+undecidable) for any set of Euclidean motions containing all compositions of
+integer translations and quarter-turns — in particular, for arbitrary
+translations and rotations, with or without reflections.
 
 To check whether the formalization proves the intended main results, the
 reader only needs to check the definitions and theorem statements in this
@@ -41,11 +41,6 @@ abbrev Point := ℤ × ℤ
 /-- A prototile: a finite set of points in `ℤ²`, given as a list for
 algorithmic processing. Duplicates do not change tilability or symmetry. -/
 abbrev Prototile := List Point
-
-/-- `P` is centrally symmetric: invariant under `180°` rotation about some
-point `(c.1 / 2, c.2 / 2)` (a lattice point, edge midpoint, or square center). -/
-def CentrallySymmetric (P : Prototile) : Prop :=
-  ∃ c : Point, ∀ p : Point, c - p ∈ P ↔ p ∈ P
 
 /-! ### Tiling `ℤ²` by translations, quarter-turns, and optional reflections -/
 
@@ -79,15 +74,6 @@ def IsLatticeTiling (P : Prototile) (motions : Set (Point → Point))
 def Tiles (P : Prototile) (motions : Set (Point → Point)) : Prop :=
   ∃ T, IsLatticeTiling P motions T
 
-/-- `P` admits a doubly periodic tiling of `ℤ²` using motions from `motions`:
-a tiling `T` invariant under translation by two linearly independent vectors
-`u, v ∈ ℤ²` (`u.1 * v.2 - u.2 * v.1 ≠ 0`). -/
-def DoublyPeriodic (P : Prototile) (motions : Set (Point → Point)) : Prop :=
-  ∃ T u v, IsLatticeTiling P motions T ∧
-    (∀ f, (fun p => f p + u) ∈ T ↔ f ∈ T) ∧
-    (∀ f, (fun p => f p + v) ∈ T ↔ f ∈ T) ∧
-    u.1 * v.2 - u.2 * v.1 ≠ 0
-
 /-- **Main theorem.** Deciding whether a single prototile tiles `ℤ²` by
 translations and quarter-turns (with or without lattice reflections) is
 co-RE-complete: the non-tilers are recursively enumerable, and every co-RE
@@ -104,6 +90,22 @@ theorem tiling_undecidable (motions : Set (Point → Point))
     (hm : motions ∈ ({latticeQuarterTurns, latticeIsometries} : Set _)) :
     ¬ ComputablePred fun P : Prototile => Tiles P motions :=
   AbstractBridge.tiling_undecidable motions hm
+
+/-! ### Central symmetry and aperiodicity -/
+
+/-- `P` is centrally symmetric: invariant under `180°` rotation about some
+point `(c.1 / 2, c.2 / 2)` (a lattice point, edge midpoint, or square center). -/
+def CentrallySymmetric (P : Prototile) : Prop :=
+  ∃ c : Point, ∀ p : Point, c - p ∈ P ↔ p ∈ P
+
+/-- `P` admits a doubly periodic tiling of `ℤ²` using motions from `motions`:
+a tiling `T` invariant under translation by two linearly independent vectors
+`u, v ∈ ℤ²` (`u.1 * v.2 - u.2 * v.1 ≠ 0`). -/
+def DoublyPeriodic (P : Prototile) (motions : Set (Point → Point)) : Prop :=
+  ∃ T u v, IsLatticeTiling P motions T ∧
+    (∀ f, (fun p => f p + u) ∈ T ↔ f ∈ T) ∧
+    (∀ f, (fun p => f p + v) ∈ T ↔ f ∈ T) ∧
+    u.1 * v.2 - u.2 * v.1 ≠ 0
 
 /-- **Theorem.** The same co-RE-completeness holds even when restricted to
 centrally symmetric prototiles. -/
@@ -166,27 +168,14 @@ def RealTiles (P : Prototile) (motions : Set Motion) : Prop :=
   ∃ T ⊆ motions, ∀ᵐ x ∂MeasureTheory.volume,
     ∃! f ∈ T, x ∈ f '' Solid P
 
-/-- **Theorem.** It is co-RE-hard to decide whether the solid body of a single
-prototile tiles `ℝ²` for any set of Euclidean motions containing all
-compositions of integer translations and quarter-turns. In particular, this
-covers arbitrary translations and rotations (`{f | f.linear.det = 1}`) as well
-as all Euclidean motions (`Set.univ`). -/
+/-- **Theorem.** It is co-RE-hard to decide whether the solid body of a
+centrally symmetric prototile tiles `ℝ²` for any set of Euclidean motions
+containing all compositions of integer translations and quarter-turns. In
+particular, this covers arbitrary translations and rotations
+(`{f | f.linear.det = 1}`) as well as all Euclidean motions (`Set.univ`).
+Because `CentrallySymmetric` is decidable (and `[]` never tiles), co-RE-hardness
+also follows for unrestricted prototiles. -/
 theorem real_tiling_coRE_hard (motions : Set Motion)
-    (hm : latticeRotations ⊆ motions) :
-    LeanWang.CoREHard fun P : Prototile => RealTiles P motions :=
-  AbstractBridge.real_tiling_coRE_hard motions hm
-
-/-- **Corollary.** No algorithm decides whether a single prototile tiles `ℝ²`
-for any set of Euclidean motions containing all compositions of integer
-translations and quarter-turns. -/
-theorem real_tiling_undecidable (motions : Set Motion)
-    (hm : latticeRotations ⊆ motions) :
-    ¬ ComputablePred fun P : Prototile => RealTiles P motions :=
-  AbstractBridge.real_tiling_undecidable motions hm
-
-/-- **Theorem.** The same co-RE-hardness holds even when restricted to
-centrally symmetric prototiles. -/
-theorem central_real_tiling_coRE_hard (motions : Set Motion)
     (hm : latticeRotations ⊆ motions) :
     LeanWang.CoREHard fun P : Prototile =>
       CentrallySymmetric P ∧ RealTiles P motions :=
@@ -194,8 +183,9 @@ theorem central_real_tiling_coRE_hard (motions : Set Motion)
 
 /-- **Corollary.** No algorithm decides whether a centrally symmetric prototile
 tiles `ℝ²` for any set of Euclidean motions containing all compositions of
-integer translations and quarter-turns. -/
-theorem central_real_tiling_undecidable (motions : Set Motion)
+integer translations and quarter-turns (and hence likewise for unrestricted
+prototiles). -/
+theorem real_tiling_undecidable (motions : Set Motion)
     (hm : latticeRotations ⊆ motions) :
     ¬ ComputablePred fun P : Prototile =>
       CentrallySymmetric P ∧ RealTiles P motions :=
