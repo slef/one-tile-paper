@@ -2,7 +2,7 @@
 ::styles
   @ = \cref
 
-\title: Tiling \texorpdfstring{$\Z^2$}{Z2} by Translates and Quarter-Turns of a Single Tile is Undecidable
+\title: Tiling the Plane by a Single Disconnected Polyomino is Undecidable
 \author:
   Erik D. Demaine[^MIT-CSAIL]
   \and
@@ -46,6 +46,7 @@
 \aliascntresetthe{lemma}
 \crefname{lemma}{Lemma}{Lemmas}
 \newcommand{\Z}{\mathbb Z}
+\newcommand{\RR}{\mathbb R}
 \newcommand{\C}{\mathbb Z/}
 \newcommand{\F}{\mathbb F}
 \newcommand{\R}{\mathcal R}
@@ -73,43 +74,64 @@
 
 : abstract
   We propose a rotation-equivariant variant of the two-tile reduction of Yang
-  and Shen. The key changes are a choice of coordinate frame detected by a pair
-  of auxiliary inputs, a square window for each position prime, and a second
+  and Shen, together with a chiral four-key replacement gadget lifting the
+  reduction to arbitrary Euclidean motions of $\RR^2$. The key changes to the
+  lattice construction are a choice of coordinate frame detected by a pair of
+  auxiliary inputs, a square window for each position prime, and a second
   private digit that handles the perpendicular version of a test. The windows
   permit the two bar steps to be equal. We give both directions of the proposed
-  reduction. This draft has not been independently reviewed or formalized.
+  lattice reduction and then replace each lattice point by a $30\times30$
+  chiral four-key tile to enforce a common lattice grid and chirality under
+  arbitrary Euclidean motions, including continuous rotations and reflections.
+  This draft has not been independently reviewed or fully formalized.
 
 : theorem @=thm:main
   Given a nonempty finite subset of $\Z^2$, deciding whether its lattice
-  translates and quarter-turns tile $\Z^2$ is co-RE-complete. The tile can be
-  taken centrally symmetric. There is also such a tile admitting a tiling but
-  no fully periodic tiling.
+  translates and quarter-turns tile $\Z^2$ is co-RE-complete; the same holds
+  when lattice reflections are also allowed. For the associated polyomino
+  $\Omega(F)=\bigcup_{p\in F}(p+[-\tfrac12,\tfrac12]^2)\subset\RR^2$, deciding
+  whether $\Omega(F)$ tiles $\RR^2$ using any set of Euclidean motions
+  containing all translations and quarter-turns is co-RE-hard, and is
+  co-RE-complete for proper Euclidean motions (translations and rotations) as
+  well as for all Euclidean motions (including reflections). In all cases the
+  tile can be taken centrally symmetric, and there is also such a centrally
+  symmetric tile admitting a tiling by translates and quarter-turns but no
+  fully periodic tiling even under arbitrary Euclidean motions (including
+  reflections).
 
-Here $J(x,y)=(-y,x)$, reflections are excluded, and a tile need not be connected.
-A fully periodic tiling has two independent translation periods. A tile used in
-the reduction is computed from the instance. The assertion concerns the decision
-problem with one input tile.
+Here $J(x,y)=(-y,x)$, and a tile need not be connected. A tiling of $\RR^2$
+covers Lebesgue-almost every point with multiplicity one.
+A fully periodic tiling has two linearly independent translation periods. A
+tile used in the reduction is computed from the instance. The assertion
+concerns the decision problem with one input tile.
 
 \paragraph{Source and organization.}
 We use the straight-bar case of the periodic completion theorem and its
 aperiodicity corollary from \cite[Theorem~5.7 and Corollary~5.8]{Trominoes}.
-The structure, including the packing argument, symbol tests, address paths and
-coordinate recovery, follows [[YangShen]], which in turn adapts the method of
-[[OpenAI2026]]. We spell out the construction to distinguish what must work
-simultaneously after rotation. A single set $E_0$ must tile with every
-rotated test. The set $E_0$ itself need not have rotational symmetry.
+The structure of the lattice reduction, including the packing argument, symbol
+tests, address paths and coordinate recovery, follows [[YangShen]], which in
+turn adapts the method of [[OpenAI2026]]. We spell out the construction to
+distinguish what must work simultaneously after rotation. A single set $E_0$
+must tile with every rotated test. The set $E_0$ itself need not have
+rotational symmetry. The Euclidean lifting in @sec:euclidean adapts the
+key-and-recess rigidity argument and effective-compactness co-RE membership
+proof of [[DemaineLangerman2026]] to a chiral $90^\circ$-rotationally
+symmetric 2D tile.
 
 \paragraph{Road map.}
-@sec:pack reduces the task to finite exact-cover tests and one
+@sec:pack reduces the lattice task to finite exact-cover tests and one
 bar partition. @sec:windows replaces the two different bar steps
 in [[YangShen]] by a common step. @sec:calculus gives a way to turn
 off directional restrictions in the perpendicular frame. The tests forcing
 activity cannot be turned off in this way. @sec:act solves that
 problem separately, using a second private digit in
 @sec:posseed. @sec:end uses these mechanisms to impose
-the prescribed bars. In reading the reverse implication, first use the
-unconditional frame tests, then choose the axes, and only then read the
-remaining symbols.
+the prescribed bars and completes the quarter-turn lattice theorem. In reading
+the reverse implication, first use the unconditional frame tests, then choose
+the axes, and only then read the remaining symbols. Finally, @sec:euclidean
+replaces each lattice point by a chiral four-key tile to extend hardness,
+completeness, and non-full-periodicity to $\RR^2$ under arbitrary Euclidean
+motions (with or without reflections).
 
 # From finite tests to one tile @=sec:pack
 
@@ -756,7 +778,306 @@ All finite relations and all maps in the tests can be enumerated.
 tiling is semidecidable by exhaustive search for an uncoverable finite
 box, allowing tiles to extend outside, by compactness. Applying the same
 reduction to a completable preplacement without fully periodic completion
-proves the final assertion of @thm:main. \hfill$\square$
+proves the lattice quarter-turn assertions of @thm:main. \hfill$\square$
+
+# Allowing arbitrary Euclidean motions and reflections @=sec:euclidean
+
+We now lift the lattice quarter-turn theorem to arbitrary Euclidean motions of
+$\RR^2$, including continuous rotations, real translations, and reflections, as
+well as to all lattice grid isometries of $\Z^2$. For a finite nonempty set
+$S\subset\Z^2$, write
+$$
+  \Omega(S)=\bigcup_{p\in S}\bigl(p+[-\tfrac12,\tfrac12]^2\bigr)\subset\RR^2.
+$$
+A ***Euclidean motion*** of $\RR^2$ is an affine isometry $x\mapsto t+Rx$ with
+$t\in\RR^2$ and $R\in O(2)$ ($R^{\mathsf T}R=I$). It is ***proper*** when
+$\det R=1$ (translations and rotations) and orientation-reversing when
+$\det R=-1$ (reflections and glide reflections). A ***grid isometry*** is a
+Euclidean motion with $t\in\Z^2$ and $R\in D_4$, the group of eight $2\times2$
+signed permutation matrices. As usual, a Euclidean tiling covers Lebesgue-almost
+every point of $\RR^2$ with multiplicity one, so placed copies have pairwise
+disjoint interiors and may share boundary points. All topological interiors and
+boundaries below are taken in $\RR^2$.
+
+## The chiral four-key replacement tile
+
+Let $M=30$ and $Q=\{0,\ldots,29\}^2$. Define the quarter-turn of $Q$ about its
+center $(\tfrac{29}{2},\tfrac{29}{2})$ by
+$$
+  J_{30}(x,y)=(29-y,x).
+$$
+Note that $J_{30}^4=\mathrm{id}$ and $J_{30}(v+w)=J_{30}(v)+J(w)$ for all
+$v,w\in\RR^2$. On the bottom edge of $Q$ (inward unit normal $n_0=(0,1)$),
+define the ***gate*** $g_0=(8,0)$, the ***recess***
+$$
+  D_0=\{(8,k):0\le k\le 4\}
+  \;\cup\;
+  \bigl(\{8,9,10,11\}\times\{5,6,7\}\bigr),
+$$
+and the ***chamber*** $K_0=D_0\setminus\{g_0\}$. Thus $D_0$ consists of a
+five-pixel unit-width neck attached to an off-center $4\times3$ rectangular
+box, with $|D_0|=17$ and $|K_0|=16$. Rotate $D_0$ by powers of $J_{30}$ to form
+four recesses $D_i=J_{30}^i(D_0)$ ($i\in\{0,1,2,3\}$), with gates
+$g_i=J_{30}^i(g_0)$, chambers $K_i=J_{30}^i(K_0)=D_i\setminus\{g_i\}$, and
+inward unit normals $n_i=J^i(n_0)$. Explicitly,
+\begin{align*}
+  D_0&\subset[8,11]\times[0,7], & g_0&=(8,0), & n_0&=(0,1),\\
+  D_1&\subset[22,29]\times[8,11], & g_1&=(29,8), & n_1&=(-1,0),\\
+  D_2&\subset[18,21]\times[22,29], & g_2&=(21,29), & n_2&=(0,-1),\\
+  D_3&\subset[0,7]\times[18,21], & g_3&=(0,21), & n_3&=(1,0).
+\end{align*}
+These four bounding boxes are pairwise disjoint. Define the ***body*** $B$ and
+the ***chiral four-key tile*** $T$ by
+$$
+  B=Q\setminus\bigcup_{i=0}^{3} D_i,
+  \qquad
+  T=B\;\cup\;\bigcup_{i=0}^{3}(30 n_i+D_i).
+$$
+Each translated recess $30 n_i+D_i$ is a protruding ***key***. Moving each
+$D_i$ by $30 n_i\in 30\Z^2$ preserves residue classes modulo $30\Z^2$, so $T$
+is a fundamental domain for $30\Z^2$ with $|T|=30^2=900$ and $|B|=832$.
+
+For $i=0$, the protruding key $(0,30)+D_0$ lies in $\{y\ge30\}$ and meets $Q$
+only through the single edge between its gate $(8,30)$ and $(8,29)\in B$ (since
+$D_2\subset[18,21]\times[22,29]$ and $D_3\subset[0,7]\times[18,21]$ both avoid
+$(8,29)$). Moreover,
+$$
+  J_{30}(30 n_i+D_i)=30 J(n_i)+J_{30}(D_i)=30 n_{i+1}+D_{i+1}
+$$
+with indices modulo $4$, and $J_{30}(B)=B$, so $J_{30}(T)=T$. In particular,
+the four protruding keys lie in pairwise disjoint half-planes outside $Q$, each
+attaches to $B$ by a single edge through its translated gate, and $T$ is
+$4$-connected (edge-connected as a polyomino).
+
+## Key recognition and chiral chamber rigidity
+
+: lemma @=lem:key-recognition
+  The body $B$ remains $4$-connected after deleting any single pixel. If a
+  $4$-connected component of $T\setminus\{v\}$ has $16$ pixels, then
+  $v=30 n_i+g_i$ for some $i\in\{0,1,2,3\}$ and that component is
+  $30 n_i+K_i$. Moreover, if $s\in\Z^2$ and $R\in D_4$ satisfy
+  $s+R(30 n_i+K_i)=K_j$, then $\det R=1$, $R=J^{j-i}$, and
+  $s+R(T)=-30 n_j+T$.
+
+: proof
+  The body $B$ is covered by nine rectangles contained in $B$: the central
+  square $C=[8,21]\times[8,21]$ ($14\times14$), the four side strips
+  $[0,7]\times[0,17]$, $[12,29]\times[0,7]$, $[22,29]\times[12,29]$, and
+  $[0,17]\times[22,29]$ (each $8\times18$ or $18\times8$, sharing a $10$-pixel
+  border with $C$), and the four $3\times5$ (or $5\times3$) rectangles beside
+  the necks, namely $[9,11]\times[0,4]$ and its images under $J_{30}$ (each
+  sharing a $5$-pixel border with the adjacent side strip). Every rectangle has
+  both dimensions at least $3$, so removing any single pixel leaves each
+  rectangle $4$-connected and leaves at least $4$ edges joining each outer
+  rectangle to its neighbor. Hence $B\setminus\{v\}$ is $4$-connected for every
+  $v\in B$.
+
+  Since $|B\setminus\{v\}|\ge 831>16$, any $16$-pixel component of
+  $T\setminus\{v\}$ is disjoint from $B\setminus\{v\}$ and therefore lies in a
+  single protruding key $30 n_i+D_i$ (of size $17$). If $v$ is the attachment
+  pixel $30 n_i+g_i-n_i\in B$, the entire key detaches with size $17\ne16$. If
+  $v\notin (30 n_i+D_i)\cup\{30 n_i+g_i-n_i\}$, the key stays attached to
+  $B\setminus\{v\}$. If $v\in (30 n_i+D_i)\setminus\{30 n_i+g_i\}$, then the
+  gate $30 n_i+g_i$ stays attached to $B$, leaving at most $15$ pixels in any
+  detached component. Thus $v=30 n_i+g_i$ and the component is $30 n_i+K_i$.
+
+  For the final claim, write $K_i=J_{30}^i(K_0)$ and $K_j=J_{30}^j(K_0)$. The
+  affine grid isometry
+  $$
+    \Phi(w)=J_{30}^{-j}\bigl(s+R(30 n_i+J_{30}^i(w))\bigr)
+  $$
+  maps $K_0$ onto $K_0$. Within $K_0$, the union of all $2\times2$ pixel blocks
+  is exactly the $4\times3$ rectangle $R_0=\{8,9,10,11\}\times\{5,6,7\}$, since
+  no neck pixel $(8,1),\ldots,(8,4)$ lies in a $2\times2$ subset of $K_0$. Thus
+  $\Phi$ maps $R_0$ to $R_0$ and the four-pixel neck to itself, fixing their
+  unique contact corner $(8,5)$ of $R_0$. Because $R_0$ has distinct side
+  lengths $4$ (along $e_1$) and $3$ (along $e_2$), $\Phi$ must preserve both
+  directions $e_1$ and $e_2$, so $\Phi=\mathrm{id}$ on $\RR^2$. Hence
+  $$
+    s+R(30 n_i+u)=J_{30}^{j-i}(u)\qquad(\forall\,u\in\RR^2).
+  $$
+  Reading off the linear part gives $R=J^{j-i}$ (in particular $\det R=1$).
+  Substituting $u=v-30 n_i$ for $v\in T$ yields
+  $$
+    s+R(v)=J_{30}^{j-i}(v)-30 J^{j-i}(n_i)=J_{30}^{j-i}(v)-30 n_j.
+  $$
+  Since $J_{30}(T)=T$, this gives $s+R(T)=-30 n_j+T$.
+
+## Forcing the grid under arbitrary Euclidean motions
+
+: lemma @=lem:neck-alignment
+  If an orthogonally rotated unit square fits inside a coordinate-aligned
+  strip of width $1$, then its orthogonal matrix belongs to $D_4$ and its
+  center lies on the strip's central line.
+
+: proof
+  Let $r=(r_1,r_2)$ be the row of the orthogonal matrix $R$ corresponding to
+  the transverse coordinate. The unit square's transverse width is
+  $|r_1|+|r_2|\le 1$, while orthogonality gives $r_1^2+r_2^2=1$. Hence
+  $$
+    2|r_1 r_2|=(|r_1|+|r_2|)^2-(r_1^2+r_2^2)\le 0,
+  $$
+  so $r_1 r_2=0$ and $r\in\{(\pm1,0),(0,\pm1)\}$. Orthogonality fixes the other
+  row to the remaining axis, so $R\in D_4$. Since the transverse width is
+  exactly $1$, the square's center must lie on the strip's centerline.
+
+: lemma @=lem:local-forcing
+  In any Euclidean tiling of $\RR^2$ by copies of $\Omega(T)$ containing the
+  identity copy $\Omega(T)$, for every $j\in\{0,1,2,3\}$ there is a placed copy
+  $A=s+R(\Omega(T))$ in the tiling with $A=-30 n_j+\Omega(T)$ and
+  $R\in\{I,J,J^2,J^3\}$ ($\det R=1$).
+
+: proof
+  By $J_{30}$-symmetry of $T$, it suffices to treat $j=0$ (recess $D_0$, gate
+  $g_0=(8,0)$, inward normal $n_0=(0,1)$). Distinct copies have disjoint
+  nonempty open interiors, so the tiling is countable and the union of all
+  unit-square boundaries across all copies has measure zero. Choose a point
+  $p=(x_p,y_p)$ in the open middle neck
+  $$
+    \tfrac74<y_p<\tfrac94,\qquad |x_p-8|<\tfrac12
+  $$
+  that lies in the interior of a unit square $S_p$ of its covering tile
+  $A=s+R(\Omega(T))$. The host $\Omega(T)$ does not cover $p$. Every point of
+  $S_p$ lies within distance $\sqrt2<\tfrac32$ of $p$, hence in the box
+  $(\tfrac{11}{2},\tfrac{21}{2})\times(-\tfrac12,\tfrac92)$. Every point in
+  this box outside the closed vertical strip $[\tfrac{15}{2},\tfrac{17}{2}]\times\RR$
+  belongs to the open interior of $\Omega(B)$, because $\{6,7,9,10\}\times\{0,1,2,3,4\}\subset B$.
+  Since $S_p$ cannot meet $\operatorname{int}\Omega(B)$, $S_p$ lies inside the
+  width-$1$ strip $[\tfrac{15}{2},\tfrac{17}{2}]\times\RR$. By
+  @lem:neck-alignment, $R\in D_4$ and the $x$-coordinate of the center of $S_p$
+  is $8$, so the first coordinate of $s$ is an integer.
+
+  Set $h=y_p$ and let $U=\operatorname{int}\Omega(K_0)\cap\{y>h\}$. Every pixel
+  in the $8$-neighborhood of $K_0\cap\{y\ge2\}$ outside $D_0$ lies in $B$ (all
+  such pixels lie in $[7,12]\times[1,8]\setminus D_0\subset B$). Hence every
+  point of $\partial U$ with $y>h$ lies in $\Omega(B)$. On the horizontal cut
+  $y=h$, the open segment $(\tfrac{15}{2},\tfrac{17}{2})\times\{h\}$ lies in
+  $\operatorname{int}(S_p)\subset\operatorname{int}(A)$ (since $S_p$ is axis-aligned
+  with $x$-center $8$ and contains $p$ in its interior), and its endpoints lie
+  in $\Omega(B)$. Thus $\partial U\subset\Omega(B)\cup\operatorname{int}(A)$.
+
+  If another tile $A'\notin\{A,\Omega(T)\}$ had an interior point in $U$, its
+  open interior $\operatorname{int}(A')$---which is path-connected because $T$
+  is $4$-connected---would avoid $\Omega(B)\cup\operatorname{int}(A)$ (an open
+  set disjoint from $\operatorname{int}\Omega(B)$ is disjoint from $\Omega(B)$)
+  and therefore remain wholly inside $U$. This is impossible: $T$ contains
+  $(0,0)$ and $(29,0)$ at distance $29$, whereas
+  $U\subset[\tfrac{15}{2},\tfrac{23}{2}]\times[\tfrac74,\tfrac{15}{2}]$ has
+  diameter less than $\sqrt{4^2+6^2}<8$. Thus only $A$ covers $U$ almost
+  everywhere. Since $U$ is open and $A$ is closed, $\overline U\subset A$.
+
+  The boundary point $(8,\tfrac{15}{2})\in\overline U\subset A$ belongs to an
+  axis-aligned unit square of $A$ with center $(x_*,c)$, where $x_*\in\Z$
+  satisfies $|x_*-8|\le\tfrac12$ (so $x_*=8$) and $7\le c\le 8$. The host body
+  contains the wall pixel $(8,8)\in B$. If $c>7$, the open unit square about
+  $(8,c)$ overlaps the open host square about $(8,8)$, a contradiction. Hence
+  $c=7$, so $s\in\Z^2$ as well.
+
+  Thus $A=s+R(\Omega(T))$ is a grid-isometric copy with $s\in\Z^2$ and
+  $R\in D_4$. Every pixel of $K_0$ with $y\ge3$ has its center in $U\subset A$,
+  and the integer center of $S_p$ containing $p$ is $(8,2)$. Since $s+R(T)$ is
+  $4$-connected, has $900>15$ pixels, and avoids $B$, any $4$-connected path
+  leaving $K_0\cap\{y\ge2\}$ in $\Z^2\setminus B$ must pass through $(8,1)$ and
+  $g_0=(8,0)$. Therefore $s+R(T)$ contains $D_0$, and deleting $g_0$ makes
+  $K_0$ a $16$-pixel $4$-connected component of $(s+R(T))\setminus\{g_0\}$.
+  Applying @lem:key-recognition yields $g_0=s+R(30 n_i+g_i)$ and
+  $K_0=s+R(30 n_i+K_i)$ for some $i\in\{0,1,2,3\}$, with $R=J^{-i}$ ($\det R=1$)
+  and $s+R(T)=-30 n_0+T$.
+
+: theorem @=thm:euclidean-rigidity
+  In every Euclidean tiling of $\RR^2$ by copies of $\Omega(T)$ (even allowing
+  reflections), there is a single global Euclidean motion $r_0\in E(2)$ such
+  that the placed copies are exactly $\{r_0(30 z+\Omega(T)):z\in\Z^2\}$, and
+  each placed copy's motion $f_z$ satisfies
+  $\operatorname{lin}(r_0^{-1}\circ f_z)\in\{I,J,J^2,J^3\}$.
+
+: proof
+  Pick any placed copy $f_0(\Omega(T))$ and set $r_0=f_0$. Applying $r_0^{-1}$
+  normalizes this copy to $\Omega(T)$. Repeatedly applying @lem:local-forcing
+  along lattice paths in $\Z^2$ forces a placed copy $f_z(\Omega(T))$ with
+  $r_0^{-1}(f_z(\Omega(T)))=30 z+\Omega(T)$ and
+  $\operatorname{lin}(r_0^{-1}\circ f_z)\in\{I,J,J^2,J^3\}$ for every
+  $z\in\Z^2$. Since $T$ is a fundamental domain for $30\Z^2$, these forced
+  copies already cover $\RR^2$ almost everywhere, so no additional copy can
+  exist without interior overlap.
+
+## Lifting the reduction and co-RE membership
+
+For a finite nonempty $F\subset\Z^2$, define the computable replacement
+$$
+  P(F)=\bigcup_{e\in F}(30 e+T)\subset\Z^2.
+$$
+The union is disjoint with $|P(F)|=900|F|$, and since $J_{30}(T)=T$, we have
+$J_{30}^k(P(F))=P(J^k(F))$ for every $k\in\{0,1,2,3\}$. In particular, if $F$
+is centrally symmetric about $(\tfrac12,\tfrac12)$ (i.e., $(1,1)-F=F$), then
+$P(F)$ is centrally symmetric about $(\tfrac{59}{2},\tfrac{59}{2})$, since
+$(59,59)-(30 e+w)=30((1,1)-e)+J_{30}^2(w)$.
+
+: theorem @=thm:euclidean-reduction
+  Let $F\subset\Z^2$ be finite and nonempty, and let $\mathcal{M}$ be any set
+  of Euclidean motions of $\RR^2$ containing all lattice translations and
+  quarter-turns. Then $F$ tiles $\Z^2$ by lattice translates and quarter-turns
+  if and only if $\Omega(P(F))$ tiles $\RR^2$ using $\mathcal{M}$. Moreover, a
+  fully periodic tiling of $\RR^2$ by $\Omega(P(F))$ using $\mathcal{M}$ yields
+  a fully periodic tiling of $\Z^2$ by lattice translates and quarter-turns of
+  $F$.
+
+: proof
+  If $\Z^2=\bigsqcup_\alpha(u_\alpha+J^{k_\alpha}(F))$ is a tiling by lattice
+  translates and quarter-turns, then
+  $$
+    \Z^2=\bigsqcup_\alpha\bigl(30 u_\alpha+P(J^{k_\alpha}(F))\bigr)
+    =\bigsqcup_\alpha\bigl(30 u_\alpha+J_{30}^{k_\alpha}(P(F))\bigr),
+  $$
+  whose thickening tiles $\RR^2$ using lattice translations and quarter-turns,
+  hence using $\mathcal{M}$.
+
+  Conversely, let $\{f_\alpha(\Omega(P(F)))\}_\alpha$ be a tiling of $\RR^2$
+  with $f_\alpha\in\mathcal{M}$. Splitting each parent copy into its
+  constituent copies $\{f_\alpha(30 e+\Omega(T)):e\in F\}$ yields a Euclidean
+  tiling of $\RR^2$ by $\Omega(T)$. Apply @thm:euclidean-rigidity to obtain a
+  global motion $r_0\in E(2)$ such that, setting $g_\alpha=r_0^{-1}\circ f_\alpha$,
+  every constituent copy $g_\alpha(30 e+\Omega(T))$ equals $30 z+\Omega(T)$ for
+  a unique $z\in\Z^2$, and its linear part (which equals $\operatorname{lin}(g_\alpha)$)
+  is a proper quarter-turn $J^{k_\alpha}$ ($k_\alpha\in\{0,1,2,3\}$). Write
+  $J_{30}^{k_\alpha}(x)=c_{k_\alpha}+J^{k_\alpha}(x)$ ($c_k\in\Z^2$) and
+  $g_\alpha(x)=t_\alpha+J^{k_\alpha}(x)$. For any $e\in F$ and its matched
+  $z\in\Z^2$,
+  $$
+    t_\alpha+30 J^{k_\alpha}(e)+J^{k_\alpha}(T)=30 z+T
+    =30 z+c_{k_\alpha}+J^{k_\alpha}(T),
+  $$
+  so $u_\alpha=(t_\alpha-c_{k_\alpha})/30=z-J^{k_\alpha}(e)\in\Z^2$ is
+  independent of $e\in F$, and $g_\alpha(30 e'+\Omega(T))=30(u_\alpha+J^{k_\alpha}(e'))+\Omega(T)$
+  for every $e'\in F$. Thus $\{u_\alpha+J^{k_\alpha}(F)\}_\alpha$ partitions
+  $\Z^2$.
+
+  If the original tiling of $\RR^2$ is invariant under two linearly independent
+  translation vectors $v_1,v_2\in\RR^2$, then the normalized tiling by
+  $\{g_\alpha(\Omega(P(F)))\}$ is invariant under two linearly independent
+  translation vectors $v_1',v_2'=\operatorname{lin}(r_0^{-1})(v_1,v_2)$. Each
+  $v_r'$ maps $\Omega(T)$ to some constituent copy $30 z_r+\Omega(T)$, forcing
+  $v_r'=30 z_r\in 30\Z^2$. The two vectors $z_1,z_2\in\Z^2$ are linearly
+  independent and leave the partition $\{u_\alpha+J^{k_\alpha}(F)\}_\alpha$
+  invariant, so the induced lattice tiling is fully periodic.
+
+\paragraph{Completing @thm:main.}
+Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
+Sections~1--5 yields a computable reduction to tiling $\RR^2$ by $\Omega(P(F))$
+for any set $\mathcal{M}$ of Euclidean motions containing all translations and
+quarter-turns (and, taking $\mathcal{M}$ to be lattice grid isometries, also
+establishes the lattice reflection assertion in $\Z^2$), preserving central
+symmetry and non-existence of fully periodic tilings. For co-RE membership in
+$\RR^2$ with proper Euclidean motions ($SE(2)$) or all Euclidean motions
+($E(2)$), the effective-compactness polynomial-constraint procedure of
+[[DemaineLangerman2026]] applies verbatim in dimension $d=2$ to any finite
+nonempty (possibly disconnected) polyomino: anchors of placed copies are at
+distance at least $1$, so partitioning $\RR^2$ into half-open boxes of side
+$1/6$ assigns at most one anchor per slot, with closed polynomial constraints
+for $R^{\mathsf T}R=I$ (and $\det R=1$ for proper motions), rational coverage,
+and open-square disjointness; finite-precision grid checks on $[-1,1]^{\mathbb N}$
+semi-decide infeasibility by compactness. This completes the proof of
+@thm:main. \hfill$\square$
 
 #* Scope of the finite checks
 

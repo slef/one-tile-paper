@@ -2,7 +2,7 @@
 ::styles
   @ = \cref
 
-\title: Tiling \texorpdfstring{$\Z^2$}{Z2} by Translates and Quarter-Turns of a Single Tile is Undecidable
+\title: Tiling the Plane by a Single Disconnected Polyomino is Undecidable
 \author:
   Erik D. Demaine[^MIT-CSAIL]
   \and
@@ -102,19 +102,25 @@
 
 : abstract
   We prove co-RE-completeness, and thus undecidability, of the following
-  problem: given a single nonempty finite (possibly disconnected) subset of
-  $\Z^2$, decide whether its lattice translates and quarter-turns (without
-  reflections) tile $\Z^2$.
-  The prototile can be taken to be centrally symmetric, so only $0^\circ$ and
-  $90^\circ$ orientations arise up to translation.
-  The same construction yields a single centrally symmetric finite subset of
-  $\Z^2$ that admits a tiling by translates and quarter-turns, but no fully
-  periodic tiling.
+  problem: given a single nonempty finite (possibly disconnected) polyomino,
+  decide whether it tiles the Euclidean plane $\R^2$ by translations and
+  rotations, with or without reflections.
+  More generally, co-RE-hardness holds for any set of Euclidean motions of
+  $\R^2$ containing all translations and quarter-turns, as well as for tiling
+  the integer grid $\Z^2$ by lattice translates and quarter-turns (optionally
+  with lattice reflections).
+  The prototile can be taken to be centrally symmetric.
+  The same construction yields a single centrally symmetric disconnected
+  polyomino that tiles $\R^2$ by translations and quarter-turns, yet admits no
+  fully periodic tiling even under arbitrary Euclidean motions (including
+  reflections).
   We reduce from periodic straight-tromino completion via a
   rotation-equivariant variant of the two-tile translational reduction of Yang
-  and Shen, which in turn builds on OpenAI's cyclic tiling encoding.
-  This result contrasts sharply with translational monotiling in $\Z^2$, which
-  is decidable and always admits a periodic tiling.
+  and Shen (building on OpenAI's cyclic tiling encoding), and then apply a
+  chiral four-key replacement gadget to force a common lattice grid and
+  orientation under arbitrary Euclidean motions.
+  This contrasts sharply with translational monotiling in $\Z^2$ and $\R^2$,
+  which is decidable and always admits a periodic tiling.
 
 : tcolorbox[colback=figblue!6!white,colframe=figblue!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
   This paper (`paper.texlish`) is the *human half* of a
@@ -127,16 +133,18 @@
 
 # Introduction @=sec:intro
 
-Given $k$ nonempty finite subsets of $\Z^d$ (***prototiles***),
-can (infinitely many) copies of those subsets cover all of $\Z^d$
-without overlaps, using lattice translations alone, or using lattice
-translations together with rotations?
+Given $k$ nonempty finite unions of unit $d$-cubes on the integer grid
+(***prototiles***, i.e., possibly disconnected ***polyominoes*** in 2D and
+***polycubes*** in 3D),
+can (infinitely many) copies of those shapes cover all of $\R^d$ (or $\Z^d$)
+without overlaps, using translations alone, or using translations together
+with rotations and optionally reflections?
 (Refer to @fig:tiling-decision.)
 For which values of $k$ and $d$ is this problem decidable?
-In this paper, we prove undecidability for $k=1$ and $d=2$ when
-***quarter-turns*** ($90^\circ$ rotations, without reflections) are allowed,
+In this paper, we prove undecidability for $k=1$ and $d=2$ whenever
+translations and rotations (and optionally reflections) are allowed,
 even when the single prototile is centrally symmetric
-(though possibly disconnected).
+(though disconnected).
 
 : figure[htbp]
   \centering
@@ -148,14 +156,14 @@ even when the single prototile is centrally symmetric
         \fill[figblue!25, draw=figblue!80!black, line width=0.8pt]
           (\x,0) rectangle ++(1,1);
       }
-      \node[below=5pt, font=\small] at (2.5,0) {Prototile $F \subset \Z^2$};
+      \node[below=5pt, font=\small] at (2.5,0) {Prototile $F$};
       \node[above=6pt, font=\footnotesize, text=black!70] at (2.5,1)
         {(centrally symmetric)};
     \end{scope}
 
-    % Arrow with question mark and quarter-turn label
+    % Arrow with question mark and motion label
     \draw[->, semithick] (5.9,2.1) -- node[above, font=\small] {$?$}
-      node[below, font=\scriptsize, text=black!70] {translates + $90^\circ$} (8.6,2.1);
+      node[below, font=\scriptsize, text=black!70] {Euclidean motions} (8.6,2.1);
 
     % Right: 6x6 tiled patch by horizontal (blue) and vertical (orange) copies of F
     \begin{scope}[shift={(9.6,-0.9)}]
@@ -200,12 +208,13 @@ even when the single prototile is centrally symmetric
       }
       % Outer frame
       \draw[black!75, line width=0.9pt] (0,0) rectangle (6,6);
-      \node[below=5pt, font=\small] at (3,0) {Patch of a tiling of $\Z^2$};
+      \node[below=5pt, font=\small] at (3,0) {Patch of a tiling of the plane};
     \end{scope}
   \caption:
-    The quarter-turn monotiling decision problem in $\Z^2$:
-    given a single nonempty finite (possibly disconnected) subset $F \subset \Z^2$,
-    can translated and quarter-turned copies of $F$ partition $\Z^2$?
+    The 2D monotiling decision problem:
+    given a single nonempty finite (possibly disconnected) polyomino $F$,
+    can translated and rotated (and optionally reflected) copies of $F$
+    tile the plane?
     Here the disconnected three-cell prototile on the left tiles a $6 \times 6$
     patch using $0^\circ$ (blue) and $90^\circ$ (orange) copies; lines connect
     cells belonging to the same copy.
@@ -231,13 +240,13 @@ translational monotiling is decidable in $\Z^2$
 polyomino in $\R^2$ [[RationalPolygons]], and every translational tile of $\Z^2$
 admits a periodic tiling [[Bhattacharya,GTStructure]].
 
-When rotations are allowed as well, the state of the art in 2D progressed from
-$n$ prototiles [[Berger,Golomb]] to 5 [[Ollinger]], 3 [[Stade,KimPlane]],
-and 2 [[Trominoes]], while 3D and higher dimensions reached 1 connected polycube
-[[DemaineLangerman2026]].
+When rotations (and optionally reflections) are allowed as well, the state of
+the art in 2D progressed from $n$ prototiles [[Berger,Golomb]] to 5
+[[Ollinger]], 3 [[Stade,KimPlane]], and 2 [[Trominoes]], while 3D and higher
+dimensions reached 1 connected polycube [[DemaineLangerman2026]].
 In this paper, we reduce the 2D record to the minimum possible number of
-prototiles, **1**, for lattice translations and quarter-turns (without
-reflections).
+prototiles, **1**, completing the classification of every entry in both
+@tab:rotations and @tab:translations for possibly disconnected prototiles.
 
 : table[tp]
   \centering
@@ -249,12 +258,12 @@ reflections).
     >{\hsize=1.25\hsize\linewidth=\hsize\centering\arraybackslash}X
     >{\hsize=0.85\hsize\linewidth=\hsize\centering\arraybackslash}X}
     \toprule
-    \multicolumn{5}{c}{\textbf{Translations + rotations}} \\
+    \multicolumn{5}{c}{\textbf{Translations + rotations (+ reflections)}} \\
     \midrule
     Prototiles & 1D & 2D & 3D & $d$D ($d\geq4$) \\
     \midrule
     \rowcolor{bggreen}\cellcolor{white}%
-    1 & R ($\downarrow$) & \cellcolor{bgblue}co-RE-c (Thm.~\ref{thm:undecidability})$^{\dagger}$ & co-RE-c [[DemaineLangerman2026]]$^{*}$ & co-RE-c [[DemaineLangerman2026]]$^{*}$ \\
+    1 & R ($\downarrow$) & \cellcolor{bgblue}co-RE-c (Thm.~\ref{thm:undecidability}) & co-RE-c [[DemaineLangerman2026]]$^{*}$ & co-RE-c [[DemaineLangerman2026]]$^{*}$ \\
     \rowcolor{bgred}\cellcolor{white}%
     2 & \cellcolor{bggreen}R ($\downarrow$) & co-RE-c [[Trominoes]] & co-RE-c [[Trominoes]] ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
     \rowcolor{bgred}\cellcolor{white}%
@@ -267,16 +276,13 @@ reflections).
     $n$ & \cellcolor{bggreen}R [[GTTwoTiles]] & co-RE-c [[Berger,Golomb]] ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
     \bottomrule
   \end{tabularx}
-  \caption: Complexity of tiling by translations and rotations,
-    organized as in \cite[Table~2]{Trominoes}.
+  \caption: Complexity of tiling Euclidean space by translations and rotations,
+    with or without reflections, organized as in \cite[Table~2]{Trominoes}.
     Rows bound the number of prototiles; $n$ means an arbitrary finite input set.
     "R" (green) denotes decidability and "co-RE-c" (red) denotes co-RE-completeness.
     Blue highlights our new 2D one-tile result (@thm:undecidability).
     Results marked "$^*$" work even when every prototile is connected
     (unmarked results allow disconnected tiles).
-    The entry marked "$^{\dagger}$" applies to lattice translations and
-    quarter-turns in $\Z^2$ without reflections; all other co-RE-c entries in
-    the table hold in $\R^d$ with or without reflections.
     Arrows point to adjacent entries that imply the stated result,
     including connectedness when marked.
   @=tab:rotations
@@ -326,26 +332,37 @@ reflections).
     Notation follows @tab:rotations.
     Comparing the first row of this table with @tab:rotations highlights the
     sharp jump in 2D: one tile with translations alone is decidable, whereas
-    adding quarter-turns makes the problem co-RE-complete.
+    allowing rotations (with or without reflections) makes the problem
+    co-RE-complete.
   @=tab:translations
 
-Let $J(x,y)=(-y,x)$ denote a counterclockwise quarter-turn of $\Z^2$.
-A ***fully periodic*** tiling of $\Z^2$ is one admitting two linearly
-independent translation periods.
+Let $J(x,y)=(-y,x)$ denote a counterclockwise quarter-turn of $\Z^2$ (or $\R^2$).
+For a nonempty finite subset $F \subset \Z^2$, its associated
+***(possibly disconnected) polyomino*** is the union of closed unit squares
+$\Omega(F) = \bigcup_{p \in F} (p + [-\tfrac12, \tfrac12]^2) \subset \R^2$.
+A ***tiling*** of $\R^2$ by $\Omega(F)$ using a set $\mathcal{M}$ of Euclidean
+motions is a family of copies $\{f(\Omega(F)) : f \in \mathcal{A}\}$ with
+$\mathcal{A} \subseteq \mathcal{M}$ that covers Lebesgue-almost every point of
+$\R^2$ with multiplicity one (so squares may share boundaries).
+A tiling of $\Z^2$ or $\R^2$ is ***fully periodic*** if it is invariant under
+two linearly independent translation vectors.
 
 : theorem @=thm:undecidability
-  Given a nonempty finite subset of $\Z^2$, deciding whether its lattice
-  translates and quarter-turns tile $\Z^2$ is co-RE-complete, and hence
-  undecidable.
-  The tile can be taken centrally symmetric.
-  There is also such a centrally symmetric tile admitting a tiling by
-  translates and quarter-turns, but no fully periodic tiling.
-
-Here reflections are excluded, and the tile need not be connected.
-Because the tile in @thm:undecidability can be taken centrally symmetric
-(invariant under $180^\circ$ rotation), its four quarter-turns produce only
-two distinct shapes up to translation: the tile itself and its $90^\circ$
-rotation.
+  Given a nonempty finite (possibly disconnected) subset of $\Z^2$, deciding
+  whether its lattice translates and quarter-turns tile $\Z^2$ is
+  co-RE-complete, and hence undecidable; the same holds when lattice
+  reflections are also allowed.
+  %
+  Tiling $\R^2$ with a single nonempty finite (possibly disconnected)
+  polyomino, using any set of Euclidean motions containing all translations
+  and quarter-turns, is co-RE-hard, and hence undecidable.
+  With translations and rotations (optionally with reflections), the problem
+  is co-RE-complete.
+  %
+  In all cases, the prototile can be taken centrally symmetric, and there
+  exists such a centrally symmetric prototile that admits a tiling by
+  translates and quarter-turns, yet admits no fully periodic tiling even under
+  arbitrary Euclidean motions (including reflections).
 
 ***Co-RE*** is the complexity class of decision problems whose "no" instances
 can be recognized in finite time by an algorithm (Turing machine).
@@ -354,15 +371,15 @@ via a computable many-one reduction,
 and ***co-RE-complete*** if it is also in co-RE.
 Because co-RE-complete problems (such as "does a given Turing machine run
 forever?")\ are undecidable, co-RE-completeness implies undecidability.
-For tiling $\Z^2$ by translates and quarter-turns of a single finite tile,
-membership in co-RE follows by compactness: a tile fails to tile $\Z^2$ if
-and only if some finite box cannot be covered (allowing tiles to extend outside
-the box), which can be detected by exhaustive search.
+For lattice motions in $\Z^2$, co-RE membership follows by compactness
+(searching for an uncoverable finite box); for Euclidean motions in $\R^2$,
+co-RE membership follows from the effective-compactness polynomial-constraint
+encoding of [[DemaineLangerman2026]].
 
-Several natural variations of the 2D one-tile problem remain open:
-requiring the prototile to be a ***connected*** polyomino,
-allowing ***reflections*** in addition to translations and rotations,
-and allowing arbitrary ***continuous rotations*** in $\R^2$.
+The main remaining open problem for one prototile in 2D is whether
+undecidability still holds when the single polyomino is required to be
+***connected*** (and likewise for 2 connected polyominoes with rotations,
+or 2--4 connected polyominoes with translations alone).
 
 # Proof Overview @=sec:overview
 
@@ -378,9 +395,11 @@ The question is whether the remaining uncovered points of $\Z^2$ can be
 partitioned into translates of the horizontal bar $H = \{-e_1, 0, e_1\}$
 and the vertical bar $V = JH$.
 
-Our reduction adapts the two-tile translational reduction of Yang and Shen
-[[YangShen]] (which in turn adapts OpenAI's cyclic tiling encoding
-[[OpenAI2026]]) to a rotation-equivariant setting.
+Our reduction first builds a single centrally symmetric finite subset
+$F \subset \Z^2$ that encodes the instance under lattice translates and
+quarter-turns (without reflections), adapting the two-tile translational
+reduction of Yang and Shen [[YangShen]] (which in turn adapts OpenAI's cyclic
+tiling encoding [[OpenAI2026]]) to a rotation-equivariant setting.
 In Yang and Shen's construction, the two translational tiles play asymmetric
 roles and can use two different bar step lengths.
 With a single prototile under quarter-turns, the horizontal and vertical bar
@@ -388,6 +407,11 @@ shapes are rotations of one another, so the two bar steps must be equal, and
 a single set $E_0$ in a finite quotient must simultaneously satisfy every
 finite test *and all of its quarter-turns*---even though $E_0$ itself need not
 be rotationally symmetric.
+We then replace each point of $F$ by a fixed $30 \times 30$ ***chiral four-key
+tile*** $T$ (with $900$ unit squares and exact $90^\circ$ rotational symmetry,
+but no reflection symmetry) to lift the equivalence to arbitrary Euclidean
+motions of $\R^2$, including continuous rotations, real translations, and
+reflections.
 @fig:reduction summarizes the architecture of the reduction.
 
 : figure[htbp]
@@ -395,28 +419,32 @@ be rotationally symmetric.
   \begin{tikzpicture}[
     font=\small, >=Latex,
     stage/.style={draw=black!55, rounded corners=2pt, fill=black!3,
-      text width=4.3cm, minimum height=1.5cm, align=center},
+      text width=3.2cm, minimum height=1.6cm, align=center},
     arrowlabel/.style={font=\small\bfseries, fill=white, inner sep=2pt},
     reductionarrow/.style={->, semithick, draw=black!65}]
     \node[stage] (tromino) at (0,0)
-      {Periodic straight-tromino\\completion on $\Z^2$\\(period $N\Z^2$)};
-    \node[stage] (quotient) at (5.6,0)
-      {Exact-cover tests $\calR$\\on square quotient $G$\\+ equal-step bar partition};
-    \node[stage] (tile) at (11.2,0)
-      {Single centrally symmetric\\tile $S \oplus mdH$ in $\Z^2$\\with quarter-turns};
+      {Periodic straight-\\tromino completion\\on $\Z^2$ (period $N\Z^2$)};
+    \node[stage] (quotient) at (4.3,0)
+      {Exact-cover tests $\calR$\\on square quotient $G$\\+ bar partition};
+    \node[stage] (tile) at (8.6,0)
+      {Single tile $F \subset \Z^2$\\(translates +\\quarter-turns)};
+    \node[stage] (euclid) at (12.9,0)
+      {Single polyomino\\$\Omega(P(F)) \subset \R^2$\\(Euclidean motions)};
     \draw[reductionarrow] (tromino) -- node[arrowlabel,above] {2--5} (quotient);
     \draw[reductionarrow] (quotient) -- node[arrowlabel,above] {1} (tile);
+    \draw[reductionarrow] (tile) -- node[arrowlabel,above] {6} (euclid);
   \end{tikzpicture}
   \caption: High-level structure of our reduction for @thm:undecidability.
-    The numbers correspond to the five technical stages described below
-    (matching the sections of the companion AI half `slop.pdf`):
-    Stage~1 packs a rotation-closed family of quotient exact-cover tests and
-    an equal-step bar partition into one centrally symmetric prototile, while
-    Stages~2--5 build a rotation-equivariant family of tests encoding periodic
-    straight-tromino completion.
+    The numbers correspond to the six technical stages described below
+    (matching Sections~1--6 of the companion AI half `slop.pdf`):
+    Stages~1--5 reduce periodic straight-tromino completion to a single
+    centrally symmetric tile $F \subset \Z^2$ with translates and
+    quarter-turns, and Stage~6 applies the chiral four-key replacement $P(F)$
+    to force a common lattice grid and chirality under arbitrary Euclidean
+    motions (including reflections) in $\R^2$.
   @=fig:reduction
 
-Below we outline the five main components of the construction, matching the
+Below we outline the six main components of the construction, matching the
 section structure of the companion AI half (`slop.pdf`):
 
 1. **Packing finite tests and a bar partition into one centrally symmetric tile.**
@@ -442,9 +470,9 @@ section structure of the companion AI half (`slop.pdf`):
    Existence is proved by the probabilistic method, so a valid partition is
    found computably by exhaustive search.
    Setting $S = \bigcup_i (m L_i + W_i)$ makes $S$ invariant under $D$, so
-   the single prototile $S \oplus mdH$ is centrally symmetric (invariant under
-   $D^2(w) = (1,1) - w$), and its quarter-turns up to translation are precisely
-   $S \oplus mdH$ and $S \oplus mdV$.
+   the single prototile $F = S \oplus mdH$ is centrally symmetric (invariant
+   under $D^2(w) = (1,1) - w$), and its quarter-turns up to translation are
+   precisely $S \oplus mdH$ and $S \oplus mdV$.
    In any tiling, the difference-covering property forces local alignment
    modulo $m$, and a density/compactness argument extracts a common residue
    coset solving all tests and yielding the bar partition while preserving
@@ -542,9 +570,113 @@ section structure of the companion AI half (`slop.pdf`):
    vertex; the respecting bar tiling at that vertex decodes directly into a
    completion of the periodic straight-tromino instance (and conversely, any
    completion supplies all required respecting tilings).
-   Every step preserves full periodicity in the reverse direction, so applying
-   the reduction to a completable preplacement with no fully periodic
-   completion yields the final assertion of @thm:undecidability.
+
+6. **Lifting to arbitrary Euclidean motions and reflections in $\R^2$.**
+   To pass from lattice translates and quarter-turns in $\Z^2$ to arbitrary
+   Euclidean motions (continuous rotations, real translations, and reflections)
+   in $\R^2$, we adapt the key-and-recess rigidity construction of
+   [[DemaineLangerman2026]] to 2D with a crucial twist: instead of breaking
+   rotational symmetry completely, we design a connected $30 \times 30$
+   ***chiral four-key tile*** $T \subset \Z^2$ ($|T| = 900$) that is a
+   fundamental domain for $30\Z^2$ and has exact $90^\circ$ rotational symmetry
+   $J_{30}(T) = T$ (where $J_{30}(x,y) = (29 - y, x)$) but *no* reflection
+   symmetry (@fig:chiral-gadget).
+   On each of the four sides of the $30 \times 30$ square $Q$, we carve a
+   recess $D_i$ consisting of a five-square unit-width neck leading to an
+   off-center $4 \times 3$ rectangular chamber, and translate each recess across
+   $Q$ by $30 n_i$ to form a protruding key.
+   Replacing each lattice point $e \in F$ by $30 e + T$ defines a computable
+   polyomino $P(F) = \bigcup_{e \in F} (30 e + T)$ of size $900 |F|$ that
+   preserves central symmetry and satisfies $J_{30}^k(P(F)) = P(J^k(F))$, so
+   any lattice quarter-turn tiling by $F$ lifts directly to a tiling of $\R^2$
+   by translations and quarter-turns of $\Omega(P(F))$.
+
+   Conversely, in any Euclidean tiling of $\R^2$ by $\Omega(P(F))$ (even
+   allowing arbitrary angles, real translations, and reflections), we split
+   each copy into its constituent copies of $\Omega(T)$ and normalize one
+   constituent copy to be $\Omega(T)$ by a single global Euclidean isometry.
+   Any copy covering a generic interior point of a unit-width neck must fit
+   inside a coordinate-aligned strip of width $1$, which forces its rotation
+   matrix to be a signed permutation and aligns its transverse translation to
+   an integer.
+   A connected-interior monopoly argument inside the chamber then pins its
+   axial translation to an integer and forces it to fill the entire $16$-square
+   chamber as a single cut component.
+   Because the $4 \times 3$ chamber attaches asymmetrically to the neck, it has
+   trivial symmetry group even under reflections, so key recognition forces the
+   neighboring copy to occupy the exact grid neighbor $-30 n_i + \Omega(T)$
+   with a *proper* quarter-turn orientation (no reflection relative to the
+   initial copy).
+   Iterating across all four neighbors forces every constituent copy onto the
+   $30\Z^2$ grid with proper quarter-turn orientations, collapsing the
+   Euclidean tiling back to a lattice tiling of $\Z^2$ by translates and
+   quarter-turns of $F$, while preserving full periodicity.
+   Combining this with the effective-compactness co-RE membership proof of
+   [[DemaineLangerman2026]] establishes @thm:undecidability in full.
+
+: figure[htbp]
+  \centering
+  : tikzpicture[scale=0.105]
+    % Body square Q = [0,30]^2
+    \fill[figblue!20, draw=figblue!80!black, line width=0.7pt] (0,0) rectangle (30,30);
+    % Carve out the four recesses D_0, D_1, D_2, D_3 in white (opening cleanly at the gates)
+    % D_0 (bottom): neck [8,9]x[0,5], box [8,12]x[5,8]
+    \fill[white] (8,-0.25) rectangle (9,5);
+    \fill[white] (8,5) rectangle (12,8);
+    \draw[figblue!80!black, line width=0.65pt]
+      (8,0) -- (8,8) -- (12,8) -- (12,5) -- (9,5) -- (9,0);
+    % D_1 (right): neck [25,30]x[8,9], box [22,25]x[8,12]
+    \fill[white] (25,8) rectangle (30.25,9);
+    \fill[white] (22,8) rectangle (25,12);
+    \draw[figblue!80!black, line width=0.65pt]
+      (30,8) -- (22,8) -- (22,12) -- (25,12) -- (25,9) -- (30,9);
+    % D_2 (top): neck [21,22]x[25,30], box [18,22]x[22,25]
+    \fill[white] (21,25) rectangle (22,30.25);
+    \fill[white] (18,22) rectangle (22,25);
+    \draw[figblue!80!black, line width=0.65pt]
+      (22,30) -- (22,22) -- (18,22) -- (18,25) -- (21,25) -- (21,30);
+    % D_3 (left): neck [0,5]x[21,22], box [5,8]x[18,22]
+    \fill[white] (-0.25,21) rectangle (5,22);
+    \fill[white] (5,18) rectangle (8,22);
+    \draw[figblue!80!black, line width=0.65pt]
+      (0,22) -- (8,22) -- (8,18) -- (5,18) -- (5,21) -- (0,21);
+
+    % Protruding keys 30 n_i + D_i in orange
+    % Key 0 (top): D_0 + (0,30)
+    \fill[figorange!30] (8,30) rectangle (9,35);
+    \fill[figorange!30] (8,35) rectangle (12,38);
+    \draw[figorange!85!black, line width=0.65pt]
+      (8,30) -- (8,38) -- (12,38) -- (12,35) -- (9,35) -- (9,30);
+    % Key 1 (left): D_1 + (-30,0)
+    \fill[figorange!30] (-5,8) rectangle (0,9);
+    \fill[figorange!30] (-8,8) rectangle (-5,12);
+    \draw[figorange!85!black, line width=0.65pt]
+      (0,8) -- (-8,8) -- (-8,12) -- (-5,12) -- (-5,9) -- (0,9);
+    % Key 2 (bottom): D_2 + (0,-30)
+    \fill[figorange!30] (21,-5) rectangle (22,0);
+    \fill[figorange!30] (18,-8) rectangle (22,-5);
+    \draw[figorange!85!black, line width=0.65pt]
+      (22,0) -- (22,-8) -- (18,-8) -- (18,-5) -- (21,-5) -- (21,0);
+    % Key 3 (right): D_3 + (30,0)
+    \fill[figorange!30] (30,21) rectangle (35,22);
+    \fill[figorange!30] (35,18) rectangle (38,22);
+    \draw[figorange!85!black, line width=0.65pt]
+      (30,22) -- (38,22) -- (38,18) -- (35,18) -- (35,21) -- (30,21);
+
+    % Subtle labels
+    \node[font=\small, text=figblue!85!black] at (15,15) {$B$};
+    \node[font=\scriptsize, text=figorange!85!black, above=1pt] at (10,38)
+      {key $30n_0 + D_0$};
+    \node[font=\scriptsize, text=figblue!85!black, below=1pt] at (10,0)
+      {recess $D_0$};
+  \caption: The $30 \times 30$ chiral four-key replacement tile $T$ ($900$ unit
+    squares). Each of the four recesses $D_i$ (white) is translated by $30 n_i$
+    to form a protruding key (orange), yielding a fundamental domain for
+    $30\Z^2$ that is invariant under $90^\circ$ rotation $J_{30}$ but has no
+    reflection symmetry. Any Euclidean tiling by copies of $\Omega(T)$ is
+    forced onto a single $30\Z^2$ grid with all copies sharing the same
+    chirality and differing only by quarter-turns.
+  @=fig:chiral-gadget
 
 # Formal Verification in Lean @=sec:lean
 
