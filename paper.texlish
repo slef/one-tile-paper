@@ -117,17 +117,12 @@
   Our results contrast sharply with translational monotiling in $\Z^2$ and
   $\R^2$, which is decidable and always admits a periodic tiling whenever a
   tiling exists.
-  We reduce from periodic straight-tromino completion via a
-  rotation-equivariant variant of the two-tile translational reduction of Yang
-  and Shen (building on OpenAI's cyclic tiling encoding), and then apply a
-  chiral four-key replacement gadget to force a common lattice grid and
-  orientation under arbitrary Euclidean motions.
 
 : tcolorbox[colback=figblue!6!white,colframe=figblue!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
   This paper (`paper.texlish`) is the *human half* of a
   ***hybrid human/AI paper***: it gives a human-readable overview of the
   results, historical context, proof ideas, and formal theorem statements.
-  A Lean~4 formalization of the proof is currently in progress (@sec:lean).
+  We have formalized and verified the undecidability proof in Lean~4 (@sec:lean).
   See @sec:ai for details of our approach, and the companion *AI half*
   (`slop.pdf`, source `slop.texlish`) for the complete technical construction
   and proofs.
@@ -145,76 +140,51 @@ even when the single prototile is a centrally symmetric (disconnected)
 
 : figure[htbp]
   \centering
-  : tikzpicture[>=Latex, scale=0.78]
-    % Left: single disconnected centrally symmetric prototile F = {(0,0),(2,0),(4,0)}
-    \begin{scope}[shift={(0,1.6)}]
-      \draw[figblue!70!black, line width=1.4pt] (0.5,0.5) -- (4.5,0.5);
-      \foreach \x in {0,2,4} {
-        \fill[figblue!25, draw=figblue!80!black, line width=0.8pt]
-          (\x,0) rectangle ++(1,1);
-      }
-      \node[below=5pt, font=\small] at (2.5,0) {Prototile $F$};
-      \node[above=6pt, font=\footnotesize, text=black!70] at (2.5,1)
-        {(disconnected, centrally symmetric)};
+  : tikzpicture[line join=round]
+    % The two components are exchanged by a half-turn about (5,4).
+    \def\piecepath{(0,6) -- (1,6) -- (1,4) -- (3,4) -- (3,5) -- (7,5)
+      -- (7,6) -- (5,6) -- (5,8) -- (3,8) -- (3,6) -- (2,6)
+      -- (2,8) -- (0,8) -- cycle}
+    \def\tilepath{\piecepath [rotate around={180:(5,4)}] \piecepath}
+    \colorlet{base}{figblue!82!black}
+    \colorlet{turned}{figorange!90!yellow}
+    \tikzset{tile/.style={fill=#1,draw=white,line width=0.65pt}}
+    % Each cell has a horizontal neighbor, but the marked gap has none free.
+    \begin{scope}[shift={(0,0.295)},scale=0.50]
+      \draw[black!14,line width=0.3pt,step=1] (0,0) grid (10,8);
+      \fill[base] \tilepath;
+      \begin{scope}
+        \clip \tilepath;
+        \draw[white!36!base,line width=0.35pt,step=1] (0,0) grid (10,8);
+      \end{scope}
+      \node[text=black] at (2.5,6.5) {$\star$};
     \end{scope}
-
-    % Arrow with question mark and motion label
-    \draw[->, semithick] (5.9,2.1) -- node[above, font=\small] {$?$}
-      node[below, font=\footnotesize, text=black!70] {Euclidean motions} (8.6,2.1);
-
-    % Right: 6x6 tiled patch by horizontal (blue) and vertical (orange) copies of F
-    \begin{scope}[shift={(9.6,-0.9)}]
-      % Horizontal tiles: (0,0),(0,2),(0,4) and (1,1),(1,3),(1,5)
-      \foreach \y in {0,2,4} {
-        \foreach \dx in {0,2,4} {
-          \fill[figblue!25, draw=figblue!80!black, line width=0.65pt]
-            (\dx,\y) rectangle ++(1,1);
+    \node[below=5pt,font=\small] at (2.5,0) {One copy of $F$};
+    % The pair is a complete residue system modulo 8 in both coordinates.
+    \begin{scope}[shift={(10.05,0.54)},scale=0.27]
+      \clip (-15,-2) rectangle (22,15);
+      \foreach \i in {-24,-16,...,24} {
+        \foreach \j in {-8,0,8,16} {
+          \begin{scope}[shift={(\i,\j)}]
+            \path[tile=base!25] \tilepath;
+            \begin{scope}[shift={(5,3)},rotate=90]
+              \path[tile=turned!31] \tilepath;
+            \end{scope}
+          \end{scope}
         }
       }
-      \foreach \y in {1,3,5} {
-        \foreach \dx in {1,3,5} {
-          \fill[figblue!25, draw=figblue!80!black, line width=0.65pt]
-            (\dx,\y) rectangle ++(1,1);
-        }
-      }
-      % Vertical tiles: (1,0),(3,0),(5,0) and (0,1),(2,1),(4,1)
-      \foreach \x in {1,3,5} {
-        \foreach \dy in {0,2,4} {
-          \fill[figorange!28, draw=figorange!85!black, line width=0.65pt]
-            (\x,\dy) rectangle ++(1,1);
-        }
-      }
-      \foreach \x in {0,2,4} {
-        \foreach \dy in {1,3,5} {
-          \fill[figorange!28, draw=figorange!85!black, line width=0.65pt]
-            (\x,\dy) rectangle ++(1,1);
-        }
-      }
-      % Subtle connector bars linking each disconnected tile's three cells
-      \foreach \y in {0,2,4} {
-        \draw[figblue!75!black, line width=1.1pt] (0.5,\y+0.5) -- (4.5,\y+0.5);
-      }
-      \foreach \y in {1,3,5} {
-        \draw[figblue!75!black, line width=1.1pt] (1.5,\y+0.5) -- (5.5,\y+0.5);
-      }
-      \foreach \x in {1,3,5} {
-        \draw[figorange!80!black, line width=1.1pt] (\x+0.5,0.5) -- (\x+0.5,4.5);
-      }
-      \foreach \x in {0,2,4} {
-        \draw[figorange!80!black, line width=1.1pt] (\x+0.5,1.5) -- (\x+0.5,5.5);
-      }
-      % Outer frame
-      \draw[black!75, line width=0.9pt] (0,0) rectangle (6,6);
-      \node[below=5pt, font=\small] at (3,0) {Patch of a tiling of the plane};
+      \path[tile=base] \tilepath;
+      \begin{scope}[shift={(5,3)},rotate=90]
+        \path[tile=turned] \tilepath;
+      \end{scope}
+      \node[font=\scriptsize] at (2.5,6.5) {$\star$};
     \end{scope}
-  \caption:
-    The 2D monotiling decision problem:
-    given a single nonempty finite (possibly disconnected) polyomino $F$,
-    can translated and rotated (and optionally reflected) copies of $F$
-    tile the plane?
-    Here the disconnected three-cell prototile on the left tiles a $6 \times 6$
-    patch using $0^\circ$ (blue) and $90^\circ$ (orange) copies; lines connect
-    cells belonging to the same copy, but are not part of the prototile itself.
+    \node[below=5pt,font=\small] at (11,0) {A tiling by translations and quarter-turns};
+  \caption: Can this disconnected, centrally symmetric polyomino tile the
+    plane?  Every cell of $F$ has a horizontal neighbor in $F$, so no
+    translate can cover the star without overlap.  A quarter-turned copy
+    (orange) fits, and the highlighted pair tiles the plane by translations
+    in $8\Z^2$.
   @=fig:tiling-decision
 
 The decidability of tiling problems has a long history, summarized in
@@ -224,9 +194,10 @@ of Berger's undecidable Wang tiling problem [[Berger]],
 which works in 2D but requires arbitrarily many connected polyomino prototiles.
 In 2D, Ollinger [[Ollinger]] first reduced the number of prototiles to a
 constant, namely 5 connected polyominoes.
-This bound was recently improved to 3 connected polyominoes
-[[Stade,KimPlane]] and then 2 polyominoes (one of which is disconnected)
-by the MIT--ULB CompGeom Group [[Trominoes]].
+This bound was recently improved to 3 connected polygons
+[[DemaineLangerman2025]], then to 3 connected polyominoes [[Stade,KimPlane]],
+and finally to 2 polyominoes (one of which is disconnected) by the
+MIT--ULB CompGeom Group [[Trominoes]].
 In 3D and higher dimensions, the record reached 2 connected polycubes
 [[Trominoes]] and finally 1 connected polycube by Demaine and Langerman
 [[DemaineLangerman2026]] (even with translations alone).
@@ -332,6 +303,17 @@ translations):
   $\Z^2$ (and $\R^2$) by lattice translations and quarter-turns, yet admits no
   fully periodic tiling of $\Z^2$ or $\R^2$ even under arbitrary Euclidean
   motions (including reflections).
+
+Socolar and Taylor [[SocolarTaylor]] showed how a single disconnected
+tile can force aperiodicity by its shape alone.
+Smith, Myers, Kaplan, and Goodman-Strauss [[Hat]] later discovered the
+*hat*, the first simple polygon known to be an *aperiodic monotile*.
+Every tiling by hats requires reflections.  The same authors went on to
+discover the *Spectre* [[Spectre]], an aperiodic monotile that tiles
+the plane without reflections.
+To our knowledge, @cor:aperiodic gives the first example of a
+(disconnected) *polyomino* that tiles the plane but admits no fully
+periodic tiling.
 
 The main remaining open problem for one prototile in 2D is whether
 undecidability still holds when the single polyomino is required to be
@@ -762,8 +744,10 @@ but no fully periodic completion, proves @cor:aperiodic.
 
 # Formal Verification in Lean @=sec:lean
 
-*This section is left blank for now while the Lean~4 formalization is in
-progress.*
+Lean~4 has verified all seven theorems in `OneTile/Abstract.lean`.
+These include co-RE-completeness and undecidability on $\Z^2$, the
+lattice case of @cor:aperiodic, and co-RE-hardness and undecidability
+on $\R^2$.
 
 # Hybrid Human/AI Paper @=sec:ai
 
