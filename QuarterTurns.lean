@@ -32,3 +32,4 @@ import QuarterTurns.PlaneOutput
 import QuarterTurns.Directional
 import QuarterTurns.KeyCounts
 import QuarterTurns.CircuitRead
+import QuarterTurns.SelectorCompiler

@@ -5,11 +5,13 @@ See also the [paper overview](paper.texlish).
 Lean checks the lattice co-RE upper bound, a computable reduction from periodic
 straight-tromino completion to the circuit in Section 5, the circuit's
 finite quotient, a compiler for ordinary variables and guarded rules,
-and the final reduction from quotient tests to one tile. It also checks the four-key reduction
+and the final reduction from quotient tests to one tile. On the circuit
+quotient it compiles the frame, addresses, wires, vertex constraints,
+position activity and selectors together. It also checks the four-key reduction
 from lattice quarter-turn tilings to tilings of the real plane by
-arbitrary rotations, with or without reflections. **The remaining step is to
-build the circuit's full test family, prove its equivalence with the circuit
-and enumerate the tests effectively.**
+arbitrary rotations, with or without reflections. **The remaining work is
+to enforce the run tests, construct a simultaneous cover from each circuit
+solution and enumerate the full family effectively.**
 Undecidability and the existence of a
 centrally symmetric tile that tiles without admitting any doubly periodic
 tiling are conditional on that step and the upstream hardness theorem.
@@ -18,6 +20,8 @@ tiling are conditional on that step and the upstream hardness theorem.
 | --- | --- | --- |
 | Periodic straight-tromino completion | Circuit with comparison lines and respecting bar tilings | Proved |
 | Circuit parameters | Stable quotient with bar planes, address squares and frame | Proved |
+| Tiling of the tile with selector tests | Consistent wires, rectangle products, one-variable coordinates and every selector hit | Proved |
+| These decoded wires | Circuit solution | Proved assuming the interval and mixed run tests on both axes |
 | Circuit solutions | Solutions of the full family of background tests and rules | Open |
 | Supplied background tests, ordinary variables and guarded rules | Simultaneous quotient tests with a bar partition | Equivalence proved for implemented constraints, effective enumeration open |
 | Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
@@ -35,6 +39,15 @@ tiling are conditional on that step and the upstream hardness theorem.
   `Circuit.change_axes` allows other address alphabets and admissible
   position primes. [Circuit.realization](QuarterTurns/AxisData.lean)
   supplies comparison tables on prime axes for the canonical labels.
+* [Circuit.Layout.VertexTests.with_selectors](QuarterTurns/SelectorCompiler.lean)
+  supplies one nonempty centrally symmetric lattice tile for each list
+  of shapes and each period N divisible by three with N ≥ 6. Its
+  tileability is equivalent to `WithSelectors N l`, the concrete
+  subsystem described below. From any tiling it extracts wires `b`
+  satisfying `Decoded` and `Hits`, and proves that `RunChecks N l b`
+  would yield a solution of the original circuit. The theorem does
+  not assume a frame change, an affine address assignment or selector
+  witnesses. It does not assert that every circuit solution tiles this tile.
 * [Circuit.Layout.compile](QuarterTurns/CircuitFrame.lean) specializes
   the one-tile theorem to the quotient of a circuit with nonzero period.
   Its inputs still include the tests, symbol assignments to be allowed
@@ -423,8 +436,7 @@ entire quotient and every bar plane.
   already invariant under shifts of its high digit.
 * [Control](QuarterTurns/Control.lean) derives nonconstancy from two
   activity witnesses with disjoint permissions and obtains activity
-  from a suitable bijection. Instantiating these bijections from the
-  full cover is still required. [GuardAddress](QuarterTurns/GuardAddress.lean)
+  from a suitable bijection. [GuardAddress](QuarterTurns/GuardAddress.lean)
   derives affine coordinate functions with a shared nonzero slope from
   separate dependence, a guarded sum equation and a nonconstant second
   coordinate.
@@ -449,6 +461,56 @@ proves that low address digits survive every window shift, that two
 distinct squares can be set independently and that their coordinate
 kernels are stable under rotation. It checks the canonical sum frame
 and specializes the affine decoding theorem to each address square.
+
+## From a tiling to the circuit wires
+
+* [WindowTest](QuarterTurns/WindowTest.lean) drops specified digits
+  from the basic window. The exact cover test is equivalent to a
+  bijection recording both the monitored output and the omitted
+  digits. The window need only split at zero in those digits, which
+  permits carries in the low-digit lift. [AuxActivity](QuarterTurns/AuxActivity.lean)
+  combines this bijection with the clock tests to force activity
+  somewhere on each line.
+* [CircuitWindow](QuarterTurns/CircuitWindow.lean) and
+  [CircuitSeed](QuarterTurns/CircuitSeed.lean) place these tests on
+  the circuit quotient. [CircuitControl](QuarterTurns/CircuitControl.lean)
+  gives the two controls disjoint sets of allowed values.
+  [AddressBook](QuarterTurns/AddressBook.lean) proves `Copies.Forced`
+  for the frame. [AddressCompiler](QuarterTurns/AddressCompiler.lean)
+  derives an affine pair with a shared nonzero slope on each address
+  square. [AddressPlanes](QuarterTurns/AddressPlanes.lean) uses these
+  maps to find a whole bar plane at any requested address.
+* [ComparisonTests](QuarterTurns/ComparisonTests.lean) forces activity
+  on each comparison line. [CircuitWires](QuarterTurns/CircuitWires.lean)
+  uses the two directed paths of a wire to prove equality of its endpoint
+  bits. [WireCompiler](QuarterTurns/WireCompiler.lean) retains the
+  labels and output of the same cover along with the respecting
+  vertex planes. [WireBits](QuarterTurns/WireBits.lean) characterizes
+  circuit solvability by Boolean wires with these planes, the rectangle
+  products and the coordinate conditions.
+* [CoordinateLocks](QuarterTurns/CoordinateLocks.lean) guards shifts
+  preserving a single coordinate. [VertexTests](QuarterTurns/VertexTests.lean)
+  and [VertexDecode](QuarterTurns/VertexDecode.lean) recover the four
+  one-variable functions and the rectangle conjunctions. The selector
+  bits on each axis are periodic in the corresponding position prime.
+  [VertexCompiler](QuarterTurns/VertexCompiler.lean) compiles this
+  subsystem and allows further position tests.
+* [PositionActivity](QuarterTurns/PositionActivity.lean) omits the
+  low dummy digit and one high private digit. [CircuitPosition](QuarterTurns/CircuitPosition.lean)
+  and [PositionPorts](QuarterTurns/PositionPorts.lean) implement all
+  four channels. [FrameTransfer](QuarterTurns/FrameTransfer.lean) moves
+  the active frame line to each target while keeping the monitored
+  output and tag fixed. [PositionGuard](QuarterTurns/PositionGuard.lean)
+  uses this to remove the high dummy phase and obtain activity for
+  every fixed companion digit on the same cover as the decoded wires.
+* [SelectorGuard](QuarterTurns/SelectorGuard.lean) requires the first
+  seed to be constant at a selector vertex when its bit is false.
+  The Chinese remainder theorem realizes the active position on the
+  selected bar plane while preserving all other core coordinates.
+  Hence each selector bit occurs. [SelectorCompiler](QuarterTurns/SelectorCompiler.lean)
+  turns occurrence and periodicity into a witness supported on one
+  residue. Vertical bars respect this witness in the coordinates
+  used by `Circuit.Check`.
 
 ## From the source to the circuit
 
@@ -593,13 +655,12 @@ A sufficient remaining reduction is `Circuit.Problem ≤₀ Numerical.Problem`.
 Alternatively, one could compile only the circuits produced by
 `Rectangles.encode` and compose directly with the source reduction.
 
-1. Instantiate `Circuit.Layout.compile` with the circuit's tests.
-   Lift the local activity inversions to tests on the common quotient.
-   Use the frame controls to prove `Copies.Forced` and the address
-   controls to prove the variation required by `Layout.affine`.
-   Combine the position seeds, comparison lines, vertex rules and
-   defaults. Construct a simultaneous cover and respecting bar tilings
-   from a circuit solution, and decode a circuit solution in reverse.
+1. Extend `WithSelectors` with the period invariances and the exclusion
+   of simultaneous activity at selected run vertices. Extract the
+   respecting planes for both seed outputs and the wire bit to prove
+   `RunChecks` for the decoded wires. In the forward direction, assemble
+   the local inversions and defaults into one cover passing all rotated
+   tests, with respecting bar tilings on every required plane.
 2. Prove computability of the full parameters and test memberships,
    including a uniform enumeration of the new channels and tests.
    The interface in `Copies.program_with` accepts a correct enumeration.

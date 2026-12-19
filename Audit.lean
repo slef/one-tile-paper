@@ -157,3 +157,31 @@ run_cmd do
 #print axioms QuarterTurns.Circuit.Layout.live_frame
 #print axioms QuarterTurns.Circuit.Layout.affine
 #check QuarterTurns.Circuit.Layout.affine
+#print axioms QuarterTurns.WindowTest.Slot.decode
+#print axioms QuarterTurns.WindowTest.Slot.realize
+#print axioms QuarterTurns.AuxActivity.Seed.fires
+#print axioms QuarterTurns.Circuit.Layout.change
+#print axioms QuarterTurns.Circuit.Layout.Book.forced
+#print axioms QuarterTurns.Circuit.Layout.Book.compile
+#print axioms QuarterTurns.Circuit.Layout.Book.planes
+#print axioms QuarterTurns.Circuit.Layout.Book.wire_equal
+#print axioms QuarterTurns.Circuit.Layout.Book.compile_wires
+#print axioms QuarterTurns.Circuit.Layout.Book.signals_iff
+#check QuarterTurns.Circuit.Layout.Book.signals_iff
+#print axioms QuarterTurns.Circuit.Layout.Book.function_of
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.read_vertices
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.compile
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.skeleton
+#print axioms QuarterTurns.PositionActivity.Seed.fires
+#print axioms QuarterTurns.Circuit.Layout.Pos.activity
+#print axioms QuarterTurns.Circuit.Layout.Book.enabled
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.implement_quiet
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.augment
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.positions
+#check QuarterTurns.Circuit.Layout.VertexTests.positions
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.on_line
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.implement_selectors
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.hits
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.checked_of_runs
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.with_selectors
+#check QuarterTurns.Circuit.Layout.VertexTests.with_selectors
