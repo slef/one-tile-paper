@@ -23,6 +23,43 @@ run_cmd do
   if count == 0 then throwError "No local theorems found"
   logInfo m!"Checked {count} theorem declarations across {mods} modules"
 
+  -- Audit that every public definition, type, and theorem statement in
+  -- OneTile.Abstract depends transitively only on OneTile.Abstract,
+  -- Mathlib/Lean, and LeanWang.CoRE.
+  let some modIdx := env.getModuleIdx? `OneTile.Abstract
+    | throwError "Module OneTile.Abstract not found"
+  let modData := env.header.moduleData[modIdx.toNat]!
+  let mut visited : NameSet := {}
+  let mut worklist : List (Name × Name) := []
+  for name in modData.constNames do
+    if name.isInternal then continue
+    let some info := env.find? name | continue
+    for c in info.type.getUsedConstants do
+      worklist := (name, c) :: worklist
+    if !info.isTheorem then
+      if let some val := info.value? then
+        for c in val.getUsedConstants do
+          worklist := (name, c) :: worklist
+  let mut checkedDefs : Nat := 0
+  while !worklist.isEmpty do
+    let (origin, cur) :: rest := worklist | break
+    worklist := rest
+    if visited.contains cur then continue
+    visited := visited.insert cur
+    checkedDefs := checkedDefs + 1
+    if (`LeanTrominoes).isPrefixOf cur then
+      throwError "OneTile.Abstract declaration {origin} transitively references {cur}"
+    if (`OneTile).isPrefixOf cur && !(`OneTile.Abstract).isPrefixOf cur then
+      throwError "OneTile.Abstract declaration {origin} transitively references {cur}"
+    if let some info := env.find? cur then
+      for c in info.type.getUsedConstants do
+        if !visited.contains c then worklist := (origin, c) :: worklist
+      if !info.isTheorem then
+        if let some val := info.value? then
+          for c in val.getUsedConstants do
+            if !visited.contains c then worklist := (origin, c) :: worklist
+  logInfo m!"Audited {checkedDefs} transitive statement/definition dependencies of OneTile.Abstract (clean)"
+
 #print axioms OneTile.tiles_coRE
 #print axioms OneTile.Plan.correct
 #print axioms OneTile.Batch.combine
@@ -234,3 +271,17 @@ run_cmd do
 #print axioms OneTile.central_promise_of_source
 #print axioms OneTile.FourKey.proper_of_source
 #print axioms OneTile.FourKey.all_of_source
+#print axioms OneTile.Abstract.tiling_coRE_complete
+#check OneTile.Abstract.tiling_coRE_complete
+#print axioms OneTile.Abstract.tiling_undecidable
+#check OneTile.Abstract.tiling_undecidable
+#print axioms OneTile.Abstract.central_tiling_coRE_complete
+#check OneTile.Abstract.central_tiling_coRE_complete
+#print axioms OneTile.Abstract.central_tiling_undecidable
+#check OneTile.Abstract.central_tiling_undecidable
+#print axioms OneTile.Abstract.aperiodic_tile
+#check OneTile.Abstract.aperiodic_tile
+#print axioms OneTile.Abstract.real_tiling_coRE_hard
+#check OneTile.Abstract.real_tiling_coRE_hard
+#print axioms OneTile.Abstract.real_tiling_undecidable
+#check OneTile.Abstract.real_tiling_undecidable

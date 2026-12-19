@@ -8,7 +8,7 @@ autoImplicit = false
 [[require]]
 name = "lean_trominoes"
 git = "https://github.com/edemaine/lean-trominoes"
-rev = "6d5b36c15cec6cb18d30137b7f1c7fb92ea24332"
+rev = "16a6a97d9b127c0734d7b83e13bbb9bc586c9486"
 
 [[lean_lib]]
 name = "OneTile"

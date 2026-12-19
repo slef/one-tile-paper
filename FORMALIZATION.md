@@ -7,10 +7,11 @@ to centrally symmetric tiles. The tile is a finite list of lattice cells
 and may be disconnected. The [public statements](OneTile/Abstract.lean)
 include the corresponding undecidability result for the real plane.
 
-The default build checks the computable reduction from periodic
-straight-tromino completion. The full build also proves hardness of that
-source problem and checks the unconditional conclusions. See the
-[verification instructions](#reproduce-the-checks), the
+The default build checks the full unconditional proof — including
+upstream hardness of periodic straight-tromino completion — and exposes
+the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
+(smaller subset builds are also available; see
+[verification instructions](#reproduce-the-checks)). See also the
 [technical draft](slop.texlish) and the [paper overview](paper.texlish).
 
 | From | To | Lean status |
@@ -139,42 +140,15 @@ source problem and checks the unconditional conclusions. See the
 
 ## Reproduce the checks
 
-**Verification status.** Both audits passed locally at
-[`fa3c5e2`](https://github.com/slef/one-tile-paper/commit/fa3c5e2a84f1ba9a220fd7d6e91739ce4fb320d6).
-The default audit checked 3,866 theorem declarations across 218 modules.
-The [lower-memory build](#lower-memory-source-check) checked the full
-source proof using the modified dependency copies described below.
-All 16 results in the full audit depend only on `propext`,
-`Classical.choice` and `Quot.sound`. The audit also checked 4,229
-transitive dependencies of the public statements and definitions.
-
-The project pins Lean 4.35.0 and the dependency revisions in
-[lake-manifest.json](lake-manifest.json). From the repository root run
-
-```sh
-lake exe cache get
-lake build
-lake env lean Audit.lean
-```
-
-The cache command is for a fresh mathlib checkout. The default build
-imports the source problem definitions and the upstream co-RE machinery.
-It does not build the entire lean-trominoes library. Some imports emit
-module-system warnings under this Lean release.
-
-[Audit.lean](Audit.lean) checks every theorem declaration in the imported
-OneTile modules, including generated helpers. It fails on local
-axioms or dependencies outside propext, Classical.choice and Quot.sound.
-It prints the circuit and numerical reductions, the conditional
-conclusions and the hypotheses of the guarded compiler. An axiom check
-does not discharge theorem hypotheses.
-
-To check the full source proof and the self-contained formal abstract as well, run
-
-```sh
-LEAN_NUM_THREADS=1 lake build OneTile.Hardness OneTile.Abstract
-lake env lean AuditHardness.lean
-```
+**Verification status.** Both audits ([Audit.lean](Audit.lean) and
+[AuditHardness.lean](AuditHardness.lean)) pass locally against the pinned
+upstream revisions (`lean-wang` `5de89ee`, `lean-trominoes` `16a6a97d`),
+checking 3,991 theorem declarations across 222 local modules and all 16
+main results strictly under `propext`, `Classical.choice`, and
+`Quot.sound`, together with 4,229 transitive statement/definition
+dependencies of [OneTile/Abstract.lean](OneTile/Abstract.lean) (also
+verified under the 3 GiB bounded build at
+[`fa3c5e2`](https://github.com/slef/one-tile-paper/commit/fa3c5e2a84f1ba9a220fd7d6e91739ce4fb320d6)).
 
 [OneTile/Abstract.lean](OneTile/Abstract.lean) states the main `ℤ²` and `ℝ²`
 theorems using minimal definitions referencing only itself, Mathlib, and
@@ -184,60 +158,69 @@ in [OneTile/Abstract.lean](OneTile/Abstract.lean); Lean verifies the proofs
 through [OneTile/AbstractBridge.lean](OneTile/AbstractBridge.lean) and the rest
 of the project.
 
-This separate target builds the upstream reductions through Wang tiles,
-periodic matching, orientation drawings and tromino completion. It can
-take hours. Even one worker needs substantial memory for the finite
-certificate checks. [AuditHardness.lean](AuditHardness.lean) checks the
-transitive axiom dependencies of the drawing reduction, the source
-theorem, all seven internal conclusions, and all seven public theorems in
-[OneTile/Abstract.lean](OneTile/Abstract.lean), using the same allowed axioms
-as the default audit, and verifies that no `OneTile.Abstract` definition or
-statement transitively references implementation declarations in `OneTile` or
-`LeanTrominoes`.
+The project pins Lean 4.35.0 and the dependency revisions in
+[lake-manifest.json](lake-manifest.json). From the repository root run
+
+```sh
+lake exe cache get
+LEAN_NUM_THREADS=1 lake build
+lake env lean Audit.lean
+```
+
+The cache command is for a fresh mathlib checkout. The default target
+`OneTile` imports [OneTile/Abstract.lean](OneTile/Abstract.lean) and
+[OneTile/Hardness.lean](OneTile/Hardness.lean), building the full upstream
+reductions through Wang tiles, periodic matching, orientation drawings and
+tromino completion. Building `lean-trominoes` from scratch can take hours and
+substantial memory for the finite certificate checks; see the lower-memory
+build script below on systems with limited RAM. Some imports emit
+module-system warnings under this Lean release.
+
+[Audit.lean](Audit.lean) checks every theorem declaration in the imported
+OneTile modules, including generated helpers, fails on local axioms or
+dependencies outside `propext`, `Classical.choice` and `Quot.sound`, and
+verifies that no public definition or theorem statement in
+[OneTile/Abstract.lean](OneTile/Abstract.lean) transitively references
+implementation declarations in `OneTile` or `LeanTrominoes`.
+[AuditHardness.lean](AuditHardness.lean) performs the same axiom and
+dependency checks specifically on the main unconditional theorems.
+
+### Smaller subset checks
+
+To verify only the local one-tile reduction without building the upstream
+`lean-trominoes` hardness proof (leaving `LeanWang.CoREHard Source.Problem`
+as an explicit premise), build `OneTile.Promise`:
+
+```sh
+lake build OneTile.Promise
+```
+
+To also include the intermediate reduction from periodic orthogonal drawings
+(still without building the Wang-tile reduction), build `OneTile.Orientation`:
+
+```sh
+lake build OneTile.Orientation
+```
 
 ### Lower-memory source check
 
-On Linux with a systemd user manager and cgroup v2, run
-[`scripts/check_bounded.sh`](scripts/check_bounded.sh) after fetching
-the dependencies and the mathlib cache. This prepares the sources,
-builds the full proof, then runs the final audit. One worker has a
-shared limit with Lake of 3 GiB RAM and 256 MiB swap. The CPU quota
-is one core. The script checks the hard memory limits before starting.
-A named scope prevents overlapping runs of this script.
+Most certificate splits and import decoupling are already upstream in the
+pinned revisions of `lean-wang` (`5de89ee`) and `lean-trominoes` (`16a6a97d`).
+To fit strictly within a 3 GiB RAM cap on Linux with a systemd user manager
+and cgroup v2, run [`scripts/check_bounded.sh`](scripts/check_bounded.sh)
+after fetching the dependencies and the mathlib cache. It applies the
+remaining clause-pair and 3D-matching fan/gate splits to a temporary copy of
+`lean-trominoes` under `.lake/straight`, builds the full proof, and runs
+both audits under a hard cap of 3 GiB RAM, 256 MiB swap, and one CPU core:
 
 ```sh
 bash scripts/check_bounded.sh
 ```
 
-An alternative build starts with generated copies of the pinned
-lean-trominoes and lean-wang sources under `.lake/straight`. [The preparation script](scripts/straight_source.py)
-uses Lake's package override for this build only. The changes are listed below.
+[The preparation script](scripts/straight_source.py) leaves the dependency
+checkouts untouched and applies the following additional splits via Lake's
+package override:
 
-* In `CompletionIGuardedDupData`, prove that the 536 offsets are strictly
-  ordered, then derive that the placements are distinct. This replaces a
-  quadratic duplicate check with a check of consecutive offsets.
-* Use the clause gadget's sorted-merge proofs for the four smaller
-  boundary gadgets. Check their exclusion certificates in groups of up
-  to twelve nodes using `TrominoFiniteListExclusion.check_of_prefix`.
-* Split the first five batches of 16-node checks for the copy and
-  clause gadgets into pairs. [Prefix.lean](scripts/Prefix.lean) proves
-  that adjacent checks compose without changing any node's child indices.
-* Use [Wiring.lean](scripts/Wiring.lean) to check groups of nodes in
-  each of the nine circuits. Neighbor lookups use the full node list.
-* In `CompletionSquareNetwork`, import the Boolean network directly and
-  omit the theorems connecting it to geometric L-tromino bricks. The
-  I-tromino proof uses only the grid operations, Boolean network and seam
-  equations from this file. The I-tromino geometry remains necessary.
-* Split the 10,368 checks of routes between adjacent cells in the Wang
-  reduction by the eight offsets and twelve possible initial turns.
-* Compare the cached envelope tables for direct clauses entry by entry.
-  Checking the remaining tails includes any additional rows or columns.
-* Verify the two angular bounds separately for each direct clause.
-* Check variable and clause wire templates by their active slots
-  and first direction. An equality proved by cases on the three slots
-  accounts for every direction function. Check the interaction of each
-  variable template with the local gates separately for each pair of
-  endpoints. The two large proofs have no elaborator heartbeat limit.
 * Check the route certificates for crossover and duplicator gates with
   a separate kernel proof for each pair of clauses. Each of the 26
   possible first crossover clauses has its own module, so Lake can
@@ -250,29 +233,16 @@ uses Lake's package override for this build only. The changes are listed below.
   assignments by their values on the three slots. Check clause contacts
   one template at a time. The larger enumerations run without an
   elaborator heartbeat limit, under the same process memory limits.
-* Copy the definitions of `NormalizedOrientationReduction` and
-  `NormalizedOrientationCoREHard` verbatim into a small module. Import
-  `LeanWang.Final` directly and drop the later corollary for periodic
-  regions without prefills. The proof of hardness for orientation drawings
-  and its application to straight-tromino completion stay unchanged.
-* Check the depth-two Robinson substitution separately for each of the
-  104 parent tiles in lean-wang.
-* Verify that decoding each of the 416 quarter tiles returns its
-  original index. This left inverse proves the encoding injective, so
-  the list of quarter tiles has no duplicates.
 
-The preparation script leaves both dependency checkouts untouched. The
-alternate build checks the same theorem statements, with the same audit
-and no additional axioms allowed. On systems without the Linux resource
-controls the individual commands below run the same checks without
-enforcing the memory caps.
+On systems without the Linux resource controls, the individual commands
+below run the same checks without enforcing the memory caps:
 
 ```sh
 python3 scripts/straight_source.py
-LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build OneTile.Hardness OneTile.Abstract
+LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build
+lake --packages=.lake/straight/packages.json env lean Audit.lean
 lake --packages=.lake/straight/packages.json env lean AuditHardness.lean
 ```
-
 ## From finite existence to computability
 
 The [translation tiling project](https://github.com/edemaine/translation-tiling-paper)
@@ -868,11 +838,13 @@ tilability of the output. This intermediate theorem can be checked with
 
 The source theorem is
 `LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard` in
-[the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/6d5b36c15cec6cb18d30137b7f1c7fb92ea24332/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
-The default build leaves this source theorem as an explicit premise.
-[Hardness](OneTile/Hardness.lean) imports it directly to supply
-`source_hard`. Its main lattice statements are `tiles_coREComplete`,
-`tiles_undecidable`, `central_undecidable` and
-`central_no_double_period`. The real-plane statements are
-`FourKey.rotations_undecidable`, `FourKey.isometries_undecidable` and
-`FourKey.symmetric_undecidable`.
+[the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/16a6a97d9b127c0734d7b83e13bbb9bc586c9486/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
+The intermediate target `OneTile.Promise` leaves this source theorem as an
+explicit premise. [Hardness](OneTile/Hardness.lean) imports it directly to
+supply `source_hard`. Its main lattice statements are `tiles_coREComplete`,
+`tiles_undecidable`, `central_undecidable` and `central_no_double_period`.
+The real-plane statements are `FourKey.rotations_undecidable`,
+`FourKey.isometries_undecidable` and `FourKey.symmetric_undecidable`.
+[Abstract](OneTile/Abstract.lean) and [AbstractBridge](OneTile/AbstractBridge.lean)
+restate these unconditional results using minimal self-contained definitions
+over `ℤ²` and `ℝ²`.
