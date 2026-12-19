@@ -52,7 +52,7 @@ def firing (req : Request N l) : Request N l :=
 /-- Strengthen the existing witness in place so the activity comes
 from the same cover, orientation, and addresses as the decoded wires. -/
 theorem augment {C : Type} (rule : C → Rule (spin N l) (reply N l))
-    (v : C → Var N l (Option Key)) (target : ∀ g, lab N l (Labels N l) (v g))
+    (v : C → Var N l (Option Keys)) (target : ∀ g, lab N l (Labels N l) (v g))
     (req : Request N l) (includes : ∀ a d, req a d → quiet N l a d)
     (h : System N l (Pos.tests N l) rule v target req) :
     System N l (Pos.tests N l) rule v target (firing N l req) := by

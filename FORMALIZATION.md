@@ -7,11 +7,10 @@ straight-tromino completion to the circuit in Section 5, the circuit's
 finite quotient, a compiler for ordinary variables and guarded rules,
 and the final reduction from quotient tests to one tile. On the circuit
 quotient it compiles the frame, addresses, wires, vertex constraints,
-position activity and selectors together. It also checks the four-key reduction
+position activity, selectors and run tests together, in both directions. It also checks the four-key reduction
 from lattice quarter-turn tilings to tilings of the real plane by
-arbitrary rotations, with or without reflections. **The remaining work is
-to enforce the run tests, construct a simultaneous cover from each circuit
-solution and enumerate the full family effectively.**
+arbitrary rotations, with or without reflections. **The remaining reduction must
+compute a suitable instance uniformly from the input.**
 Undecidability and the existence of a
 centrally symmetric tile that tiles without admitting any doubly periodic
 tiling are conditional on that step and the upstream hardness theorem.
@@ -20,9 +19,8 @@ tiling are conditional on that step and the upstream hardness theorem.
 | --- | --- | --- |
 | Periodic straight-tromino completion | Circuit with comparison lines and respecting bar tilings | Proved |
 | Circuit parameters | Stable quotient with bar planes, address squares and frame | Proved |
-| Tiling of the tile with selector tests | Consistent wires, rectangle products, one-variable coordinates and every selector hit | Proved |
-| These decoded wires | Circuit solution | Proved assuming the interval and mixed run tests on both axes |
-| Circuit solutions | Solutions of the full family of background tests and rules | Open |
+| Tiling of the compiled tile for an admissible period | Circuit solution | Proved, including selectors and run tests |
+| Circuit solutions | Solutions of the full family of background tests and rules | Proved for nonzero periods |
 | Supplied background tests, ordinary variables and guarded rules | Simultaneous quotient tests with a bar partition | Equivalence proved for implemented constraints, effective enumeration open |
 | Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
 | Lattice quarter-turn tilings | All eight lattice orientations after four-key replacement | Proved |
@@ -39,15 +37,15 @@ tiling are conditional on that step and the upstream hardness theorem.
   `Circuit.change_axes` allows other address alphabets and admissible
   position primes. [Circuit.realization](QuarterTurns/AxisData.lean)
   supplies comparison tables on prime axes for the canonical labels.
-* [Circuit.Layout.VertexTests.with_selectors](QuarterTurns/SelectorCompiler.lean)
-  supplies one nonempty centrally symmetric lattice tile for each list
-  of shapes and each period N divisible by three with N ≥ 6. Its
-  tileability is equivalent to `WithSelectors N l`, the concrete
-  subsystem described below. From any tiling it extracts wires `b`
-  satisfying `Decoded` and `Hits`, and proves that `RunChecks N l b`
-  would yield a solution of the original circuit. The theorem does
-  not assume a frame change, an affine address assignment or selector
-  witnesses. It does not assert that every circuit solution tiles this tile.
+* [Circuit.Layout.Forward.compile_circuit](QuarterTurns/ForwardFinish.lean)
+  gives a nonempty centrally symmetric lattice tile for every list of
+  shapes and every period N divisible by three with N ≥ 6. The tile
+  admits a tiling by translations and quarter turns if and only if the
+  circuit has a solution. The proof uses
+  [VertexTests.compile_full](QuarterTurns/RunCompiler.lean) to pass
+  through the concrete system `Full N l`. The construction uses
+  classical choices of finite data. The theorem supplies no algorithm
+  to compute a suitable tile from the input.
 * [Circuit.Layout.compile](QuarterTurns/CircuitFrame.lean) specializes
   the one-tile theorem to the quotient of a circuit with nonzero period.
   Its inputs still include the tests, symbol assignments to be allowed
@@ -511,6 +509,60 @@ and specializes the affine decoding theorem to each address square.
   turns occurrence and periodicity into a witness supported on one
   residue. Vertical bars respect this witness in the coordinates
   used by `Circuit.Check`.
+* [RunGuard](QuarterTurns/RunGuard.lean) adds two permission bits per
+  axis. A false bit forces the corresponding seed to be constant in
+  its first private coordinate. Hence each bit is true somewhere
+  along every perpendicular test line. At each selected run vertex,
+  at most one bit may be true. The horizontal wire's permission pair
+  depends only on x, ξ, η and the address. The vertical pair depends
+  only on y, ξ, η and the address.
+* [RunPlane](QuarterTurns/RunPlane.lean) reads these bits on the wire's
+  own bar plane. A Boolean input passed through when permitted and
+  set to false otherwise gives a probe with precisely the required
+  activity. [RunDecode](QuarterTurns/RunDecode.lean) obtains both
+  families of probes in both orientations. [RunCompiler](QuarterTurns/RunCompiler.lean)
+  proves the full reverse implication.
+
+## From a circuit solution to the simultaneous cover
+
+* [ForwardBase](QuarterTurns/ForwardBase.lean) constructs an exact cover
+  for arbitrary output tables by recovering the position indices first
+  and subtracting the stored digits second.
+  [ForwardSystem](QuarterTurns/ForwardSystem.lean) lists the conditions
+  sufficient for this cover to realize the full system.
+* [ForwardMessage](QuarterTurns/ForwardMessage.lean) routes the canonical
+  bits to the incident vertices. [ForwardBody](QuarterTurns/ForwardBody.lean)
+  chooses the position recipes and permission bits.
+  [ForwardLocks](QuarterTurns/ForwardLocks.lean) checks their dependencies.
+  [ForwardPlanes](QuarterTurns/ForwardPlanes.lean) gives each vertex a
+  bar tiling that preserves the required signals, coordinates and modes.
+  [ForwardRespect](QuarterTurns/ForwardRespect.lean) transfers these
+  tilings to the full records under a locality condition.
+* [ForwardPosition](QuarterTurns/ForwardPosition.lean) defines the common
+  displacement and the two private outputs.
+  [ForwardGuards](QuarterTurns/ForwardGuards.lean) verifies the guard
+  implications. [ForwardAux](QuarterTurns/ForwardAux.lean) constructs
+  the control and comparison tables. [ForwardPorts](QuarterTurns/ForwardPorts.lean)
+  places their outputs on distinct ports and checks the shared digits.
+  [ForwardLocal](QuarterTurns/ForwardLocal.lean) proves locality.
+  [ForwardLimits](QuarterTurns/ForwardLimits.lean) and
+  [ForwardTests](QuarterTurns/ForwardTests.lean) check the permissions
+  and clock locks.
+* [TurnBatch](QuarterTurns/TurnBatch.lean) reduces the rotated window
+  tests to uniqueness at a common target, using equal finite cardinalities.
+  [ForwardTurn](QuarterTurns/ForwardTurn.lean) projects the rotations.
+  [ForwardGeometry](QuarterTurns/ForwardGeometry.lean) recovers the
+  transverse coordinates. [ForwardClock](QuarterTurns/ForwardClock.lean)
+  relates the physical inputs and outputs to the rotated clock.
+  [ForwardAuxTest](QuarterTurns/ForwardAuxTest.lean) and
+  [ForwardChecks](QuarterTurns/ForwardChecks.lean) apply the table
+  inverses to both families of auxiliary tests.
+* [ForwardPlot](QuarterTurns/ForwardPlot.lean) identifies each position
+  graph. [ForwardShift](QuarterTurns/ForwardShift.lean) recovers its
+  offset parameters. [ForwardTransverse](QuarterTurns/ForwardTransverse.lean)
+  proves that two candidates use the same recipe.
+  [ForwardFinish](QuarterTurns/ForwardFinish.lean) applies the position
+  inversion and combines all the tests.
 
 ## From the source to the circuit
 
@@ -655,18 +707,12 @@ A sufficient remaining reduction is `Circuit.Problem ≤₀ Numerical.Problem`.
 Alternatively, one could compile only the circuits produced by
 `Rectangles.encode` and compose directly with the source reduction.
 
-1. Extend `WithSelectors` with the period invariances and the exclusion
-   of simultaneous activity at selected run vertices. Extract the
-   respecting planes for both seed outputs and the wire bit to prove
-   `RunChecks` for the decoded wires. In the forward direction, assemble
-   the local inversions and defaults into one cover passing all rotated
-   tests, with respecting bar tilings on every required plane.
-2. Prove computability of the full parameters and test memberships,
+1. Prove computability of the full parameters and test memberships,
    including a uniform enumeration of the new channels and tests.
    The interface in `Copies.program_with` accepts a correct enumeration.
    The numerical compiler handles subsequent search and tile assembly.
    Invalid periods can use `Numerical.impossible`.
-3. Apply the source hardness theorem
+2. Apply the source hardness theorem
    LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard from
    [the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/6d5b36c15cec6cb18d30137b7f1c7fb92ea24332/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
    The default build leaves this source theorem as an explicit premise.

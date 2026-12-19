@@ -39,12 +39,12 @@ theorem read_vertices
     intro z t
     obtain ⟨ok,atBar⟩ := atV (.bar t) z
     exact (eq (.bar t) z (.product t) (.inl rfl)).symm.trans
-      ((ok.2.2 t atBar).trans (and_congr (eq (.bar t) z (.col t) (.inr rfl))
+      ((ok.1.2.2 t atBar).trans (and_congr (eq (.bar t) z (.col t) (.inr rfl))
         (eq (.bar t) z (.row t) (.inr rfl))))
-  have readOne (j : Key) (v : Book.Vertex N l) (g : Cell → Values N j)
+  have readOne (j : Key) (v : Book.Vertex N l) (g : Cell → SymbolAt N j)
       (hg : ∀ z z', g z = g z' → coord N j (Core.plane N (P N) (Q N) z) =
         coord N j (Core.plane N (P N) (Q N) z')) :
-      ∃ f : Values N j → Values N j, ∀ z, value N l (r v z) j = f (g z) := by
+      ∃ f : SymbolAt N j → SymbolAt N j, ∀ z, value N l (r v z) j = f (g z) := by
     obtain ⟨f,hf⟩ := function_of N l (coord N j) dep live
       (a := fun w => value N l (a w) j) (tests j) (loc v) g hg
     exact ⟨f,fun z => by rw [hr]; exact hf z⟩
@@ -56,12 +56,12 @@ theorem read_vertices
     (fun _ _ h => congrArg high h)
   have hor (z t) : b z (.horizontal t) ↔ ask (p := P N) (N := N) X p t z.1 := by
     obtain ⟨ok,atX⟩ := atV .x z
-    refine (eq .x z (.horizontal t) (.inl rfl)).symm.trans (((ok.1 atX).1 t).trans ?_)
+    refine (eq .x z (.horizontal t) (.inl rfl)).symm.trans (((ok.1.1 atX).1 t).trans ?_)
     rw [hX,hp]
     exact answer_ask N (p := P N) X p t z.1
   have ver (z t) : b z (.vertical t) ↔ ask (p := Q N) (N := N) Y q t z.2 := by
     obtain ⟨ok,atY⟩ := atV .y z
-    refine (eq .y z (.vertical t) (.inl rfl)).symm.trans (((ok.2.1 atY).1 t).trans ?_)
+    refine (eq .y z (.vertical t) (.inl rfl)).symm.trans (((ok.1.2.1 atY).1 t).trans ?_)
     rw [hY,hq]
     exact answer_ask N (p := Q N) Y q t z.2
   refine ⟨planes,prod,fun z t => (hor z t).trans (hor (z.1,0) t).symm,
@@ -84,12 +84,12 @@ theorem read_vertices
   refine ⟨planes,prod,⟨X,p,ch,hor,?_⟩,⟨Y,q,cv,ver,?_⟩⟩
   · intro z t
     obtain ⟨ok,atX⟩ := atV .x z
-    refine (eq .x z (.col t) (.inl rfl)).symm.trans (((ok.1 atX).2 t).trans ?_)
+    refine (eq .x z (.col t) (.inl rfl)).symm.trans (((ok.1.1 atX).2 t).trans ?_)
     rw [hX]
     rfl
   · intro z t
     obtain ⟨ok,atY⟩ := atV .y z
-    refine (eq .y z (.row t) (.inl rfl)).symm.trans (((ok.2.1 atY).2 t).trans ?_)
+    refine (eq .y z (.row t) (.inl rfl)).symm.trans (((ok.1.2.1 atY).2 t).trans ?_)
     rw [hY]
     rfl
 

@@ -185,3 +185,29 @@ run_cmd do
 #print axioms QuarterTurns.Circuit.Layout.VertexTests.checked_of_runs
 #print axioms QuarterTurns.Circuit.Layout.VertexTests.with_selectors
 #check QuarterTurns.Circuit.Layout.VertexTests.with_selectors
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.implement_runs
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.permitted
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.probe_of_flags
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.probe_at
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.recover_checks
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.sound
+#print axioms QuarterTurns.Circuit.Layout.VertexTests.compile_full
+#check QuarterTurns.Circuit.Layout.VertexTests.compile_full
+#print axioms QuarterTurns.WindowTest.Slot.turns
+#print axioms QuarterTurns.Circuit.Layout.Forward.basic
+#print axioms QuarterTurns.Circuit.Layout.Forward.construct
+#print axioms QuarterTurns.Circuit.Layout.Forward.valid_card
+#print axioms QuarterTurns.Circuit.Layout.Forward.tiled
+#print axioms QuarterTurns.Circuit.Layout.Forward.guards
+#print axioms QuarterTurns.Circuit.Layout.Forward.displays
+#print axioms QuarterTurns.Circuit.Layout.Forward.plane_records
+#print axioms QuarterTurns.Circuit.Layout.Forward.controls
+#print axioms QuarterTurns.Circuit.Layout.Forward.comparisons
+#print axioms QuarterTurns.Circuit.Layout.Forward.complete_of_batches
+#print axioms QuarterTurns.Circuit.Layout.Forward.control_pass
+#print axioms QuarterTurns.Circuit.Layout.Forward.comparison_pass
+#print axioms QuarterTurns.Circuit.Layout.Forward.position_pass
+#print axioms QuarterTurns.Circuit.Layout.Forward.complete
+#print axioms QuarterTurns.Circuit.Layout.Forward.equivalence
+#print axioms QuarterTurns.Circuit.Layout.Forward.compile_circuit
+#check QuarterTurns.Circuit.Layout.Forward.compile_circuit

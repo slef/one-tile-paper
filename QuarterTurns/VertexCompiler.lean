@@ -9,7 +9,7 @@ noncomputable section
 open scoped Classical
 variable (N : ℕ) (l : List Shape) [NeZero N]
     {H C : Type} (extra : H → Finset (W N l × D N l))
-    (rule : C → Rule (spin N l) (reply N l)) (v : C → Var N l (Option Key))
+    (rule : C → Rule (spin N l) (reply N l)) (v : C → Var N l (Option Keys))
     (target : ∀ g, lab N l (Labels N l) (v g)) (req : Request N l)
 
 def additional : Request N l := fun a d => locks N l a d ∧ req a d
