@@ -91,8 +91,8 @@
   Given a nonempty finite subset $F\subset\Z^2$, deciding whether its lattice
   translates and quarter-turns tile $\Z^2$ is co-RE-complete; the same holds
   when lattice reflections are also allowed. For the associated polyomino
-  $\Omega(F)=\bigcup_{p\in F}(p+[-\tfrac12,\tfrac12]^2)\subset\RR^2$, deciding
-  whether $\Omega(F)$ tiles $\RR^2$ using any set $\mathcal{M}$ of Euclidean
+  $\Pi(F)=\bigcup_{p\in F}(p+[-\tfrac12,\tfrac12]^2)\subset\RR^2$, deciding
+  whether $\Pi(F)$ tiles $\RR^2$ using any set $\mathcal{M}$ of Euclidean
   motions containing all lattice translations and quarter-turns (that is,
   $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}\subseteq\mathcal{M}$) is
   co-RE-hard, and is co-RE-complete for proper Euclidean motions (translations
@@ -102,7 +102,7 @@
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected finite subset
-  $F\subset\Z^2$ that tiles $\Z^2$ (and whose polyomino $\Omega(F)$ tiles
+  $F\subset\Z^2$ that tiles $\Z^2$ (and whose polyomino $\Pi(F)$ tiles
   $\RR^2$) by lattice translates and quarter-turns, yet admits no fully
   periodic tiling of $\Z^2$ or $\RR^2$ even under arbitrary Euclidean motions
   (including reflections).
@@ -1262,7 +1262,7 @@ $\RR^2$, including continuous rotations, real translations, and reflections, as
 well as to all lattice grid isometries of $\Z^2$. For a finite nonempty set
 $S\subset\Z^2$, recall
 $$
-  \Omega(S)=\bigcup_{p\in S}\bigl(p+[-\tfrac12,\tfrac12]^2\bigr)\subset\RR^2.
+  \Pi(S)=\bigcup_{p\in S}\bigl(p+[-\tfrac12,\tfrac12]^2\bigr)\subset\RR^2.
 $$
 A ***Euclidean motion*** of $\RR^2$ is an affine isometry $x\mapsto t+Rx$ with
 $t\in\RR^2$ and $R\in O(2)$ ($R^{\mathsf T}R=I$). It is ***proper*** when
@@ -1400,9 +1400,9 @@ $4$-connected.
   centerline.
 
 : lemma @=lem:local-forcing
-  In any Euclidean tiling of $\RR^2$ by copies of $\Omega(T)$ containing the
-  identity copy $\Omega(T)$, for every $j\in\{0,1,2,3\}$ there is a placed copy
-  $A=s+R(\Omega(T))$ in the tiling with $A=-30 n_j+\Omega(T)$ and
+  In any Euclidean tiling of $\RR^2$ by copies of $\Pi(T)$ containing the
+  identity copy $\Pi(T)$, for every $j\in\{0,1,2,3\}$ there is a placed copy
+  $A=s+R(\Pi(T))$ in the tiling with $A=-30 n_j+\Pi(T)$ and
   $R\in\{I,J,J^2,J^3\}$ ($\det R=1$).
 
 : proof
@@ -1415,33 +1415,33 @@ $4$-connected.
     \tfrac74<y_p<\tfrac94,\qquad |x_p-8|<\tfrac12
   $$
   that lies in the interior of a unit square $S_p$ of its covering tile
-  $A=s+R(\Omega(T))$. The host $\Omega(T)$ does not cover $p$. Every point of
+  $A=s+R(\Pi(T))$. The host $\Pi(T)$ does not cover $p$. Every point of
   $S_p$ lies within distance $\sqrt2<\tfrac32$ of $p$, hence in the open box
   $(\tfrac{11}{2},\tfrac{21}{2})\times(-\tfrac12,\tfrac92)$. Because
   $\{6,7,9,10\}\times\{0,1,2,3,4\}\subset B$, every point of this box outside
   the closed vertical strip $[\tfrac{15}{2},\tfrac{17}{2}]\times\RR$ belongs to
-  $\operatorname{int}\Omega(B)$. Since $S_p$ cannot meet
-  $\operatorname{int}\Omega(B)$, it lies inside the width-$1$ strip
+  $\operatorname{int}\Pi(B)$. Since $S_p$ cannot meet
+  $\operatorname{int}\Pi(B)$, it lies inside the width-$1$ strip
   $[\tfrac{15}{2},\tfrac{17}{2}]\times\RR$. By @lem:neck-alignment, $R\in D_4$
   and the $x$-coordinate of the center of $S_p$ is $8$, so the first coordinate
   of $s$ is an integer.
 
   Set $h=y_p$ and define the open upper chamber
-  $U=\operatorname{int}\Omega(K_0)\cap\{y>h\}$. Every pixel in the
+  $U=\operatorname{int}\Pi(K_0)\cap\{y>h\}$. Every pixel in the
   $8$-neighborhood of $K_0\cap\{y\ge2\}$ outside $D_0$ belongs to $B$ (all such
   pixels lie in $[7,12]\times[1,8]\setminus D_0\subset B$), so every point of
-  $\partial U$ with $y>h$ lies in $\Omega(B)$. On the cut $y=h$, the open
+  $\partial U$ with $y>h$ lies in $\Pi(B)$. On the cut $y=h$, the open
   segment $(\tfrac{15}{2},\tfrac{17}{2})\times\{h\}$ lies in
   $\operatorname{int}(S_p)\subset\operatorname{int}(A)$ (as $S_p$ is
   axis-aligned with $x$-center $8$ and contains $p$ in its interior), while its
-  two endpoints lie in $\Omega(B)$. Thus
-  $\partial U\subset\Omega(B)\cup\operatorname{int}(A)$.
+  two endpoints lie in $\Pi(B)$. Thus
+  $\partial U\subset\Pi(B)\cup\operatorname{int}(A)$.
 
-  Suppose another copy $A'\notin\{A,\Omega(T)\}$ had an interior point in $U$.
+  Suppose another copy $A'\notin\{A,\Pi(T)\}$ had an interior point in $U$.
   Because $T$ is $4$-connected, $\operatorname{int}(A')$ is path-connected.
   Since $\operatorname{int}(A')$ is open and disjoint from both
-  $\operatorname{int}\Omega(B)$ and $\operatorname{int}(A)$, it is disjoint from
-  $\overline{\operatorname{int}\Omega(B)}\cup\operatorname{int}(A)=\Omega(B)\cup\operatorname{int}(A)\supset\partial U$,
+  $\operatorname{int}\Pi(B)$ and $\operatorname{int}(A)$, it is disjoint from
+  $\overline{\operatorname{int}\Pi(B)}\cup\operatorname{int}(A)=\Pi(B)\cup\operatorname{int}(A)\supset\partial U$,
   and therefore lies wholly inside $U$. This is impossible: $T$ contains
   $(0,0)$ and $(29,0)$ at distance $29$, whereas
   $U\subset[\tfrac{15}{2},\tfrac{23}{2}]\times[\tfrac74,\tfrac{15}{2}]$ has
@@ -1455,7 +1455,7 @@ $4$-connected.
   about $(8,c)$ overlaps the open host square about $(8,8)$, a contradiction.
   Therefore $c=7$, so $s\in\Z^2$ as well.
 
-  Thus $A=s+R(\Omega(T))$ is a grid-isometric copy with $s\in\Z^2$ and
+  Thus $A=s+R(\Pi(T))$ is a grid-isometric copy with $s\in\Z^2$ and
   $R\in D_4$. Every pixel of $K_0$ with $y\ge 3$ has its center in $U\subset A$,
   and the integer center of $S_p$ containing $p$ is $(8,2)$. Because $s+R(T)$
   is $4$-connected, has $900>17=|D_0|$ pixels (so it contains at least one
@@ -1469,18 +1469,18 @@ $4$-connected.
   and $s+R(T)=-30 n_0+T$.
 
 : theorem @=thm:euclidean-rigidity
-  In every Euclidean tiling of $\RR^2$ by copies of $\Omega(T)$ (even allowing
+  In every Euclidean tiling of $\RR^2$ by copies of $\Pi(T)$ (even allowing
   reflections), there exists a single global Euclidean motion $r_0\in E(2)$
-  such that the placed copies are exactly $\{r_0(30 z+\Omega(T)):z\in\Z^2\}$,
+  such that the placed copies are exactly $\{r_0(30 z+\Pi(T)):z\in\Z^2\}$,
   and each placed copy's motion $f_z$ satisfies
   $\operatorname{lin}(r_0^{-1}\circ f_z)\in\{I,J,J^2,J^3\}$.
 
 : proof
-  Pick any placed copy $f_0(\Omega(T))$ and set $r_0=f_0$. Applying $r_0^{-1}$
-  normalizes this copy to $\Omega(T)$. Repeatedly applying @lem:local-forcing
+  Pick any placed copy $f_0(\Pi(T))$ and set $r_0=f_0$. Applying $r_0^{-1}$
+  normalizes this copy to $\Pi(T)$. Repeatedly applying @lem:local-forcing
   along lattice paths in $\Z^2$ forces, for every $z\in\Z^2$, a placed copy
-  $f_z(\Omega(T))$ in the tiling such that
-  $r_0^{-1}(f_z(\Omega(T)))=30 z+\Omega(T)$ and
+  $f_z(\Pi(T))$ in the tiling such that
+  $r_0^{-1}(f_z(\Pi(T)))=30 z+\Pi(T)$ and
   $\operatorname{lin}(r_0^{-1}\circ f_z)\in\{I,J,J^2,J^3\}$. Since $T$ is a
   fundamental domain for $30\Z^2$, these forced copies already cover $\RR^2$
   almost everywhere, so no additional copy can exist without interior overlap.
@@ -1497,7 +1497,7 @@ every $k\in\{0,1,2,3\}$. In particular, if $F$ is centrally symmetric about
 $(\tfrac12,\tfrac12)$ (meaning $(1,1)-F=F$), then $P(F)$ is centrally symmetric
 about $(\tfrac{59}{2},\tfrac{59}{2})$, since
 $(59,59)-(30 e+w)=30((1,1)-e)+J_{30}^2(w)$. Moreover, if $F$ splits into clusters separated by strictly more than $4m\ge 8$
-in $\ell_\infty$ norm (as in @lem:combine), then $P(F)$ and $\Omega(P(F))$ are
+in $\ell_\infty$ norm (as in @lem:combine), then $P(F)$ and $\Pi(P(F))$ are
 also disconnected, since the protruding keys of $T$ extend only $8$ units
 outside $Q_{30}$ while distinct clusters of $30F$ are separated by strictly
 more than $120m\ge 240$ units.
@@ -1508,8 +1508,8 @@ more than $120m\ge 240$ units.
   quarter-turns, i.e.,
   $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}\subseteq\mathcal{M}$.
   Then $F$ tiles $\Z^2$ by lattice translates and quarter-turns if and only if
-  $\Omega(P(F))$ tiles $\RR^2$ using $\mathcal{M}$. Moreover, a fully periodic
-  tiling of $\RR^2$ by $\Omega(P(F))$ using $\mathcal{M}$ yields a fully
+  $\Pi(P(F))$ tiles $\RR^2$ using $\mathcal{M}$. Moreover, a fully periodic
+  tiling of $\RR^2$ by $\Pi(P(F))$ using $\mathcal{M}$ yields a fully
   periodic tiling of $\Z^2$ by lattice translates and quarter-turns of $F$.
 
 : proof
@@ -1522,13 +1522,13 @@ more than $120m\ge 240$ units.
   whose thickening tiles $\RR^2$ using lattice translations and quarter-turns,
   hence using $\mathcal{M}$.
 
-  Conversely, let $\{f_\alpha(\Omega(P(F)))\}_\alpha$ be a tiling of $\RR^2$
+  Conversely, let $\{f_\alpha(\Pi(P(F)))\}_\alpha$ be a tiling of $\RR^2$
   with $f_\alpha\in\mathcal{M}$. Splitting each parent copy into its
-  constituent copies $\{f_\alpha(30 e+\Omega(T)):e\in F\}$ yields a Euclidean
-  tiling of $\RR^2$ by $\Omega(T)$. Apply @thm:euclidean-rigidity to obtain a
+  constituent copies $\{f_\alpha(30 e+\Pi(T)):e\in F\}$ yields a Euclidean
+  tiling of $\RR^2$ by $\Pi(T)$. Apply @thm:euclidean-rigidity to obtain a
   global motion $r_0\in E(2)$ such that, setting
   $g_\alpha=r_0^{-1}\circ f_\alpha$, every constituent copy
-  $g_\alpha(30 e+\Omega(T))$ equals $30 z+\Omega(T)$ for a unique $z\in\Z^2$,
+  $g_\alpha(30 e+\Pi(T))$ equals $30 z+\Pi(T)$ for a unique $z\in\Z^2$,
   and its linear part (which equals $\operatorname{lin}(g_\alpha)$) is a proper
   quarter-turn $J^{k_\alpha}$ ($k_\alpha\in\{0,1,2,3\}$). Write
   $J_{30}^{k_\alpha}(x)=c_{k_\alpha}+J^{k_\alpha}(x)$ ($c_k\in\Z^2$) and
@@ -1540,28 +1540,28 @@ more than $120m\ge 240$ units.
   $$
   implies that $u_\alpha=(t_\alpha-c_{k_\alpha})/30=z-J^{k_\alpha}(e)\in\Z^2$
   is independent of $e\in F$, and hence
-  $g_\alpha(30 e'+\Omega(T))=30(u_\alpha+J^{k_\alpha}(e'))+\Omega(T)$ for every
+  $g_\alpha(30 e'+\Pi(T))=30(u_\alpha+J^{k_\alpha}(e'))+\Pi(T)$ for every
   $e'\in F$. Because the constituent copies partition $\RR^2$ as
-  $\{30 z+\Omega(T):z\in\Z^2\}$, the lattice sets
+  $\{30 z+\Pi(T):z\in\Z^2\}$, the lattice sets
   $\{u_\alpha+J^{k_\alpha}(F)\}_\alpha$ partition $\Z^2$.
 
   Finally, suppose the original tiling of $\RR^2$ is invariant under two
   linearly independent translation vectors $v_1,v_2\in\RR^2$. Then the
-  normalized tiling by $\{g_\alpha(\Omega(P(F)))\}_\alpha$ is invariant under
+  normalized tiling by $\{g_\alpha(\Pi(P(F)))\}_\alpha$ is invariant under
   the two linearly independent translation vectors
   $v_1'=\operatorname{lin}(r_0^{-1})(v_1)$ and
   $v_2'=\operatorname{lin}(r_0^{-1})(v_2)$. Write each normalized parent copy
-  as $A_X=\bigcup_{z\in X}(30z+\Omega(T))$, where $X=u_\alpha+J^{k_\alpha}(F)$.
+  as $A_X=\bigcup_{z\in X}(30z+\Pi(T))$, where $X=u_\alpha+J^{k_\alpha}(F)$.
   For each $r\in\{1,2\}$ and any parent copy $A_X$ in the tiling, its translate
   $A_X+v_r'$ is some parent copy $A_Y$ in the tiling. Since every translate
-  $30z+\Omega(T)$ has the same bounding-box offset relative to $30z$, comparing
+  $30z+\Pi(T)$ has the same bounding-box offset relative to $30z$, comparing
   minimum coordinates in each axis $i\in\{1,2\}$ yields
   $$
     (v_r')_i=30\Bigl(\min_{y\in Y} y_i-\min_{x\in X} x_i\Bigr),
   $$
   so $v_r'=30 w_r$ for an integer vector $w_r\in\Z^2$ (independent of $X$).
   Then $A_{X+w_r}=A_X+30 w_r=A_Y$; because the fundamental-domain translates
-  $\{30z+\Omega(T):z\in\Z^2\}$ have pairwise disjoint nonempty interiors,
+  $\{30z+\Pi(T):z\in\Z^2\}$ have pairwise disjoint nonempty interiors,
   equality $A_{X+w_r}=A_Y$ forces $X+w_r=Y$. Thus $w_1,w_2\in\Z^2$ are linearly
   independent and leave the decoded partition
   $\{u_\alpha+J^{k_\alpha}(F)\}_\alpha$ invariant, proving that the induced
@@ -1570,7 +1570,7 @@ more than $120m\ge 240$ units.
 \paragraph{Completing @thm:main and @cor:aperiodic.}
 Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
 Sections~1--5 yields a computable many-one reduction to tiling $\RR^2$ by
-$\Omega(P(F))$ for any set $\mathcal{M}$ of Euclidean motions containing
+$\Pi(P(F))$ for any set $\mathcal{M}$ of Euclidean motions containing
 $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}$ (and, specializing
 $\mathcal{M}$ to lattice grid isometries, establishes the lattice reflection
 assertion in $\Z^2$), preserving central symmetry, disconnectedness, and
