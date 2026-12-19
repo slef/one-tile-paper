@@ -1,0 +1,31 @@
+import QuarterTurns
+import Lean
+
+/-! Run with "lake env lean Audit.lean". Check dependencies of every local
+theorem, including private helpers. Print the main hypotheses explicitly. -/
+open Lean
+
+run_cmd do
+  let env ← getEnv
+  let mut count : Nat := 0
+  let mut mods : Nat := 0
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    unless (`QuarterTurns).isPrefixOf mod do continue
+    mods := mods + 1
+    for name in data.constNames do
+      let some info := env.find? name | continue
+      if info.isAxiom then throwError "Local axiom {name}"
+      unless info.isTheorem do continue
+      count := count + 1
+      for ax in ← Lean.collectAxioms name do
+        unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+          throwError "Unexpected axiom {ax} in {name}"
+  if count == 0 then throwError "No local theorems found"
+  logInfo m!"Checked {count} theorem declarations across {mods} modules"
+
+#print axioms QuarterTurns.tiles_coRE
+#print axioms QuarterTurns.Plan.correct
+#print axioms QuarterTurns.Window.active
+#print axioms QuarterTurns.Order.recover
+#check QuarterTurns.Compiler.undecidable_of_source
+#print QuarterTurns.Compiler

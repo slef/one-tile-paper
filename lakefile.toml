@@ -1,0 +1,14 @@
+name = "quarter_turns"
+version = "0.1.0"
+defaultTargets = ["QuarterTurns"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "lean_trominoes"
+git = "https://github.com/edemaine/lean-trominoes"
+rev = "6d5b36c15cec6cb18d30137b7f1c7fb92ea24332"
+
+[[lean_lib]]
+name = "QuarterTurns"
