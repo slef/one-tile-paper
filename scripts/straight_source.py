@@ -180,6 +180,17 @@ tables = data[start:stop].replace("  decide +kernel", """  iterate 3
   decide +kernel""")
 fan.write_text(data[:start] + helper + tables + data[stop:])
 
+# Prove both angular bounds for each direct clause separately.
+bounds = fan.with_name("RetainedAngularFanDirectSourceEscapeAngularBounds.lean")
+data = bounds.read_text()
+if data.count("  decide +kernel") != 2:
+    raise ValueError("Unexpected direct angular checks")
+bounds.write_text(data.replace("  decide +kernel", """  intro kind
+  cases kind with
+  | crossover i => fin_cases i <;> decide +kernel
+  | duplicator arm i => cases arm <;> fin_cases i <;> decide +kernel
+  | routedClause => decide +kernel"""))
+
 override = {
     "version": manifest["version"],
     "packages": [{

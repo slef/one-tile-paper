@@ -173,7 +173,7 @@ default audit.
 
 An alternative build starts with the same pinned revision in a generated
 directory under `.lake/straight`. [The preparation script](scripts/straight_source.py)
-uses Lake's package override for this build only. It makes seven changes.
+uses Lake's package override for this build only. It makes eight changes.
 
 * In `CompletionIGuardedDupData`, prove that the 536 offsets are strictly
   ordered, then derive that the placements are distinct. This replaces a
@@ -194,6 +194,7 @@ uses Lake's package override for this build only. It makes seven changes.
   reduction by the eight offsets and twelve possible initial turns.
 * Compare the cached envelope tables for direct clauses entry by entry.
   Checking the remaining tails includes any additional rows or columns.
+* Verify the two angular bounds separately for each direct clause.
 
 The preparation script leaves the dependency checkout untouched. The
 alternate build checks the same theorem statements, with the same audit
