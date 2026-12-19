@@ -191,6 +191,58 @@ bounds.write_text(data.replace("  decide +kernel", """  intro kind
   | duplicator arm i => cases arm <;> fin_cases i <;> decide +kernel
   | routedClause => decide +kernel"""))
 
+# Enumerate variable fan directions by count and first direction. The
+# generic equality below covers every function from the three slots.
+outer = ribbon.with_name("PeriodicPlanarOneInThreeToThreeDMRibbonVariableOuterFans.lean")
+data = outer.read_text()
+helper = """set_option Elab.async false
+
+private def directionsOf (a b c : AxisDirection) : VariableSiteSlot → AxisDirection
+  | .first => a
+  | .second => b
+  | .third => c
+
+private theorem slot_cases (d : VariableSiteSlot → AxisDirection) :
+    ∃ a b c, d = directionsOf a b c :=
+  ⟨d .first, d .second, d .third, by funext s; cases s <;> rfl⟩
+
+"""
+split = """  rcases data with ⟨n,d⟩
+  obtain ⟨a,b,c,rfl⟩ := slot_cases d
+  have hn : n = 0 ∨ n = 1 ∨ n = 2 := by omega
+  rcases hn with rfl | rfl | rfl <;> cases a <;> decide +kernel +revert"""
+start = data.index("/-- Every listed cyclic direction family")
+body = data[start:].replace("  decide +kernel +revert", "  -- split fan")
+body = body.replace("  decide +kernel", "  intro data\n  -- split fan")
+outer.write_text(data[:start] + helper + body.replace("  -- split fan", split))
+
+# The final Wang-to-orientation reduction only uses two definitions
+# from GadgetReductionComputability. Extract them verbatim and leave out
+# the *subsequent* corollary for periodic regions without a prefill.
+lib = dest / "LeanTrominoes"
+gadget = lib / "Tiling/Tromino/Gadgets/GadgetReductionComputability.lean"
+data = gadget.read_text()
+interface = data[data.index("/-! ## Complexity-theoretic reduction interface"):
+                 data.index("/-- On normalized inputs")]
+gadget.with_name("NormalizedInput.lean").write_text(
+    data[:data.index("import ")]
+    + """import LeanTrominoes.Graphs.Drawings.Orthogonal.OrthogonalDrawing
+import LeanWang.CoRE
+
+namespace LeanTrominoes.Gadget
+
+""" + interface + "end LeanTrominoes.Gadget\n"
+)
+normal = lib / "Graphs/Orientation/Normalization/PeriodicThreeDMNormalizationReduction.lean"
+normal.write_text(normal.read_text().replace(
+    "import LeanTrominoes.Tiling.Tromino.Gadgets.GadgetReductionComputability",
+    "import LeanTrominoes.Tiling.Tromino.Gadgets.NormalizedInput\nimport LeanWang.Final",
+))
+wang = lib / "ThreeDM/PeriodicWangPlanarThreeDMReduction.lean"
+data = wang.read_text()
+wang.write_text(data[:data.index("/-- The completed source reduction")]
+                + data[data.index("end PeriodicWangPlanarThreeDMReduction"):])
+
 override = {
     "version": manifest["version"],
     "packages": [{
@@ -199,4 +251,47 @@ override = {
         "manifestFile": "lake-manifest.json",
     }],
 }
+# The Robinson substitution check factors over the 104 parent tiles.
+wang_package = next(p for p in manifest["packages"] if p["name"] == "lean_wang")
+wang_dir = Path(".lake/straight") / wang_package["rev"]
+wang_dir.mkdir(parents=True, exist_ok=True)
+archive = subprocess.check_output([
+    "git", "-C", Path(manifest["packagesDir"]) / "lean_wang", "archive", wang_package["rev"],
+    "LeanWang", "LeanWang.lean", "lakefile.toml", "lake-manifest.json", "lean-toolchain",
+])
+subprocess.run(["tar", "-x", "-C", wang_dir], input=archive, check=True)
+boards = wang_dir / "LeanWang/Robinson/Closed104/PlaneRedBoards.lean"
+data = boards.read_text().replace("import LeanWang.Robinson", "import Mathlib.Tactic.FinCases\nimport LeanWang.Robinson")
+if data.count("  decide +kernel") != 1:
+    raise ValueError("Unexpected depth-two check")
+boards.write_text(data.replace("  decide +kernel", """  intro parent
+  fin_cases parent <;> decide +kernel"""))
+# Check the decoder one parent at a time. A left inverse proves
+# injectivity and hence distinctness of the quarter tiles.
+quarters = boards.with_name("Quarters.lean")
+data = quarters.read_text().replace(
+    "import LeanWang.Robinson.Closed104.PlaneRedBoards",
+    "import Mathlib.Data.List.Nodup\nimport LeanWang.Robinson.Closed104.PlaneRedBoards",
+)
+nodup = data.index("set_option maxRecDepth 20000 in")
+length = data.index("@[simp]\ntheorem tileSet_length")
+distinct = data.index("/- Both the corrected parent")
+decoder = data.index("def candidates ")
+finish = data.index("@[simp]\ntheorem decode_quarterTile")
+quarters.write_text(
+    data[:nodup] + data[length:distinct]
+    + data[decoder:finish].replace("  decide +kernel", """  rintro ⟨parent, q⟩
+  fin_cases parent <;> revert q <;> decide +kernel""")
+    + data[distinct:decoder].replace("  decide +kernel", """  intro left right same
+  exact (allDecodeCorrect left).symm.trans ((congrArg decode same).trans (allDecodeCorrect right))""")
+    + data[nodup:length].replace("  decide +kernel", """  have h : all.Nodup :=
+    (List.nodup_finRange 104).product (show Quadrant.all.Nodup by decide)
+  exact h.map quarterTile_injective""")
+    + data[finish:]
+)
+override["packages"].append({
+    "name": "lean_wang", "type": "path", "dir": str(wang_dir.resolve()),
+    "scope": "", "inherited": True, "configFile": "lakefile.toml",
+    "manifestFile": "lake-manifest.json",
+})
 Path(".lake/straight/packages.json").write_text(json.dumps(override, indent=2) + "\n")

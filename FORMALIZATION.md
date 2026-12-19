@@ -171,9 +171,9 @@ default audit.
 
 ### Lower-memory source check
 
-An alternative build starts with the same pinned revision in a generated
-directory under `.lake/straight`. [The preparation script](scripts/straight_source.py)
-uses Lake's package override for this build only. It makes eight changes.
+An alternative build starts with generated copies of the pinned
+lean-trominoes and lean-wang sources under `.lake/straight`. [The preparation script](scripts/straight_source.py)
+uses Lake's package override for this build only. It makes twelve changes.
 
 * In `CompletionIGuardedDupData`, prove that the 536 offsets are strictly
   ordered, then derive that the placements are distinct. This replaces a
@@ -195,8 +195,21 @@ uses Lake's package override for this build only. It makes eight changes.
 * Compare the cached envelope tables for direct clauses entry by entry.
   Checking the remaining tails includes any additional rows or columns.
 * Verify the two angular bounds separately for each direct clause.
+* Check variable-side wire templates by the number of active slots
+  and first direction. An equality proved by cases on the three slots
+  accounts for every direction function.
+* Copy the definitions of `NormalizedOrientationReduction` and
+  `NormalizedOrientationCoREHard` verbatim into a small module. Import
+  `LeanWang.Final` directly and drop the later corollary for periodic
+  regions without prefills. The proof of hardness for orientation drawings
+  and its application to straight-tromino completion stay unchanged.
+* Check the depth-two Robinson substitution separately for each of the
+  104 parent tiles in lean-wang.
+* Verify that decoding each of the 416 quarter tiles returns its
+  original index. This left inverse proves the encoding injective, so
+  the list of quarter tiles has no duplicates.
 
-The preparation script leaves the dependency checkout untouched. The
+The preparation script leaves both dependency checkouts untouched. The
 alternate build checks the same theorem statements, with the same audit
 and no additional axioms allowed.
 
