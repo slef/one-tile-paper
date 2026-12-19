@@ -286,13 +286,28 @@ data = wang.read_text()
 wang.write_text(data[:data.index("/-- The completed source reduction")]
                 + data[data.index("end PeriodicWangPlanarThreeDMReduction"):])
 
-# The first clause is already fixed by the upstream generator. Also
-# split on the second clause before evaluating the route certificates.
+# Check each pair in a separate kernel declaration. A separate module
+# per first clause lets Lake keep the completed rows across retries.
 cross = fan.with_name("RetainedAngularFanDirectSourceCrossClauseCertificates.lean")
 data = cross.read_text().replace("set_option maxRecDepth", "set_option Elab.async false\nset_option maxRecDepth")
-cross.write_text(data.replace("  decide +kernel", """  rw [crossoverOtherTargetsCheck, finiteAll_eq_true]
+row = "theorem crossoverOtherTargetsCheck_case"
+first = data.index(row)
+stop = data.index("theorem crossoverOtherTargetsCheck_correct")
+imports = []
+for i in range(26):
+    part = cross.with_name(f"{cross.stem}Row{i}.lean")
+    start = data.index(f"{row}{i} :")
+    end = data.index(f"{row}{i+1} :") if i < 25 else stop
+    proof = data[start:end].replace("  decide +kernel", """  rw [crossoverOtherTargetsCheck, finiteAll_eq_true]
   intro second
-  fin_cases second <;> decide +kernel""", 26))
+  fin_cases second <;> as_aux_lemma => decide +kernel""")
+    part.write_text(data[:first] + proof + "end LeanTrominoes.PeriodicEightOccurrenceSplit\n")
+    imports.append("import " + ".".join(part.relative_to(dest).with_suffix("").parts))
+header = data[:first].replace("/-! Kernel", "\n".join(imports) + "\n\n/-! Kernel")
+cross.write_text(header + data[stop:].replace("  decide +kernel", """  rw [duplicatorOtherTargetsCheck, finiteAll_eq_true]
+  intro arm
+  cases arm <;> rw [finiteAll_eq_true] <;> intro second
+  all_goals fin_cases second <;> as_aux_lemma => decide +kernel"""))
 
 override = {
     "version": manifest["version"],

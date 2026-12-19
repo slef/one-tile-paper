@@ -223,8 +223,10 @@ uses Lake's package override for this build only. The changes are listed below.
   accounts for every direction function. Check the interaction of each
   variable template with the local gates separately for each pair of
   endpoints. The two large proofs have no elaborator heartbeat limit.
-* For crossover routes, split the universal check by the second clause
-  after the upstream generator has fixed the first clause.
+* Check the route certificates for crossover and duplicator gates with
+  a separate kernel proof for each pair of clauses. Each of the 26
+  possible first crossover clauses has its own module, so Lake can
+  reuse completed checks when the build is interrupted.
 * Copy the definitions of `NormalizedOrientationReduction` and
   `NormalizedOrientationCoREHard` verbatim into a small module. Import
   `LeanWang.Final` directly and drop the later corollary for periodic
