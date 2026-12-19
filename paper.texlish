@@ -137,13 +137,11 @@
 Given $k$ nonempty finite unions of unit $d$-cubes on the integer grid
 (***prototiles***, i.e., possibly disconnected ***polyominoes*** in 2D and
 ***polycubes*** in 3D),
-can (infinitely many) copies of those shapes cover all of $\R^d$ (or $\Z^d$)
-without overlaps, using translations alone, or using translations together
-with rotations and optionally reflections?
+can (infinitely many) translated and rotated (and optionally reflected) copies
+of those shapes cover all of $\R^d$ (or $\Z^d$) without overlaps?
 (Refer to @fig:tiling-decision.)
 For which values of $k$ and $d$ is this problem decidable?
-In this paper, we prove undecidability for $k=1$ and $d=2$ whenever
-translations and rotations (and optionally reflections) are allowed,
+In this paper, we prove undecidability for $k=1$ and $d=2$,
 even when the single prototile is centrally symmetric
 (though disconnected).
 
@@ -159,7 +157,7 @@ even when the single prototile is centrally symmetric
       }
       \node[below=5pt, font=\small] at (2.5,0) {Prototile $F$};
       \node[above=6pt, font=\footnotesize, text=black!70] at (2.5,1)
-        {(centrally symmetric)};
+        {(disconnected, centrally symmetric)};
     \end{scope}
 
     % Arrow with question mark and motion label
@@ -221,32 +219,31 @@ even when the single prototile is centrally symmetric
     cells belonging to the same copy.
   @=fig:tiling-decision
 
-The decidability of tiling problems has a long history, summarized for
-rotations in @tab:rotations.
+The decidability of tiling problems has a long history, summarized in
+@tab:rotations.
 The first undecidability result is Golomb's implementation [[Golomb]]
 of Berger's undecidable Wang tiling problem [[Berger]],
 which works in 2D but requires arbitrarily many prototiles.
-With translations alone in 2D, Ollinger [[Ollinger]] reduced the number of
-prototiles to a constant (11), which was improved through a sequence of papers
-to 5 connected polyominoes [[YangTen,YangNine,YZEight,YZSeven,YZConvex,KimPlane]]
-and, allowing disconnected tiles, to 4 [[YZFour]], 3 by the MIT--ULB CompGeom
-Group [[Trominoes]], and most recently 2 by Yang and Shen [[YangShen]].
-In 3D, translational tiling undecidability progressed from 6 prototiles
-[[YangSix]] to 3 [[YangThree,Trominoes]], 2 [[Kim]], and finally
-1 connected polycube by Demaine and Langerman [[DemaineLangerman2026]].
-For translations alone, dimension 3 is optimal for a single prototile:
-translational monotiling is decidable in $\Z^2$
-[[BN91,Bhattacharya,GTStructure]] and for a single (possibly disconnected)
-polyomino in $\R^2$ [[RationalPolygons]], and every translational tile of $\Z^2$
-admits a periodic tiling [[Bhattacharya,GTStructure]].
+In 2D, Ollinger [[Ollinger]] first reduced the number of prototiles to a
+constant, namely 5 connected polyominoes.
+This bound was recently improved to 3 connected polyominoes
+[[Stade,KimPlane]] and then 2 polyominoes (one of which is disconnected)
+by the MIT--ULB CompGeom Group [[Trominoes]].
+In 3D and higher dimensions, the record reached 2 connected polycubes
+[[Trominoes]] and finally 1 connected polycube by Demaine and Langerman
+[[DemaineLangerman2026]] (even with translations alone).
 
-When rotations (and optionally reflections) are allowed as well, the state of
-the art in 2D progressed from $n$ prototiles [[Berger,Golomb]] to 5
-[[Ollinger]], 3 [[Stade,KimPlane]], and 2 [[Trominoes]], while 3D and higher
-dimensions reached 1 connected polycube [[DemaineLangerman2026]].
 In this paper, we reduce the 2D record to the minimum possible number of
-prototiles, **1**, completing the classification of every entry in
-@tab:rotations for possibly disconnected prototiles.
+prototiles, **1** (disconnected) polyomino, completing the
+classification in @tab:rotations.
+%
+This result highlights a sharp threshold compared to tiling by translations
+alone in 2D: translational tiling is decidable for **1** (possibly disconnected)
+prototile in $\Z^2$ [[BN91,Bhattacharya,GTStructure]] and $\R^2$
+[[RationalPolygons]] (and every such translational tile of $\Z^2$ or $\R^2$
+admits a periodic tiling [[Bhattacharya,GTStructure,RationalPolygons]]), whereas it is undecidable for **2**
+disconnected prototiles by a recent result of Yang and Shen [[YangShen]]
+(whose construction our single-tile reduction builds upon).
 
 : table[tp]
   \centering
@@ -288,7 +285,6 @@ prototiles, **1**, completing the classification of every entry in
     including connectedness when marked.
   @=tab:rotations
 
-Let $J(x,y)=(-y,x)$ denote a counterclockwise quarter-turn of $\Z^2$ (or $\R^2$).
 For a nonempty finite subset $F \subset \Z^2$, its associated
 ***(possibly disconnected) polyomino*** is the union of closed unit squares
 $\Omega(F) = \bigcup_{p \in F} (p + [-\tfrac12, \tfrac12]^2) \subset \R^2$.
@@ -354,7 +350,8 @@ vertical $1 \times 3$ straight trominoes (***bars***), normalized to have
 period lattice $N\Z^2$ with $3 \mid N$ and $N \ge 6$.
 The question is whether the remaining uncovered points of $\Z^2$ can be
 partitioned into translates of the horizontal bar $H = \{-e_1, 0, e_1\}$
-and the vertical bar $V = JH$.
+and the vertical bar $V = JH$, where $J(x,y) = (-y,x)$ denotes a
+counterclockwise quarter-turn.
 
 Our reduction first builds a single centrally symmetric finite subset
 $F \subset \Z^2$ that encodes the instance under lattice translates and
