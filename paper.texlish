@@ -214,7 +214,7 @@ even when the single prototile is a centrally symmetric (disconnected)
     tile the plane?
     Here the disconnected three-cell prototile on the left tiles a $6 \times 6$
     patch using $0^\circ$ (blue) and $90^\circ$ (orange) copies; lines connect
-    cells belonging to the same copy.
+    cells belonging to the same copy, but are not part of the prototile itself.
   @=fig:tiling-decision
 
 The decidability of tiling problems has a long history, summarized in
@@ -284,18 +284,21 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]]
   @=tab:rotations
 
 : theorem @=thm:undecidability
-  Given a nonempty finite (possibly disconnected) subset of $\Z^2$, deciding
-  whether its lattice translates and quarter-turns tile $\Z^2$ is
-  co-RE-complete, and hence undecidable; the same holds when lattice
-  reflections are also allowed.
+  Tiling $\Z^2$ with a single nonempty finite (possibly disconnected) prototile
+  (subset of $\Z^2$) using lattice translations and quarter-turns (optionally
+  with lattice reflections) is co-RE-complete, and hence undecidable.
   %
-  Tiling $\R^2$ with a single nonempty finite (possibly disconnected)
-  polyomino, using any set of Euclidean motions containing all compositions of
-  lattice translations and quarter-turns, is co-RE-hard, and hence undecidable.
-  With translations and rotations (optionally with reflections), the problem
-  is co-RE-complete.
+  Tiling $\R^2$ with a single nonempty finite (possibly disconnected) polyomino
+  using all real translations together with any set of rotations and/or
+  reflections containing all quarter-turns (in particular, all translations and
+  rotations, with or without reflections) is co-RE-complete, and hence
+  undecidable.
   %
-  In all cases, the prototile can be taken centrally symmetric (and
+  More generally, tiling $\R^2$ using any set of Euclidean motions containing
+  all compositions of lattice translations and quarter-turns is co-RE-hard, and
+  hence undecidable.
+  %
+  In all cases, the prototile can be taken to be centrally symmetric (and
   disconnected).
 
 ***Co-RE*** is the complexity class of decision problems whose "no" instances
@@ -306,9 +309,14 @@ and ***co-RE-complete*** if it is also in co-RE.
 Because co-RE-complete problems (such as "does a given Turing machine run
 forever?")\ are undecidable, co-RE-completeness implies undecidability.
 For lattice motions in $\Z^2$, co-RE membership follows by compactness
-(searching for an uncoverable finite box); for Euclidean motions in $\R^2$,
-co-RE membership follows from the effective-compactness polynomial-constraint
-encoding of [[DemaineLangerman2026]].
+(searching for an uncoverable finite box); for any real-translation-invariant
+set of Euclidean motions in $\R^2$, 2D unit-square tiling geometry snaps every
+tiling onto $\Z^2$ using one of finitely many orientation subsets of the eight
+lattice isometries, reducing co-RE membership to a finite union of lattice
+compactness checks.
+(Alternatively, for translations and rotations with or without reflections,
+co-RE membership also follows from the general effective-compactness encoding
+of [[DemaineLangerman2026]].)
 
 % Because our reduction preserves full periodicity (invariance under two
 % linearly independent translations) in the reverse direction, applying it to a
@@ -569,9 +577,8 @@ section structure of the companion AI half (`slop.pdf`):
    quarter-turns of $F$, while preserving full periodicity.
    (In particular, any tiling of $\Z^2$ using lattice reflections also lifts to
    a Euclidean tiling of $\R^2$ and therefore collapses in the same way.)
-   Combining this with the effective-compactness co-RE membership proof of
-   [[DemaineLangerman2026]] establishes @thm:undecidability. Applying the
-   reduction to a completable periodic straight-tromino preplacement with no
+   Combining this with the 2D grid-snapping co-RE membership argument
+   establishes @thm:undecidability. Applying the reduction to a completable periodic straight-tromino preplacement with no
    fully periodic completion \cite[Corollary~5.8]{Trominoes} establishes
    @cor:aperiodic.
 

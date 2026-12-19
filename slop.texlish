@@ -88,17 +88,20 @@
   continuous rotations and reflections.
 
 : theorem @=thm:main
-  Given a nonempty finite subset $F\subset\Z^2$, deciding whether its lattice
-  translates and quarter-turns tile $\Z^2$ is co-RE-complete; the same holds
-  when lattice reflections are also allowed. For the associated polyomino
+  Tiling $\Z^2$ with a single nonempty finite subset $F\subset\Z^2$ using
+  lattice translations and quarter-turns (optionally with lattice reflections)
+  is co-RE-complete, and hence undecidable. For the associated polyomino
   $\Pi(F)=\bigcup_{p\in F}(p+[-\tfrac12,\tfrac12]^2)\subset\RR^2$, deciding
-  whether $\Pi(F)$ tiles $\RR^2$ using any set $\mathcal{M}$ of Euclidean
-  motions containing all lattice translations and quarter-turns (that is,
-  $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}\subseteq\mathcal{M}$) is
-  co-RE-hard, and is co-RE-complete for proper Euclidean motions (translations
-  and rotations) as well as for all Euclidean motions (including reflections).
-  In all cases the prototile can be taken centrally symmetric (and
-  disconnected).
+  whether $\Pi(F)$ tiles $\RR^2$ using all real translations together with any
+  set $S\subseteq O(2)$ of rotations and/or reflections containing all
+  quarter-turns (in particular, proper Euclidean motions $SE(2)$ or all
+  Euclidean motions $E(2)$) is co-RE-complete, and hence undecidable. More
+  generally, deciding whether $\Pi(F)$ tiles $\RR^2$ using any set $\mathcal{M}$
+  of Euclidean motions containing all compositions of lattice translations and
+  quarter-turns, i.e.,
+  $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}\subseteq\mathcal{M}$, is
+  co-RE-hard, and hence undecidable. In all cases the prototile can be taken
+  centrally symmetric (and disconnected).
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected finite subset
@@ -1567,6 +1570,81 @@ more than $120m\ge 240$ units.
   $\{u_\alpha+J^{k_\alpha}(F)\}_\alpha$ invariant, proving that the induced
   lattice tiling is fully periodic.
 
+: lemma @=lem:grid-snap
+  Let $S\subseteq O(2)$ be any set of rotations and/or reflections, and let
+  $\mathcal{M}_S=\{x\mapsto t+Rx : t\in\RR^2,\,R\in S\}$. Define the finite
+  family of orientation subsets
+  $$
+    \mathcal{H}(S)=\bigl\{\mathrm{rot}_{-\theta}(S\cap\mathrm{rot}_\theta D_4)
+      \colon \theta\in[0,\tfrac{\pi}{2})\bigr\}\subseteq 2^{D_4},
+  $$
+  where $\mathrm{rot}_\theta\in SO(2)$ is counterclockwise rotation by $\theta$.
+  Then a nonempty finite subset $F\subset\Z^2$ has $\Pi(F)$ tiling $\RR^2$ using
+  $\mathcal{M}_S$ if and only if there exists $H\in\mathcal{H}(S)$ such that $F$
+  tiles $\Z^2$ using lattice translations and orientations in $H$. In
+  particular, deciding whether $\Pi(F)$ tiles $\RR^2$ using $\mathcal{M}_S$ lies
+  in co-RE.
+
+: proof
+  If $F$ tiles $\Z^2$ using lattice translations and orientations in
+  $H=\mathrm{rot}_{-\theta}(S\cap\mathrm{rot}_\theta D_4)\in\mathcal{H}(S)$,
+  then rotating the thickened tiling of $\RR^2$ by $\mathrm{rot}_\theta$ yields
+  a tiling of $\RR^2$ by $\Pi(F)$ in which every placed copy has linear part in
+  $\mathrm{rot}_\theta H\subseteq S$ and translation in $\RR^2$, hence lies in
+  $\mathcal{M}_S$.
+
+  Conversely, suppose $\{f_\alpha(\Pi(F))\}_\alpha$ is an almost-everywhere
+  tiling of $\RR^2$ with $f_\alpha\in\mathcal{M}_S$. Splitting each copy into
+  its constituent closed unit squares gives an almost-everywhere tiling
+  $\mathcal{Q}$ of $\RR^2$ by closed unit squares with pairwise disjoint
+  interiors. Since each square has area $1$, any bounded disk meets only
+  finitely many squares of $\mathcal{Q}$; thus a finite union of closed squares
+  covers every bounded region everywhere, not merely almost everywhere. If
+  $Q\in\mathcal{Q}$ has an open edge $e$ and $p\in e$ is not a vertex of any of
+  the finitely many squares meeting $e$, then the square $Q'\in\mathcal{Q}$
+  covering a small half-disk on the opposite side of $e$ at $p$ must have an
+  edge collinear with $e$, so $Q$ and $Q'$ have the same orientation modulo
+  $\pi/2$. Removing the locally finite (hence discrete) set of all square
+  vertices leaves $\RR^2$ connected, so every square in $\mathcal{Q}$ has the
+  same orientation $\theta\in[0,\pi/2)$ modulo $\pi/2$.
+
+  Rotating the ambient plane by $\mathrm{rot}_{-\theta}$ aligns every square in
+  $\mathcal{Q}$ with the coordinate axes and turns each placed copy's linear
+  part into an element of $H_\theta=\mathrm{rot}_{-\theta}(S\cap\mathrm{rot}_\theta D_4)\in\mathcal{H}(S)$.
+  We claim that either all squares in the rotated tiling share the same
+  $y$-coordinate modulo $1$ or all share the same $x$-coordinate modulo $1$.
+  Indeed, if two squares sharing a horizontal edge have centers with distinct
+  $x\bmod 1$, say $[0,1]\times[0,1]$ and $[\alpha,\alpha+1]\times[1,2]$ with
+  $0<\alpha<1$, then the segment $(0,\alpha)\times\{1\}$ must be covered from
+  above by $[\alpha-1,\alpha]\times[1,2]$, and $(\alpha-1,0)\times\{1\}$ from
+  below by $[-1,0]\times[0,1]$; iterating left and right fills the entire
+  horizontal strips $\RR\times[0,1]$ and $\RR\times[1,2]$ with unit squares.
+  Since no square can cross $y=2$ from above or $y=0$ from below, induction in
+  both vertical directions forces every square in the tiling to have $y\in\Z$.
+  Symmetrically, any vertical-edge misalignment forces all squares to have the
+  same $x\bmod 1$, and if no edge is misaligned at all then every square lies on
+  a single translate of $\Z^2$.
+
+  Assume after a global translation that every square lies in a horizontal strip
+  $\RR\times[y-\tfrac12,y+\tfrac12]$ ($y\in\Z$), tiled at horizontal centers
+  $\alpha_y+\Z$ for a unique $\alpha_y\in[0,1)$ (the vertical-strip case is
+  identical, shifting vertically instead of horizontally). Because every placed
+  copy $A=t+R(\Pi(F))$ has $R\in H_\theta\subseteq D_4$ and $F\subset\Z^2$, all
+  unit squares of $A$ share the same fractional horizontal offset
+  $\alpha_A=t_x-\lfloor t_x\rfloor\in[0,1)$, so $\alpha_A=\alpha_y$ for every
+  row $y$ met by $A$. Replacing each copy $A$ by $A-(\alpha_A,0)$ shifts every
+  square in row $y$ by the exact same vector $(-\alpha_y,0)$, preserving the
+  exact partition of every row while keeping every copy's linear part in
+  $H_\theta$ and making every translation an integer vector in $\Z^2$. Thus $F$
+  tiles $\Z^2$ using lattice translations and orientations in
+  $H_\theta\in\mathcal{H}(S)$.
+
+  Finally, because $|\mathcal{H}(S)|\le 2^{|D_4|}=256$ is finite and for each
+  fixed $H\subseteq D_4$ deciding whether $F$ tiles $\Z^2$ using lattice
+  translations and orientations in $H$ is in co-RE by compactness (searching for
+  an uncoverable finite box $[-R,R]^2\cap\Z^2$), the union over
+  $H\in\mathcal{H}(S)$ is a finite union of co-RE problems, hence lies in co-RE.
+
 \paragraph{Completing @thm:main and @cor:aperiodic.}
 Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
 Sections~1--5 yields a computable many-one reduction to tiling $\RR^2$ by
@@ -1574,27 +1652,12 @@ $\Pi(P(F))$ for any set $\mathcal{M}$ of Euclidean motions containing
 $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}$ (and, specializing
 $\mathcal{M}$ to lattice grid isometries, establishes the lattice reflection
 assertion in $\Z^2$), preserving central symmetry, disconnectedness, and
-nonexistence of fully periodic tilings (proving @cor:aperiodic). For co-RE
-membership in $\RR^2$ with
-proper Euclidean motions ($SE(2)$) or all Euclidean motions ($E(2)$), the
-effective-compactness polynomial-constraint procedure of
-[[DemaineLangerman2026]] applies verbatim in dimension $d=2$ to any finite
-nonempty (possibly disconnected) polyomino: fixing a reference pixel
-$p_0\in F$, anchors of distinct placed copies lie at distance at least $1$, so
-partitioning $\RR^2$ into half-open boxes of side $1/6$ (diameter
-$\sqrt{2}/6<1$) assigns at most one anchor of any existing tiling to each box.
-In the compact polynomial system on $[-1,1]^{\mathbb N}$, each slot carries a
-presence bit $e_z\in\{0,1\}$, an orthogonal matrix $R_z$ satisfying
-$R_z^{\mathsf T}R_z=I$ (and $\det R_z=1$ for $SE(2)$), and an anchor constrained
-to the *closed* box of that slot, subject to pairwise open-square disjointness
-and coverage of every rational point $y\in\mathbb{Q}^2$ (which involves only
-finitely many candidate slots within the tile's diameter of $y$). Conversely,
-in any solution of the closed system, open-square disjointness keeps occupied
-anchors at distance at least $1$, so bounded tile diameter implies local
-finiteness; hence the union of placed tiles is closed and contains the dense
-set $\mathbb{Q}^2$, covering all of $\RR^2$ almost everywhere uniquely.
-Finite-precision grid checks on $[-1,1]^{\mathbb N}$ therefore semidecide
-infeasibility by compactness. This completes the proofs of @thm:main and
+nonexistence of fully periodic tilings (proving @cor:aperiodic). Combining this
+hardness with lattice compactness for $C_4\ltimes\Z^2$ and $D_4\ltimes\Z^2$ and
+with @lem:grid-snap for $\mathcal{M}_S$ ($C_4\subseteq S\subseteq O(2)$)
+(alternatively, for $SE(2)$ and $E(2)$, co-RE membership also follows from the
+general effective-compactness polynomial-constraint encoding of
+[[DemaineLangerman2026]]) completes the proofs of @thm:main and
 @cor:aperiodic.
 \hfill$\square$
 
