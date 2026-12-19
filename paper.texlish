@@ -38,6 +38,7 @@
   xcolor: table
   tikz
   tcolorbox
+  leanquote
   aliascnt
   xurl
   natbib: numbers,sort&compress
@@ -80,6 +81,8 @@
 \newcommand{\F}{\mathbb F}
 \newcommand{\Cyc}[1]{\Z/#1\Z}
 \newcommand{\calR}{\mathcal R}
+\leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
+  aboveskip=0pt,belowskip=0pt}
 \numberwithin{equation}{section}
 \setlength{\emergencystretch}{2em}
 \setlist{itemsep=3pt,topsep=5pt}
@@ -353,7 +356,7 @@ finite centrally symmetric set $F\subset\Z^2$ that tiles $\Z^2$ by
 translations and quarter-turns if and only if the preplacement can be
 completed.
 
-## Encoding the Preplacement
+## Encoding the Preplacement @=sec:coloring
 
 Color the cells covered by the preplaced bars black and the remaining
 cells white.  Equivalently, we want to tile the entire plane with
@@ -443,53 +446,85 @@ Thus we have reduced tiling completion to tiling a given periodic
 subset of $\Z^2$ with translates and quarter-turns of a fixed prototile
 consisting of three equally spaced points.
 
-## Simultaneous Tilings
+## Simultaneous Tilings @=sec:simultaneous
 
 The idea is to replace each of the three points by a copy of the same
-finite set $S\subset\Z^2$ with $90^\circ$ rotational symmetry.  Placing
-three disjoint copies of $S$ in a row at spacing $D$ gives a single
-prototile.  The two orientations of this prototile, up to translation, are
+finite set $S\subset\Z^2$ with $90^\circ$ rotational symmetry
+(@fig:replace-points).  We write $S+v=\{s+v:s\in S\}$ and use $\sqcup$
+for disjoint union.  At spacing $D$, the two orientations of the resulting
+prototile, up to translation, are
 $$
   (S-(D,0))\sqcup S\sqcup(S+(D,0))
   \qquad\text{and}\qquad
   (S-(0,D))\sqcup S\sqcup(S+(0,D)).
 $$
+
+: figure[!htbp]
+  \centering
+  : tikzpicture[x=0.24cm,y=0.24cm,>=Latex,font=\small]
+    \tikzset{pics/cross/.style={code={
+      \draw[fill=figblue!25,draw=figblue!85!black,semithick]
+        (-0.5,-1.5) -- (0.5,-1.5) -- (0.5,-0.5) -- (1.5,-0.5)
+        -- (1.5,0.5) -- (0.5,0.5) -- (0.5,1.5) -- (-0.5,1.5)
+        -- (-0.5,0.5) -- (-1.5,0.5) -- (-1.5,-0.5) -- (-0.5,-0.5) -- cycle;
+      \draw[figblue!75,thin] (-0.5,-0.5) rectangle (0.5,0.5);
+      \fill (0,0) circle (1.65pt);
+    }}}
+    \draw[black!50] (-5,0) -- (5,0);
+    \foreach \x in {-5,0,5} {
+      \fill (\x,0) circle (1.65pt);
+      \draw[black!45,thin] (\x,0.55) -- (\x,2.1);
+    }
+    \foreach \x in {-5,0} {
+      \draw[<->,thin] (\x,1.7) -- node[above,inner sep=1pt] {$D$} (\x+5,1.7);
+    }
+    \node at (0,-2.8) {$DH$};
+    \node at (8,0) {\large $\oplus$};
+    \pic at (11,0) {cross};
+    \node at (11,-2.8) {$S$};
+    \node at (14,0) {\large $=$};
+    \foreach \i in {-5,0,5} {
+      \pic at (22+\i,0) {cross};
+      \pic at (38,\i) {cross};
+    }
+    \node at (22,-2.8) {$DH\oplus S$};
+    \draw[->,semithick] (30,0) to[bend left=35] node[above] {$90^\circ$} (35,0);
+    \node[right=5pt] at (39.5,0) {$DV\oplus S$};
+  \caption: The Minkowski sum $DH\oplus S$ is the disjoint union of three
+    translates of the X pentomino $S$ ($D=5$).
+  @=fig:replace-points
+
 Thus we want to tile $\Z^2$ by translates of $S$ in such a way that
 the set of translation vectors can itself be tiled by translates of
 $DH$ and $DV$.  The latter tiling specifies which triples of copies of
 $S$ to group together.
 
-Ideally, we would take $D=2$ and design $S$ to force the set of
-translation vectors to be $E_c$, up to translation.  Instead, we allow
-a larger spacing and use the extra room to encode several periodic
-colorings simultaneously.  We adapt the construction of Yang and Shen
-[[YangShen]] for tiling $\Z^2$ by translations of two prototiles, which
-in turn builds on OpenAI's cyclic tiling construction [[OpenAI2026]].
-The intermediate problem in @fig:reduction is the following.
+In @sec:coloring we were *given* the set $E_c$ to tile by bars.
+Here we get to specify only $S$ and $D$.  How can we force the
+translation vectors of the copies of $S$ to encode the preplacement?
 
-: figure[htbp]
-  \centering
-  : tikzpicture[font=\small, >=Latex]
-    \tikzset:
-      stage/.style={draw=black!55, rounded corners=2pt, fill=black!3,
-        text width=3.2cm, minimum height=1.6cm, align=center},
-      arrowlabel/.style={font=\small\bfseries, fill=white, inner sep=2pt},
-      reductionarrow/.style={->, semithick, draw=black!65}
-    \node[stage] (tromino) at (0,0)
-      {Completion of a\\periodic placement\\of I trominoes};
-    \node[stage] (quotient) at (4.3,0)
-      {Simultaneous tilings\\of $G$ and a tiling\\of $E$ by bars};
-    \node[stage] (tile) at (8.6,0)
-      {Single tile $F \subset \Z^2$\\(translates +\\quarter-turns)};
-    \node[stage] (euclid) at (12.9,0)
-      {Single polyomino\\$P(F) \subset \R^2$\\(Euclidean motions)};
-    \draw[reductionarrow] (tromino) -- node[arrowlabel,above] {2--5} (quotient);
-    \draw[reductionarrow] (quotient) -- node[arrowlabel,above] {1} (tile);
-    \draw[reductionarrow] (tile) -- node[arrowlabel,above] {6} (euclid);
-  \caption: Reduction from tiling completion with I trominoes to tiling
-    with one polyomino.  Arrow labels refer to sections of the companion
-    paper (`slop.pdf`).
-  @=fig:reduction
+Observe that @fig:parity has room for a *second* black-and-white coloring
+$c'$.  All points of $E_c$ lie in even-numbered rows, so put
+$E_{c'}+(0,1)$ in the odd-numbered rows.  A vertical bar of spacing $2$
+jumps over every other row, so no bar can meet both sets.  Thus tiling
+their union is equivalent to finding a monochromatic bar tiling for each
+coloring.  The two tilings can be quite different.  Alternating black
+and white columns force vertical bars, for example, while alternating
+black and white rows force horizontal bars.
+
+More generally, each bar of spacing $d$ lies in a single residue class
+modulo $d$.  We divide the $d^2$ classes into groups, one group per
+coloring and one class per color within a group.  This gives us a
+single periodic set $E$ encoding several colorings, each with its own
+bar tiling.  For example, we want one coloring to give the row numbers
+modulo the period, another the column numbers, and a third the
+preplacement.  To force the preplacement to agree with the row and
+column numbers, we require the *same* set $E$ to serve as the set of
+translation vectors for several other tilings.
+
+This gives the following intermediate problem (@fig:reduction).
+Think of $G$ as a finite grid with opposite sides identified and of
+$\pi$ as wrapping $\Z^2$ around this grid.
 
 \begin{samepage}
 Given a finite quotient $\pi:\Z^2\to G$, a finite family $\calR$ of
@@ -504,20 +539,51 @@ $E_0\subseteq G$ satisfying both of the following conditions?
 
 \end{samepage}
 
-We call each equation $E_0\oplus T=G$ a ***test***.  The tests constrain
-the finite set $E_0$.  As with the preplacement in @thm:completion,
-the set $E$ is periodic, but its tiling need not be.
+We call each equation $E_0\oplus T=G$ a ***test***.  We choose the tests,
+leaving $E_0$ unknown.  Repeating $E_0$ periodically gives $E$, whose
+bar tiling need not be periodic.  In @sec:combine we place copies of $S$
+at the points of $mE$ for a suitable scale factor $m$.  Thus the spacing
+$d$ of the bars in $E$ becomes the spacing $D=md$ of the copies of $S$.
 
-In Yang and Shen's construction, the horizontal and vertical bars can
-have different spacings.  Our main additional difficulty is that a
-quarter-turn must interchange the two bars while preserving $S$ up to
-translation.  Thus we need a common spacing $d$, and a single $E_0$
-must pass each test and all its quarter-turns, even for an asymmetric
-preplacement.  We first describe how to choose the tests so that the two
-conditions hold if and only if the preplacement can be completed.
-We then show how to combine the tests into $S$.
+: figure[htbp]
+  \centering
+  \hypersetup{hidelinks}
+  : tikzpicture[font=\small,>=Latex]
+    \tikzset:
+      stage/.style={draw=black!45,rounded corners=2pt,fill=black!3,
+        text width=2.65cm,minimum height=1.95cm,align=center,inner sep=3pt},
+      reductionarrow/.style={->,semithick,draw=black!65}
+    \node[stage] (bars) at (0,0)
+      {\textbf{\S\ref{sec:coloring}}\\[2pt]
+       Encode the\\preplacement as\\a set $E_c$ to tile};
+    \node[stage,right=5mm of bars,text width=5.8cm,align=left,
+      fill=figblue!5,draw=figblue!70!black] (tests)
+      {\textbf{\S\ref{sec:simultaneous}}\quad Encode several colorings in $E$\\[3pt]
+       \textbf{\S\ref{sec:tests}}\quad Relate the colorings by tests\\[3pt]
+       \textbf{\S\ref{sec:order}}\quad Force row and column order};
+    \node[stage,right=5mm of tests] (tile)
+      {\textbf{\S\ref{sec:combine}}\\[2pt]
+       Combine the tests\\into one tile $F$\\for $\Z^2$};
+    \node[stage,right=5mm of tile] (euclid)
+      {\textbf{\S\ref{sec:euclidean}}\\[2pt]
+       Force the grid\\in $\R^2$ with\\four keys};
+    \draw[reductionarrow] (bars) -- (tests);
+    \draw[reductionarrow] (tests) -- (tile);
+    \draw[reductionarrow] (tile) -- (euclid);
+  \caption: From bar completion to tiling with one polyomino.  The
+    preplacement can be completed if and only if some $E_0$ passes
+    all the tests and its periodic extension $E$ can be tiled by bars.
+  @=fig:reduction
 
-## Encoding the Preplaced Bars by Tests
+We adapt Yang and Shen's construction [[YangShen]] for two translational
+prototiles, which builds on OpenAI's cyclic tiling construction
+[[OpenAI2026]].  They can use different spacings for the horizontal
+and vertical bars.  We need a quarter-turn to interchange the bars and
+preserve $S$ up to translation.  Thus we need a common spacing $d$,
+and $E_0$ must pass each test and all its quarter-turns, even for an
+asymmetric preplacement.
+
+## Encoding the Preplaced Bars by Tests @=sec:tests
 
 By taking a suitable multiple of the index of the period lattice,
 we can assume that the preplacement repeats every $N$ rows and every
@@ -529,31 +595,27 @@ modulo $N$ has its own color.  The same argument applies because each
 preplaced bar is monochromatic.
 
 \paragraph{Several copies of the plane.}
-We need different tilings of the plane for different parts of the
-construction.  For example, we can encode the column number modulo $N$
-by a color, in which case every bar must be vertical.  Similarly, encoding
-the row number forces every bar to be horizontal.  Encoding both numbers
-in the same tiling would make it impossible to place even one bar.
+How do we read the colorings from $E$?  Consider one group of residue
+classes modulo $d$, corresponding to one coloring.  We choose a
+suitable origin $a$ in each class and identify $a+d(x,y)$ with the cell
+$(x,y)$ of a common grid.  Our first test ensures that for each
+$(x,y)$ exactly one of these points $a+d(x,y)$ belongs to $E$.
+Its class gives the color of $(x,y)$.  For example, the two origins in
+@fig:parity are $(0,0)$ and $(1,0)$.  As a bar of spacing $d$ stays in one class, it becomes a
+monochromatic bar on this grid.  Conversely, we can lift each
+monochromatic bar back to its class to tile $E$.
 
-In @fig:parity, the two colors correspond to two cosets of $2\Z^2$.
-More generally, we partition the cosets of $d\Z^2$ into families, each
-representing a separate copy of the plane.  Within each family, we
-choose an origin in each coset, scale by $1/d$, and superimpose the
-resulting copies of $\Z^2$.  A test guarantees that exactly one point
-of $E$ lies over each cell of this plane.  The coset containing the
-point determines the color of the cell.  As each bar of spacing $d$
-lies in a single coset, a tiling of $E$ gives a monochromatic bar tiling
-of each plane.  Conversely, if each bar joins three points of the same
-coset, we can separate the cosets again to tile $E$.
+We call each such grid a ***plane***.  If we put both the row and
+the column numbers modulo $N$ on the same plane, we could not place
+a single monochromatic bar.
 
-Section~2 of the companion paper implements this construction using
-the Chinese Remainder Theorem.  The group $G$ is a product of squares
-$(\Z/k\Z)^2$ of pairwise relatively prime side lengths $k$, one of
-which is $N$.  We choose $\pi$ so that a step of length $d$ advances
-the corresponding coordinate modulo $N$ by one while preserving the
-auxiliary coordinates specifying the plane and color.  The analog of
-selecting one point per $2\times2$ block is a test requiring one point
-in each translate of a product of intervals.
+We implement this idea using the Chinese Remainder Theorem.  We take
+$G$ to be a product of squares $(\Z/k\Z)^2$ of pairwise relatively
+prime side lengths $k$, including $N$.  We choose $\pi$ so that a step
+of length $d$ advances the corresponding coordinate modulo $N$ by one
+and preserves the plane and color.  The first test requires one point
+in each translate of a product of intervals, generalizing the choice of
+one point per $2\times2$ block in @fig:parity.
 
 \paragraph{Tests.}
 For a simple example of how to enforce a constraint by tiling, suppose
@@ -587,10 +649,10 @@ column constraint on variation along the first direction, so the rotated
 constraint applies when there is variation along the second.  Given a
 solution, we can rotate it to make the first constraint apply.  When
 constructing a solution, we arrange for variation in just the first
-direction.  Sections~3 and~4 of the companion paper give the details,
-including how to enforce activity in all four orientations.
+direction.  Thus the tests can distinguish rows from columns without
+specifying in advance which way the tiling is oriented.
 
-## Forcing the Order of the Rows and Columns
+## Forcing the Order of the Rows and Columns @=sec:order
 
 Suppose we have two variables $X$ and $Y$ taking values modulo $N$,
 one for the column and one for the row.  The tests above can force
@@ -666,14 +728,16 @@ numbers and the corresponding bits.  The completion gives a tiling
 of the last plane.  For the plane computing an AND for a horizontal
 bar, we can tile every row horizontally, as the three selected columns
 and the other $N-3$ columns each split into triples.  The vertical case
-is symmetric.  Section~5 of the companion paper gives the tilings for
-all auxiliary planes and proves the equivalence.
+is symmetric.  On a plane used just to transmit a bit between two
+planes, we can reuse the tiling of either endpoint, because each bar
+of that tiling already respects the bit.
 
-## Combining the Tests into One Prototile
+## Combining the Tests into One Prototile @=sec:combine
 
-It remains to construct $S$ so that a tiling by its translates enforces
-the simultaneous tilings of $G$.  We describe the construction of
-Section~1 of the companion paper.
+How can one tile enforce all the tests?  We use residue classes a second
+time.  Modulo $d$ we gave each coloring its own bar tiling.  Modulo a
+new integer $m$ we give each test its own grid, so that one translate
+of $S$ places a copy of every test at once.
 
 First we convert each equation $E_0\oplus T=G$ into three tiling
 equations in $\Z^2$.  Choose a representative of each element of $T$
@@ -724,18 +788,9 @@ copy of $S$ contains a translate of every $W_i$ by a multiple of $m$.
 We can now reverse the construction, obtaining the required $E$ and
 its bar tiling.
 
-## Tiling the Euclidean Plane
+## Tiling the Euclidean Plane @=sec:euclidean
 
-We adapt our 3D construction [[DemaineLangerman2026]] to allow
-quarter-turns in 2D.  Replace each point $e\in F$ by $30e+T$, where
-$T$ is the polyomino in @fig:chiral-gadget.  We obtain $T$ from a
-$30\times30$ square by cutting out four keys, rotated successively by
-$90^\circ$, and translating each to the opposite side.  Thus $T$ tiles
-the plane by translations in $30\Z^2$ and has quarter-turn symmetry.
-It follows that any tiling of $\Z^2$ by translates and quarter-turns
-of $F$ gives a tiling of $\R^2$ by the resulting polyomino $P(F)$.
-
-: figure[htbp]
+: figure[!htbp]
   \centering
   : tikzpicture[scale=0.132]
     % Body square Q = [0,30]^2
@@ -796,14 +851,25 @@ of $F$ gives a tiling of $\R^2$ by the resulting polyomino $P(F)$.
     symmetry and no reflection symmetry.
   @=fig:chiral-gadget
 
+We adapt our 3D construction [[DemaineLangerman2026]] to allow
+quarter-turns in 2D.  Replace each point $e\in F$ by $30e+T$, where
+$T$ is the polyomino in @fig:chiral-gadget.  We obtain $T$ from a
+$30\times30$ square by cutting out four keys, rotated successively by
+$90^\circ$, and translating each to the opposite side.  Thus $T$ tiles
+the plane by translations in $30\Z^2$ and has quarter-turn symmetry.
+It follows that any tiling of $\Z^2$ by translates and quarter-turns
+of $F$ gives a tiling of $\R^2$ by the resulting polyomino $P(F)$.
+
 Conversely, given any tiling by $P(F)$, decompose each tile into copies
-of $T$.  Fix the position and orientation of one copy.  The neck of each
-recess is just one unit wide, forcing a unit square covering a point
-sufficiently far inside the neck to line up with the neck.  The asymmetry
-of the key then rules out a reflected copy.  Section~6 of the companion
-paper proves that the four neighboring copies are forced to be exactly
-the four translates of $T$ by $(\pm30,0)$ and $(0,\pm30)$.  Repeating
-this argument recovers the entire grid and hence a tiling by translates
+of $T$ and fix the position and orientation of one copy.  How can we
+fill one of its recesses?  The neck is just one unit wide, so a unit
+square sufficiently far inside the neck must line up with it.  This
+square blocks access to the rest of the recess.  As each copy of $T$
+is connected and too large to fit inside the recess, the same copy must
+fill the entire chamber beyond the square.  The neck meets the $4\times3$
+chamber at one corner, so a reflected key cannot fit.  Thus the four
+neighbors are translates of $T$ by $(\pm30,0)$ and $(0,\pm30)$.
+Repeating this argument recovers the grid and hence a tiling by translates
 and quarter-turns of $F$.  Together with the co-RE membership arguments
 in @sec:intro, this proves @thm:undecidability.
 
@@ -815,10 +881,140 @@ Thus the preplacement admitting only aperiodic completions in
 
 # Formal Verification in Lean @=sec:lean
 
-Lean~4 has verified all seven theorems in `OneTile/Abstract.lean`.
-These include co-RE-completeness and undecidability on $\Z^2$, the
-lattice case of @cor:aperiodic, and co-RE-hardness and undecidability
-on $\R^2$.
+We formalized the reduction of @sec:overview in Lean~4.  To check what
+Lean has proved, it suffices to read the definitions and theorem statements
+in `OneTile/Abstract.lean`.  We use [leanquote](https://github.com/slef/leanquote)
+to typeset them directly from this file.  Each of the seven proofs
+(omitted below) applies a theorem in `OneTile/AbstractBridge.lean`
+relating these definitions to those used in the reduction.
+
+In particular, none of the statements depend on how we formalized the
+tromino tiling problem.  They use Mathlib's definitions of computability,
+Euclidean space, isometries, and Lebesgue measure, and the definitions of
+co-RE-hardness and co-RE-completeness in `LeanWang.CoRE`.
+Lean checks the proofs, and `Audit.lean` checks that they use only
+the three standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+
+## Prototiles
+
+For input to an algorithm, we represent a finite set $P\subset\Z^2$
+by a list of points.  Order and repetitions are immaterial.
+We allow disconnected sets and even the empty list, which never tiles.
+
+\leanquote: Point, Prototile
+
+## Tiling \texorpdfstring{$\Z^2$}{Z\texttwosuperior}
+
+We allow any multiple of a quarter-turn followed by any lattice translation.
+To allow reflections as well, we can optionally negate the first coordinate
+between the rotation and translation.
+
+\leanquote: quarterTurn, latticeQuarterTurns, latticeIsometries
+
+A tiling of $\Z^2$ by $P$ is a set $T$ of allowed motions such that each
+point $z \in \Z^2$ belongs to exactly one copy of $P$.  In other words,
+there is a unique $f \in T$ for which $f(p)=z$ for some $p \in P$.
+
+\leanquote: IsLatticeTiling, Tiles
+
+## Main Theorem for \texorpdfstring{$\Z^2$}{Z\texttwosuperior}
+
+For either choice of allowed motions, deciding whether $P$ tiles $\Z^2$
+is co-RE-complete.  Thus we can enumerate the prototiles that fail to tile,
+and every co-RE problem reduces to our problem by a computable many-one
+reduction.  We state undecidability separately so that its statement uses
+just Mathlib's definition `ComputablePred` of a decidable predicate.
+
+\leanquote: tiling_coRE_complete, tiling_undecidable
+
+## Central Symmetry
+
+A half-turn about $c/2$ maps $p$ to $c-p$.  Thus we can express central
+symmetry using just integer arithmetic, even when the center of symmetry
+has one or two half-integral coordinates.
+
+\leanquote: CentrallySymmetric
+
+Both results hold even for centrally symmetric prototiles.  We express
+this restriction by asking whether $P$ is centrally symmetric *and* tiles.
+Indeed, we can easily test for central symmetry.  For nonempty $P$,
+fix any $p \in P$.  If $P$ is symmetric about $c/2$, then $p$ maps to
+some $q \in P$, so we need only try $c=p+q$ for each $q \in P$.
+Thus an algorithm for tiling that works only on nonempty centrally
+symmetric inputs would decide the conjunction as well, by first rejecting
+empty inputs and those failing the symmetry test.
+
+\leanquote: central_tiling_coRE_complete, central_tiling_undecidable
+
+## Periodicity
+
+A tiling is fully periodic if it is invariant under translation by two
+linearly independent vectors $u,v \in \Z^2$.  Translating the copy $f(P)$
+by $u$ replaces $f$ by the map $p \mapsto f(p)+u$.  We test linear
+independence by checking that the determinant is nonzero.
+
+\leanquote: DoublyPeriodic
+
+For a centrally symmetric prototile, two distinct motions can place the
+same copy.  Could the copies repeat periodically even though the motions
+do not?  Yes, but we can always choose the motions periodically too.
+Just choose a motion for one copy in each orbit under the two periods,
+and translate this choice throughout the orbit.  This is well defined
+because no nonzero translation fixes a nonempty finite set.
+
+Observe that the lattice version of @cor:aperiodic involves *both* sets of
+motions.  Our centrally symmetric prototile tiles without reflections,
+yet admits no fully periodic tiling even with reflections.
+
+\leanquote: aperiodic_tile
+
+## Tiling \texorpdfstring{$\R^2$}{R\texttwosuperior}
+
+We now replace each point $p \in P$ by the closed unit square
+$p+[0,1]^2$.  The union of these squares is our polyomino.  In particular,
+if $P$ is centrally symmetric about $c/2$, the polyomino is centrally
+symmetric about $(c+(1,1))/2$.
+We use Mathlib's `EuclideanSpace` for $\R^2$, writing `x 0` and `x 1` for
+the two coordinates of $x$.
+
+\leanquote: RealPoint, Solid
+
+A Euclidean motion is an affine isometry from $\R^2$ onto itself
+(Mathlib's `AffineIsometryEquiv`).  We single out the motions obtained
+by composing a quarter-turn with a lattice translation.
+
+\leanquote: Motion, latticeRotations
+
+The notation `f '' Solid P` denotes the image of the polyomino under $f$.
+We require almost every point of $\R^2$, with respect to Lebesgue measure,
+to belong to exactly one such image.  This allows copies to share edges
+and vertices.
+
+\leanquote: RealTiles
+
+Why does almost-everywhere coverage suffice?  An overlap of interiors
+would have positive area, so the copies have disjoint interiors.
+Only finitely many copies can meet any bounded disk, because they all
+have the same positive area and fit in the disk enlarged by the diameter
+of the polyomino.  Thus their union is closed, being a locally finite
+union of closed sets.  Any uncovered point would have an entire uncovered
+neighborhood, of positive area.
+
+## Main Theorem for \texorpdfstring{$\R^2$}{R\texttwosuperior}
+
+Here we can fix *any* set of Euclidean motions containing all compositions
+of lattice translations and quarter-turns.  In particular, we can allow
+arbitrary translations and rotations, with or without reflections.
+For each such choice, deciding whether a centrally symmetric polyomino
+tiles $\R^2$ is co-RE-hard and hence undecidable.
+
+\leanquote: real_tiling_coRE_hard, real_tiling_undecidable
+
+This proves the co-RE-hardness and undecidability assertions of
+@thm:undecidability for $\R^2$.  The arguments for co-RE membership
+when the set of motions is closed under arbitrary translations
+(@sec:intro) and for the Euclidean version of @cor:aperiodic
+(@sec:overview) are outside the Lean formalization.
 
 # Hybrid Human/AI Paper @=sec:ai
 
