@@ -53,6 +53,7 @@
 \definecolor{bgred}{HTML}{F6C1C1}
 \definecolor{bgyellow}{HTML}{FFF5C4}
 \definecolor{bggreen}{HTML}{CDEECF}
+\hypersetup{colorlinks=true,allcolors=docblue!80!black}
 \newtheorem{theorem}{Theorem}[section]
 \newaliascnt{lemma}{theorem}
 \newtheorem{lemma}[lemma]{Lemma}
@@ -290,7 +291,6 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
   @=tab:rotations
 
 \begingroup
-\hypersetup{hidelinks}
 \setlist[itemize]{leftmargin=1.6em,topsep=2pt,itemsep=2pt,parsep=0pt}
 : theorem @=thm:undecidability
   The input is a single nonempty finite (possibly disconnected) polyomino $F$.
@@ -360,7 +360,6 @@ an uncoverable finite box.  @thm:undecidability proves this is not the
 case.  Therefore we obtain:
 
 : corollary @=cor:aperiodic
-  \hypersetup{hidelinks}
   There exists a single centrally symmetric disconnected polyomino that tiles
   $\Z^2$ (and $\R^2$) by lattice translations and quarter-turns, yet admits no
   fully periodic tiling of $\Z^2$ or $\R^2$ even under arbitrary Euclidean
@@ -559,9 +558,6 @@ when the set of motions is closed under arbitrary translations
 (@sec:overview) are outside the Lean formalization.
 
 # Proof Overview @=sec:overview
-
-\begingroup
-\hypersetup{hidelinks}
 
 We prove @thm:undecidability via three computable reductions, as summarized in
 @fig:overview:
@@ -1160,8 +1156,6 @@ only without reflection, locking all copies of $T$ onto a common rotated and
 translated $30\Z^2$ grid with the same chirality.  Undoing this single global
 isometry and scaling the grid down by $30$ recovers a tiling of $\Z^2$ by $F$
 via lattice rigid motions (and scales any translation periods down by $30$).
-
-\endgroup
 
 # Hybrid Human/AI Paper @=sec:ai
 

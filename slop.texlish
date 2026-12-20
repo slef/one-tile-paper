@@ -47,6 +47,7 @@
 \definecolor{figpurple}{RGB}{132,64,174}
 \definecolor{figorange}{RGB}{217,107,38}
 \definecolor{figgreen}{RGB}{38,128,89}
+\hypersetup{colorlinks=true,allcolors=docblue!80!black}
 \newtheorem{theorem}{Theorem}
 \newaliascnt{lemma}{theorem}
 \newtheorem{lemma}[lemma]{Lemma}
@@ -163,9 +164,6 @@ independent translation vectors. All reductions below are computable many-one
 reductions producing a single prototile from each input instance.
 
 # Proof Overview @=sec:overview
-
-\begingroup
-\hypersetup{hidelinks}
 
 We prove the hardness assertions of @thm:main via three computable reductions,
 as summarized in @fig:overview:
@@ -1204,8 +1202,6 @@ $w\in\Z^2$.  For each recovered copy $A$ of $F$, it sends $30A+T$ to
 $30(A+w)+T$.  The grid copies of $T$ have disjoint interiors, so this
 union determines $A+w$.  Thus $w$ is a period of the recovered tiling,
 and two independent periods remain independent.
-
-\endgroup
 
 # From finite tests to one tile @=sec:pack
 
