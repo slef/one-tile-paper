@@ -47,7 +47,7 @@ def AbsTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :
   ∃ T ⊆ AbsPlacements P motions, AbsIsTiling T
 
 def AbsIsPeriod (T : Set (Set AbsPoint)) (u : AbsPoint) : Prop :=
-  ∀ A, {p + u | p ∈ A} ∈ T ↔ A ∈ T
+  ∀ A, A ∈ T ↔ {p + u | p ∈ A} ∈ T
 
 def AbsFullyPeriodic (T : Set (Set AbsPoint)) : Prop :=
   ∃ u v, LinearIndependent ℤ ![u, v] ∧ AbsIsPeriod T u ∧ AbsIsPeriod T v
@@ -746,13 +746,13 @@ private theorem isPeriod_zsmul {T : Set (Set AbsPoint)} {u : AbsPoint}
     have hstep : shiftSet (((m : ℤ) + 1) • u) A = shiftSet u (shiftSet ((m : ℤ) • u) A) := by
       rw [shiftSet_add, add_smul, one_smul]
     rw [hstep]
-    exact (hu (shiftSet ((m : ℤ) • u) A)).trans (ih A)
+    exact (hu (shiftSet ((m : ℤ) • u) A)).symm.trans (ih A)
   | pred m ih =>
     have hstep : shiftSet u (shiftSet ((-(m : ℤ) - 1) • u) A) = shiftSet (-(m : ℤ) • u) A := by
       rw [shiftSet_add]
       congr 1
       ext <;> simp [zsmul_eq_mul] <;> ring
-    have h1 := hu (shiftSet ((-(m : ℤ) - 1) • u) A)
+    have h1 := (hu (shiftSet ((-(m : ℤ) - 1) • u) A)).symm
     change shiftSet u (shiftSet ((-(m : ℤ) - 1) • u) A) ∈ T ↔ _ at h1
     rw [← h1, hstep]
     exact ih A

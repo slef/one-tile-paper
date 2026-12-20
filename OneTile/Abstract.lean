@@ -103,7 +103,7 @@ def CentrallySymmetric (P : Prototile) : Prop :=
 /-- `u ∈ ℤ²` is a translational period of a tiling `T` if translating tiles by
 `u` preserves `T`. -/
 def IsPeriod (T : Set (Set Point)) (u : Point) : Prop :=
-  ∀ A, {p + u | p ∈ A} ∈ T ↔ A ∈ T
+  ∀ A, A ∈ T ↔ {p + u | p ∈ A} ∈ T
 
 /-- A tiling `T` of `ℤ²` is fully periodic if it has two linearly independent
 periods `u, v ∈ ℤ²`. -/
