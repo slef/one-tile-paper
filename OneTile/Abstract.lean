@@ -2,6 +2,7 @@ import Mathlib.Computability.Halting
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Analysis.Normed.Affine.Isometry
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import LeanWang.CoRE
 import OneTile.AbstractBridge
 
@@ -53,7 +54,8 @@ def mirror : Point → Point := fun (x, y) => (-x, y)
 
 /-- Lattice rigid motions: any number `k ∈ ℕ` of quarter-turns followed by a
 lattice translation by a vector `v ∈ ℤ²`. Here `quarterTurn^[k]` denotes
-`k`-fold iteration and `(v + ·)` denotes translation by `v`. -/
+`k`-fold iteration, `(v + ·)` denotes translation by `v`, and `f ∘ g` denotes
+function composition (applying `g` first, then `f`). -/
 def latticeRigidMotions : Set (Point → Point) :=
   {(v + ·) ∘ quarterTurn^[k] | (v : Point) (k : ℕ)}
 
@@ -98,13 +100,13 @@ def CentrallySymmetric (P : Prototile) : Prop :=
 
 /-- `P` admits a doubly periodic tiling of `ℤ²` using motions from `motions`:
 a tiling `T` invariant under translating copies by two linearly independent
-vectors `u, v ∈ ℤ²` (`u.1 * v.2 - u.2 * v.1 ≠ 0`), where `(· + u) ∘ t`
-translates the copy placed by `t` by `u`. -/
+vectors `u, v ∈ ℤ²`, where `(· + u) ∘ t` translates the copy placed by `t`
+by `u` and `![u, v]` is the 2-element vector of periods. -/
 def DoublyPeriodic (P : Prototile) (motions : Set (Point → Point)) : Prop :=
   ∃ T u v, IsLatticeTiling P motions T ∧
     (∀ t, (· + u) ∘ t ∈ T ↔ t ∈ T) ∧
     (∀ t, (· + v) ∘ t ∈ T ↔ t ∈ T) ∧
-    u.1 * v.2 - u.2 * v.1 ≠ 0
+    LinearIndependent ℤ ![u, v]
 
 /-- **Theorem.** The same co-RE-completeness holds even when restricted to
 centrally symmetric prototiles. -/
@@ -123,7 +125,7 @@ theorem central_tiling_undecidable (motions : Set (Point → Point))
   AbstractBridge.central_tiling_undecidable motions hm
 
 /-- **Corollary.** There exists a centrally symmetric prototile (automatically
-nonempty since it tiles) that tiles `ℤ²` using only translations and
+nonempty because it tiles) that tiles `ℤ²` using only translations and
 quarter-turns, yet admits no doubly periodic tiling even when lattice
 reflections are allowed. -/
 theorem aperiodic_tile :
@@ -157,12 +159,11 @@ def realLatticeRigidMotions : Set Motion :=
 
 /-- The solid body of `P` tiles `ℝ²` using motions from `motions` if there is
 a set `T` of placed tiles, each represented by a motion `t ∈ motions`, such
-that Lebesgue-almost every point `x ∈ ℝ²` belongs to the placed copy
-`t '' Solid P` for a unique `t ∈ T`. The image notation `t '' Solid P` means
-`{t x | x ∈ Solid P}`, the solid after applying `t`. -/
+that Lebesgue-almost every point `x ∈ ℝ²` belongs to the placed copy of
+`Solid P` under a unique `t ∈ T` (`∃ p ∈ Solid P, t p = x`). -/
 def RealTiles (P : Prototile) (motions : Set Motion) : Prop :=
   ∃ T ⊆ motions, ∀ᵐ x ∂MeasureTheory.volume,
-    ∃! t ∈ T, x ∈ t '' Solid P
+    ∃! t ∈ T, ∃ p ∈ Solid P, t p = x
 
 /-- **Theorem.** It is co-RE-hard to decide whether the solid body of a
 centrally symmetric prototile tiles `ℝ²` for any set of Euclidean motions

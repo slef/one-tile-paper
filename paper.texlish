@@ -942,9 +942,10 @@ A ***lattice rigid motion*** applies $k \in \N$ quarter-turns followed by a
 lattice translation by a vector $v \in \Z^2$.
 A ***lattice isometry*** is a lattice rigid motion optionally followed by
 mirroring.
-In Lean, `f^[k]` denotes $k$-fold iteration of `f`, and `(v + ·)` denotes
+In Lean, `f^[k]` denotes $k$-fold iteration of `f`; `(v + ·)` denotes
 translation by $v$, i.e., $p \mapsto v + p$ (with `·` as the argument
-placeholder).
+placeholder); and $f \circ g$ denotes function composition (applying $g$ first,
+then $f$).
 
 \leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
@@ -972,7 +973,7 @@ corollary so that its statement uses just Mathlib's definition
 
 A prototile $P$ is ***centrally symmetric*** if it is invariant under a
 $180^\circ$ rotation (half-turn) about some point $c/2$ with $c \in \Z^2$.
-Since a half-turn about $c/2$ maps $p$ to $c-p$, we can express central
+Because a half-turn about $c/2$ maps $p$ to $c-p$, we can express central
 symmetry using just integer arithmetic, even when the center of symmetry
 has one or two half-integral coordinates.
 
@@ -981,7 +982,7 @@ has one or two half-integral coordinates.
 Both main theorems from @sec:lean-lattice hold even for centrally symmetric
 prototiles.  Because `ComputablePred` and `LeanWang.CoREComplete` apply to
 predicates on *all* prototiles, we express this restriction as the conjunction
-"$P$ is centrally symmetric *and* tiles."  Since central symmetry of a finite
+"$P$ is centrally symmetric *and* tiles".  Because central symmetry of a finite
 point set is trivially decidable (e.g., by checking symmetry about its
 bounding-box center), any algorithm that decides tilability on nonempty
 centrally symmetric prototiles would also decide this conjunction by first
@@ -994,9 +995,10 @@ rejecting empty or asymmetric inputs.
 A tiling $T$ is ***doubly periodic*** (***fully periodic***) if it is
 invariant under translation by two linearly independent vectors $u,v \in \Z^2$;
 a prototile $P$ admits a doubly periodic tiling if such a tiling exists.
-Translating the copy $t(P)$ by $u$ replaces $t$ by the map $p \mapsto t(p)+u$
-(written as `(· + u)` composed with `t` in Lean).  We test linear
-independence by checking that the determinant is nonzero.
+Translating a tile $t$ by $u$ composes the motion $t$ with translation by $u$,
+written `(· + u)` $\circ$ `t` in Lean.  For integer vectors, linear
+independence over $\Z$ is equivalent to linear independence over $\R$; in Lean,
+`![u, v]` constructs a tuple (function on `Fin 2`) from its entries.
 
 \leanquote: DoublyPeriodic
 
@@ -1030,16 +1032,20 @@ bijection, the superscripts mean affine and isometric, and $[\R]$ specifies real
 scalars).  An affine map is determined by the images of $(0,0)$, $(1,0)$, and
 $(0,1)$, so it suffices to specify its action on $\Z^2$.  A ***real lattice
 rigid motion*** is a Euclidean motion that agrees on $\Z^2$ with a lattice rigid
-motion.  In Lean, `embed` denotes the inclusion of $\Z^2$ in $\R^2$.
+motion.  In Lean, `embed` denotes the inclusion of $\Z^2$ in $\R^2$, where
+`!`$_2$`[...]` constructs a Euclidean vector equipped with the $\ell_2$ norm.
 
 \leanquote: Motion, embed, realLatticeRigidMotions
 
 A prototile $P$ ***tiles $\R^2$*** using a set of allowed Euclidean motions
 if there is a set $T$ of placed tiles, each represented by an allowed motion
-$t \in T$, such that almost every point of $\R^2$ (with respect to Lebesgue
-measure) belongs to the image of the solid body of $P$ under a unique $t \in T$.
-Using almost-everywhere coverage allows copies to share edges and vertices.
-In Lean, `t '' Solid P` denotes the image of the solid body under $t$.
+$t \in T$, such that almost every point $x \in \R^2$ (with respect to Lebesgue
+measure) belongs to the placed copy of the solid body of $P$ for a unique
+$t \in T$ (i.e., there is a unique $t \in T$ for which $t(p)=x$ for some $p$
+in the solid body of $P$).  Using almost-everywhere coverage allows copies to
+share edges and vertices.  In Lean, $\forall^{\mathrm{m}} x\,\partial\,
+\texttt{MeasureTheory.volume}$ quantifies over almost every $x$ with respect to
+Lebesgue measure.
 
 \leanquote: RealTiles
 

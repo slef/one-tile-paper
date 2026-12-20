@@ -48,7 +48,7 @@ def AbsDoublyPeriodic (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint))
   ∃ T u v, AbsIsLatticeTiling P motions T ∧
     (∀ f, (· + u) ∘ f ∈ T ↔ f ∈ T) ∧
     (∀ f, (· + v) ∘ f ∈ T ↔ f ∈ T) ∧
-    u.1 * v.2 - u.2 * v.1 ≠ 0
+    LinearIndependent ℤ ![u, v]
 
 abbrev AbsRealPoint := EuclideanSpace ℝ (Fin 2)
 
@@ -490,7 +490,28 @@ private theorem period_zsmul {P : Set FourKey.Pose} {u : Cell}
 private theorem recover_independent {s : Shape}
     (h : AbsDoublyPeriodic (FourKey.replace s) AbsLatticeIsometries) :
     Periodic.Independent s := by
-  obtain ⟨T, u, v, ⟨hTsub, hT⟩, huT, hvT, hdet⟩ := h
+  obtain ⟨T, u, v, ⟨hTsub, hT⟩, huT, hvT, hli⟩ := h
+  have hdet : u.1 * v.2 - u.2 * v.1 ≠ 0 := by
+    intro h0
+    have hcoeff (a b : ℤ) (hab : a • u + b • v = 0) : a = 0 ∧ b = 0 := by
+      have hsum : ∑ i : Fin 2, ![a, b] i • ![u, v] i = 0 := by
+        simpa [Fin.sum_univ_two] using hab
+      have hzero := Fintype.linearIndependent_iff.mp hli ![a, b] hsum
+      exact ⟨hzero 0, hzero 1⟩
+    by_cases hu1 : u.1 = 0
+    · by_cases hu2 : u.2 = 0
+      · exact one_ne_zero (hcoeff 1 0 (by ext <;> simp [hu1, hu2])).1
+      · simp [hu1] at h0
+        rcases h0 with h0 | hv1
+        · exact hu2 h0
+        · have h1 := (hcoeff v.2 (-u.2) (by
+            ext <;> simp [zsmul_eq_mul, hu1, hv1] <;> ring)).2
+          omega
+    · have h1 := (hcoeff v.1 (-u.1) (by
+        ext
+        · simp [zsmul_eq_mul]; ring
+        · simp [zsmul_eq_mul]; linear_combination -h0)).2
+      omega
   let toMap : FourKey.Pose → (Cell → Cell) := fun r =>
     isoMap r.1 ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩ r.2.2
   let P₀ : Set FourKey.Pose := {r | r.2.1 < 4 ∧ toMap r ∈ T}
