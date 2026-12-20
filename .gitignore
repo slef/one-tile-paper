@@ -1,4 +1,5 @@
 /.lake/
+/build/
 paper.tex
 slop.tex
 *.pdf
