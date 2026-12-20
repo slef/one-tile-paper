@@ -94,6 +94,7 @@
 \newcommand{\tromH}{\mathord{\vcenter{\hbox{\resizebox{!}{1ex}{\usebox{\trominoBox}}}}}}
 \newcommand{\tromV}{\mathord{\vcenter{\hbox{\rotatebox{90}{\resizebox{2.5ex}{!}{\usebox{\trominoBox}}}}}}}
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
+  sourceurl=https://github.com/slef/one-tile-paper/blob/main/,
   logo=lean,aboveskip=0pt,belowskip=0pt}
 \newcommand{\leanlogo}{\thinspace\raisebox{-0.15ex}{\includegraphics[height=1.5ex]{leanquote-logo.pdf}}}
 \newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{docblue!80!black}{\leanquoteref{#2}}}}
@@ -137,13 +138,17 @@
   tiling exists.
 
 : tcolorbox[colback=docblue!6!white,colframe=docblue!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
-  This paper (`paper.texlish`) is the *human half* of a
+  This paper ([`paper.texlish`](https://github.com/slef/one-tile-paper/blob/main/paper.texlish))
+  is the *human half* of a
   ***hybrid human/AI paper***: it gives a human-readable overview of the
   results, historical context, proof ideas, and formal theorem statements.
   We have formalized and verified the undecidability proof in Lean~4 (@sec:lean).
-  See @sec:ai for details of our approach, and the companion *AI half*
-  (`slop.pdf`, source `slop.texlish`) for the complete technical construction
-  and proofs.
+  See @sec:ai for details of our approach, and
+  [the repository](https://github.com/slef/one-tile-paper)
+  for the complete Lean code and the companion *AI half*
+  ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf),
+  source [`slop.texlish`](https://github.com/slef/one-tile-paper/blob/main/slop.texlish))
+  with the full technical construction and proofs.
 
 # Introduction @=sec:intro
 
@@ -371,18 +376,23 @@ or 2--4 connected polyominoes with translations alone).
 # Formal Verification in Lean @=sec:lean
 
 Before describing the reduction in @sec:overview, we give the precise
-statements proved in Lean~4.  To check what Lean has proved, it suffices
-to read the definitions and theorem statements
-in `OneTile/Abstract.lean`.  We use [leanquote](https://github.com/slef/leanquote)
+statements proved in Lean~4 (full source in
+[the repository](https://github.com/slef/one-tile-paper)).  To check what
+Lean has proved, it suffices to read the definitions and theorem statements
+in [`OneTile/Abstract.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/Abstract.lean).
+We use [leanquote](https://github.com/slef/leanquote)
 to typeset them directly from this file.  Each of the seven proofs
-(omitted below) applies a theorem in `OneTile/AbstractBridge.lean`
+(omitted below) applies a theorem in
+[`OneTile/AbstractBridge.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/AbstractBridge.lean)
 relating these definitions to those used in the reduction.
 
 In particular, none of the statements depend on how we formalized the
 tromino tiling problem.  They use Mathlib's definitions of computability,
 Euclidean space, isometries, and Lebesgue measure, and the definitions of
 co-RE-hardness and co-RE-completeness in `LeanWang.CoRE`.
-Lean checks the proofs, and `Audit.lean` checks that they use only
+Lean checks the proofs, and
+[`Audit.lean`](https://github.com/slef/one-tile-paper/blob/main/Audit.lean)
+checks that they use only
 the three standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
 
 \leanquote[imports]{}
@@ -539,15 +549,14 @@ when the set of motions is closed under arbitrary translations
 
 \begingroup
 \hypersetup{hidelinks}
-\leanquotesetup{sourceurl=https://github.com/slef/one-tile-paper/blob/main/}
 
 We prove @thm:undecidability by three computable reductions.  Given a
 periodic preplacement of trominoes, we construct a family of tiles for
 which a common set of translation vectors encodes the preplacement.
 Completing the preplacement corresponds to tiling this set by spaced
 trominoes.  We combine the family into one centrally symmetric prototile
-for $\Z^2$, then replace each point by a polyomino whose shape forces
-the grid even under arbitrary Euclidean motions.[^composition]
+for $\Z^2$, and then replace each of its points by a polyomino whose shape
+forces the grid even under arbitrary Euclidean motions.[^composition]
 
 [^composition]:
   \leanlogo{} See \leanstep{MaskReduction}{Mask.source_tiles} for the first two
@@ -614,7 +623,7 @@ the grid even under arbitrary Euclidean motions.[^composition]
     \node[align=center] at (8.75,-1.17) {One prototile\\for $\Z^2$};
     \node[align=center] at (13,-1.17) {One polyomino\\for $\R^2$ (detail)};
 
-The polyomino tiles the plane if and only if the preplacement can be
+The resulting polyomino tiles the plane if and only if the preplacement can be
 completed.  Thus @thm:completion gives co-RE-hardness in all cases of
 @thm:undecidability, and @sec:intro gives the co-RE membership results.
 For @cor:aperiodic we also show that each reduction takes fully periodic
@@ -624,13 +633,13 @@ solutions back to fully periodic solutions.
 
 By a ***tromino*** we mean the $1\times3$ rectangle $\tromH$, in either
 orientation.  In the ***tromino completion*** problem,
-we are given a collection of nonoverlapping trominoes in $\Z^2$ and
+we are given a collection of nonoverlapping preplaced trominoes in $\Z^2$ and
 wish to determine whether the remaining cells can be tiled by trominoes.
 
 For finitely many preplaced trominoes, this problem is NP-complete
 \cite[Theorem~5.9]{Trominoes}.  We use a ***periodic preplacement***,
 specified by finitely many trominoes and two linearly independent integer
-vectors.  We preplace all translates of these trominoes by integer linear
+vectors, consisting of all translates of those trominoes by integer linear
 combinations of the two vectors.
 
 : theorem[{MIT--ULB CompGeom Group \cite[Theorem~5.7]{Trominoes}}] @=thm:completion
@@ -694,7 +703,7 @@ combinations of the two vectors.
 A completion need not have the same periods as the preplacement.
 For example, the preplacement in @fig:parity has period $4$ in each
 coordinate.  A completion with these periods would partition the $10$
-uncovered cells modulo $4$ into triples, which is impossible.  The completion shown
+uncovered cells per $4\times4$ period into triples, which is impossible.  The completion shown
 repeats every $12$ columns and $4$ rows.  Some periodic preplacements
 admit completions but no fully periodic completion
 \cite[Corollary~5.8]{Trominoes}.
@@ -708,7 +717,7 @@ tiling to the next, but the set of translation vectors is the same.
 
 For sets $A,B$ of points, write $A+b=\{a+b:a\in A\}$ and
 $A+B=\bigcup_{b\in B}(A+b)$.  We write $A\oplus B$ for $A+B$ if the
-translates $A+b$, $b\in B$, are pairwise disjoint.
+translates $A+b$ for $b\in B$ are pairwise disjoint.
 
 We write the two orientations of a tromino as
 $\tromH=\{(-1,0),(0,0),(1,0)\}$ and $\tromV=\{(0,-1),(0,0),(0,1)\}$.
@@ -747,8 +756,8 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
 \begin{samepage}
 : definition[Simultaneous tiling] @=def:simultaneous
   Given positive integers $M,d$ and a finite nonempty family $\calR$
-  of nonempty subsets of $G$, with $\calR$ closed under quarter-turns, decide
-  whether there is an $E_0\subseteq G$ such that
+  of nonempty subsets of $G=(\Z/M\Z)^2$, with $\calR$ closed under
+  quarter-turns, decide whether there is an $E_0\subseteq G$ such that
   1. for each $T\in\calR$, $E_0$ passes the ***test*** $E_0\oplus T=G$,
      i.e., the translates $T+e$ for $e\in E_0$ tile $G$, and
   2. the periodic extension $E=\{z\in\Z^2:z\bmod M\in E_0\}$ can be
@@ -839,15 +848,15 @@ black squares (@fig:simultaneous).
 
 Pairing each black square with its right neighbor gives a tiling by
 $T_1$, and pairing it with its upper neighbor gives a tiling by $T_2$.
-As $-T_i$ is a translate of $T_i$, $E_0$ passes all four tests.
-In fact, the tests determine $E_0$ up to translation.  The test for
-$T_1$ requires exactly one of each square and its left neighbor to
-belong to $E_0$, and $T_2$ imposes the same condition vertically.
+Because $-T_i$ is a translate of $T_i$, $E_0$ passes all four tests.
+In fact, the tests determine $E_0$ up to translation: the test for
+$T_1$ requires every pair of horizontally adjacent squares to contain
+exactly one point of $E_0$, and $T_2$ imposes the same condition vertically.
 
 To tile $E$ by trominoes of spacing $2$, consider the points of $E$ in
 $\{0,\ldots,5\}^2$.  The nine points with both coordinates even form
-three horizontal trominoes, and the nine with both coordinates odd form
-three vertical trominoes.  Translating these six trominoes by $6\Z^2$ tiles $E$.
+three horizontal spaced trominoes, and the nine with both coordinates odd form
+three vertical spaced trominoes.  Translating these six trominoes by $6\Z^2$ tiles $E$.
 
 In general we can enumerate all $E_0$ passing the tests.  By
 @thm:completion and the following reduction, it is undecidable whether
@@ -863,8 +872,9 @@ any of their periodic extensions can be tiled by trominoes of spacing $d$.
     reduction and \leanstep{Layers}{Layer.periodic_read} for the periodicity assertion.
 
 Color the preplaced cells black and the others white.  Any completion
-tiles the plane by monochromatic trominoes.  Conversely, given such a tiling,
-we can replace its black trominoes by the preplaced ones.
+tiles the plane by ***monochromatic*** trominoes (each covering three cells
+of the same color).  Conversely, given such a tiling, we can replace its
+black trominoes by the preplaced ones to obtain a completion.
 
 To encode this coloring $c$ by a set $E_c$ of points, we double both
 coordinates and shift each black point one unit to the right (@fig:shift).
@@ -930,10 +940,9 @@ undoing the shift and scaling gives a monochromatic tromino.
 We use a larger spacing $d$ to encode row and column numbers as well.
 The tests relate the color of each cell to its row and column modulo
 a period.  For example, in @fig:parity membership in a horizontal
-preplaced tromino is the AND of $y=3$ and $x\in\{0,1,2\}$ modulo $4$.
+preplaced tromino is the AND of $y=3$ and $x\in\{0,1,2\}$ modulo~$4$.
 We construct the tests so that an incorrect membership bit causes
 a gap or an overlap (@sec:first-reduction).
-
 \end{samepage}
 
 We adapt the construction of Yang and Shen [[YangShen]], which builds
@@ -961,8 +970,9 @@ takes one spaced tromino to the other.
     for the periodic case.
 
 We combine scaled copies of the test tiles into a single set $S$
-with quarter-turn symmetry, using different residue classes modulo the
-scale factor $m$ for different tests.  The tile $F$ consists of three
+with quarter-turn symmetry (possible because $\calR$ is closed under
+quarter-turns), using different residue classes modulo the
+scale factor $m$ for different tests.  The prototile $F$ consists of three
 copies of $S$ spaced $md$ apart (@fig:replace-points).  Writing $\sqcup$
 for disjoint union, we have
 $$
@@ -1007,7 +1017,7 @@ $$
 Given a solution, place a copy of $S$ at each point of $mE$.
 These copies tile $\Z^2$ because $E_0$ passes every test.
 Each spaced tromino in the tiling of $E$ groups three copies of $S$ into a
-translate of $F$ or, by quarter-turn symmetry of $S$, a rotated
+translate of $F$ or, by quarter-turn symmetry of $S$, a quarter-turned
 copy of $F$.  We sketch the converse in @sec:packing.
 
 ## Tiling the Euclidean Plane @=sec:euclidean
@@ -1030,10 +1040,10 @@ copy of $F$.  We sketch the converse in @sec:packing.
 
 We adapt our 3D construction [[DemaineLangerman2026]] by replacing
 each point $e\in F$ by $30e+T$, where $T$ is the four-key tile in
-@fig:chiral-gadget.  As $T$ has quarter-turn symmetry and tiles by
-translations in $30\Z^2$, this replacement converts any tiling by $F$
-into a tiling by $P(F)$ on the lattice and, by taking solid bodies,
-in the plane.
+@fig:chiral-gadget.  Because $T$ has quarter-turn symmetry and tiles by
+translations in $30\Z^2$, this replacement converts any tiling of $\Z^2$
+by $F$ via lattice rigid motions into a tiling by $P(F)$ on the lattice
+and, by taking solid bodies, in the plane.
 
 : figure[!htbp]
   \centering
@@ -1095,9 +1105,10 @@ in the plane.
     keys.  Together with $B$ they form a fundamental domain for $30\Z^2$.
   @=fig:chiral-gadget
 
-Conversely, the keys force adjacent copies of $T$ to line up, even
-if we allow reflections.  Recovering the grid gives a tiling by $F$
-and recovers any periods of the original tiling, scaled down by $30$
+Conversely, the chiral keys force adjacent copies of $T$ to align on the
+$30\Z^2$ grid without reflections, even under arbitrary Euclidean motions.
+Recovering this grid yields a tiling of $\Z^2$ by $F$ via lattice rigid
+motions, and scales any periods of the original tiling down by $30$
 (@sec:recover-grid).
 
 # From Tromino Completion to Simultaneous Tiling @=sec:first-reduction
@@ -1115,7 +1126,7 @@ preplacement.
 \begin{samepage}
 ## Encoding the Preplacement @=sec:coloring
 
-A tromino is ***monochromatic*** if its three cells have the same color.
+Recall that a tromino is monochromatic if its three cells have the same color.
 
 : lemma @=lem:coloring
   Given a periodic preplacement, color the covered cells black and the
@@ -1558,21 +1569,25 @@ and two independent periods remain independent.  $\square$
 
 We made heavy use of AI to find, write, and formalize the proof,
 and we do not claim that this paper is a complete human-readable account of it.
-Instead, this paper (`paper.texlish`) is the *human half* of a hybrid human/AI
+Instead, this paper ([`paper.texlish`](https://github.com/slef/one-tile-paper/blob/main/paper.texlish))
+is the *human half* of a hybrid human/AI
 paper, containing only the part intended for humans:
 an explanation of the problem and its history (@sec:intro),
 the precise formalization of the theorem statements (@sec:lean),
 and the main intuition behind the reduction (\cref{sec:overview,sec:first-reduction,sec:geometry}).
-The rigor of the proof comes from the Lean~4 formalization rather than
+The rigor of the proof comes from the Lean~4 formalization (in
+[the repository](https://github.com/slef/one-tile-paper)) rather than
 from the text.
 
-The companion *AI half* (`slop.pdf`, source `slop.texlish`) is an LLM-generated
+The companion *AI half* ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf),
+source [`slop.texlish`](https://github.com/slef/one-tile-paper/blob/main/slop.texlish))
+is an LLM-generated
 technical article, not meant for human consumption, which gives the full
 details of the construction and both directions of the proof, together with a
-description of the finite algebraic verification program `check-rotation.cpp`
+description of the finite algebraic verification program
+[`check-rotation.cpp`](https://github.com/slef/one-tile-paper/blob/main/check-rotation.cpp)
 (which checks the sign-symmetric clock bijections and selected fibers of the
 forward position tests in all four orientations).
-% TODO: Add repository links once public.
 
 #* Acknowledgments
 
