@@ -564,20 +564,28 @@ when the set of motions is closed under arbitrary translations
 \begingroup
 \hypersetup{hidelinks}
 
-We prove @thm:undecidability by three computable reductions.  Given a
-periodic preplacement of trominoes, we construct a family of tiles for
-which a common set of translation vectors encodes the preplacement.
-Completing the preplacement corresponds to tiling this set by spaced
-trominoes.  We combine the family into one centrally symmetric prototile
-for $\Z^2$, and then replace each of its points by a polyomino whose shape
-forces the grid even under arbitrary Euclidean motions.[^composition]
+We prove @thm:undecidability via three computable reductions (@fig:overview).
+We start from ***periodic tromino completion*** (@sec:completion): given a periodic
+preplacement of nonoverlapping $\tromH$ trominoes in $\Z^2$, decide whether
+the remaining cells can be tiled by $\tromH$ trominoes.
+First, we reduce this problem to ***simultaneous tiling*** on an $M\times M$ torus
+(@sec:simultaneous): we construct a family of "test" tiles such that, if a single
+set of translation vectors tiles the torus separately with each test tile, then
+that set must encode the preplacement; completing the preplacement then
+corresponds to tiling the periodic extension of those translation vectors in
+$\Z^2$ by scaled trominoes.
+Second, we pack the test tiles and the scaled tromino into a single centrally
+symmetric (disconnected) prototile for $\Z^2$ that tiles by lattice
+translations and quarter-turns if and only if the simultaneous tiling instance
+has a solution (@sec:combine).
+Third, we replace each lattice point of this prototile by a chiral
+$30\times30$ polyomino whose interlocking "keys" lock all tiles onto a common
+grid with the same chirality, lifting the reduction from lattice rigid motions
+on $\Z^2$ to arbitrary Euclidean motions (including continuous rotations and
+reflections) on $\R^2$ (@sec:euclidean).
 
-[^composition]:
-  \leanlogo{} See \leanstep{MaskReduction}{Mask.source_tiles} for the first two
-  reductions together and \leanstep{KeyReduction}{FourKey.correct} and
-  \leanstep{Euclidean}{FourKey.euclidean} for the last.
-
-: center
+: figure[!htbp]
+  \centering
   : tikzpicture[>=Latex,font=\small]
     % One period of the preplacement.
     \begin{scope}[shift={(-0.56,-0.56)},x=0.28cm,y=0.28cm]
@@ -629,19 +637,30 @@ forces the grid even under arbitrary Euclidean motions.[^composition]
         \end{scope}
       }
     \end{scope}
-    \draw[->,semithick] (0.85,0) -- node[above] {@lem:simultaneous} (2.65,0);
-    \draw[->,semithick] (5.66,0) -- node[above] {@lem:combine} (7.21,0);
-    \draw[->,semithick] (10.3,0) -- node[above] {@lem:keys} (11.94,0);
-    \node[align=center] at (0,-1.17) {Periodic tromino\\completion};
+    \draw[->,semithick] (0.85,0) -- node[above] {\S\ref{sec:simultaneous}} (2.65,0);
+    \draw[->,semithick] (5.66,0) -- node[above] {\S\ref{sec:combine}} (7.21,0);
+    \draw[->,semithick] (10.3,0) -- node[above] {\S\ref{sec:euclidean}} (11.94,0);
+    \node[align=center] at (0,-1.17) {Periodic tromino\\completion (\S\ref{sec:completion})};
     \node[align=center] at (4.2,-1.17) {Simultaneous\\tiling};
     \node[align=center] at (8.75,-1.17) {One prototile\\for $\Z^2$};
     \node[align=center] at (13,-1.17) {One polyomino\\for $\R^2$ (detail)};
+  \caption: Overview of the three computable reductions from periodic tromino
+    completion (@sec:completion) to monotiling $\R^2$ under arbitrary Euclidean
+    motions (@sec:euclidean).
+  @=fig:overview
 
-The resulting polyomino tiles the plane if and only if the preplacement can be
-completed.  Thus @thm:completion gives co-RE-hardness in all cases of
-@thm:undecidability, and @sec:intro gives the co-RE membership results.
-For @cor:aperiodic we also show that each reduction takes fully periodic
-solutions back to fully periodic solutions.
+The resulting polyomino tiles $\R^2$ (and its underlying lattice prototile
+tiles $\Z^2$) if and only if the input preplacement can be completed.
+Because periodic tromino completion is co-RE-complete
+\cite[Theorem~5.7]{Trominoes}, this yields co-RE-hardness
+in all cases of @thm:undecidability, while @sec:intro gives the co-RE
+membership results.
+For @cor:aperiodic, each reduction also preserves full periodicity in the
+reverse direction: any fully periodic tiling of the output pulls back to a
+fully periodic completion of the input.  Applying the reductions to a periodic
+preplacement that admits a completion but no fully periodic completion
+\cite[Corollary~5.8]{Trominoes} therefore yields the desired aperiodic
+monotile.
 
 ## Periodic Tromino Completion @=sec:completion
 
@@ -716,18 +735,21 @@ combinations of the two vectors.
 
 A completion need not have the same periods as the preplacement.
 For example, the preplacement in @fig:parity has period $4$ in each
-coordinate.  A completion with these periods would partition the $10$
-uncovered cells per $4\times4$ period into triples, which is impossible.  The completion shown
+coordinate.  A completion with those periods would partition the $10$
+uncovered cells in each $4\times4$ period into triples, which is impossible
+because $10$ is not divisible by $3$.  The completion shown
 repeats every $12$ columns and $4$ rows.  Some periodic preplacements
 admit completions but no fully periodic completion
 \cite[Corollary~5.8]{Trominoes}.
 
 ## Simultaneous Tiling @=sec:simultaneous
 
-Our first reduction uses several tilings of the discrete torus
-$G=(\Z/M\Z)^2$, i.e., an $M\times M$ grid with opposite sides identified.
-Each tiling uses translates of a single tile.  The tile varies from one
-tiling to the next, but the set of translation vectors is the same.
+Our first reduction converts periodic tromino completion into an
+intermediate problem on the discrete $M\times M$ torus $G=(\Z/M\Z)^2$ (an
+$M\times M$ grid with opposite sides identified).  We ask for a single set
+$E_0\subseteq G$ of translation vectors that separately tiles $G$ with each
+tile in a given family, while also allowing its periodic extension to $\Z^2$ to
+be tiled by scaled trominoes.
 
 For sets $A,B$ of points, write $A+b=\{a+b:a\in A\}$ and
 $A+B=\bigcup_{b\in B}(A+b)$.  We write $A\oplus B$ for $A+B$ if the
@@ -872,9 +894,11 @@ $\{0,\ldots,5\}^2$.  The nine points with both coordinates even form
 three horizontal spaced trominoes, and the nine with both coordinates odd form
 three vertical spaced trominoes.  Translating these six trominoes by $6\Z^2$ tiles $E$.
 
-In general we can enumerate all $E_0$ passing the tests.  By
-@thm:completion and the following reduction, it is undecidable whether
-any of their periodic extensions can be tiled by trominoes of spacing $d$.
+Because $G$ is finite, we can in general enumerate all subsets $E_0\subseteq G$
+that pass every test in $\calR$.  The difficulty lies in condition~(2): by
+@thm:completion and the following reduction, it is undecidable whether any
+of the resulting periodic extensions $E$ can be tiled by trominoes of
+spacing $d$.
 
 : lemma[Encoding the preplacement] @=lem:simultaneous
   Given a periodic preplacement of trominoes, we can compute an instance of
@@ -885,10 +909,12 @@ any of their periodic extensions can be tiled by trominoes of spacing $d$.
     \leanlogo{} See \leanstep{MaskReduction}{Mask.source_reduction} for the
     reduction and \leanstep{Layers}{Layer.periodic_read} for the periodicity assertion.
 
-Color the preplaced cells black and the others white.  Any completion
-tiles the plane by ***monochromatic*** trominoes (each covering three cells
-of the same color).  Conversely, given such a tiling, we can replace its
-black trominoes by the preplaced ones to obtain a completion.
+Color the preplaced cells black and the remaining cells white.  Using the
+preplaced trominoes on the black cells and the added trominoes on the white
+cells, any completion gives a tiling of $\Z^2$ by ***monochromatic***
+trominoes (each covering three cells of the same color).  Conversely, given
+any monochromatic tromino tiling, replacing its black trominoes by the
+preplaced ones yields a completion.
 
 To encode this coloring $c$ by a set $E_c$ of points, we double both
 coordinates and shift each black point one unit to the right (@fig:shift).
@@ -951,12 +977,18 @@ undoing the shift and scaling gives a monochromatic tromino.
   @=fig:shift
 
 \begin{samepage}
-We use a larger spacing $d$ to encode row and column numbers as well.
-The tests relate the color of each cell to its row and column modulo
-a period.  For example, in @fig:parity membership in a horizontal
-preplaced tromino is the AND of $y=3$ and $x\in\{0,1,2\}$ modulo~$4$.
-We construct the tests so that an incorrect membership bit causes
-a gap or an overlap.
+To enforce the preplacement using translation-invariant tests on $G$, we use a
+larger spacing $d$ so that each cell $(x,y)$ corresponds to a $d\times d$ block
+holding several independent colorings (***planes***), each assigned its own
+disjoint offsets inside the block.  Because every tromino of spacing $d$ stays
+in a single residue class modulo $d\Z^2$, tiling $E$ by spaced trominoes is
+equivalent to tiling each plane independently by monochromatic trominoes.
+We use auxiliary planes to record each cell's row and column numbers modulo a
+common period $N$, and construct tests in $\calR$ that enforce these
+coordinates and relate them to the cell's preplacement color.  For example, in
+@fig:parity, membership in a horizontal preplaced tromino is the AND of $y=3$
+and $x\in\{0,1,2\}$ modulo~$4$.  We design the tests so that any incorrect
+coordinate or membership bit causes a gap or an overlap in some test tiling.
 \end{samepage}
 
 We adapt the construction of Yang and Shen [[YangShen]], which builds
@@ -983,12 +1015,15 @@ takes one spaced tromino to the other.
     tileability, and symmetry.  See \leanstep{Periodic}{Periodic.packed}
     for the periodic case.
 
-We combine scaled copies of the test tiles into a single set $S$
-with quarter-turn symmetry (possible because $\calR$ is closed under
-quarter-turns), using different residue classes modulo the
-scale factor $m$ for different tests.  The prototile $F$ consists of three
-copies of $S$ spaced $md$ apart (@fig:replace-points).  Writing $\sqcup$
-for disjoint union, we have
+First, we lift each torus test $E_0\oplus T=G$ to tiling equations on $\Z^2$
+(adding variants with one point shifted by $(M,0)$ or $(0,M)$ so that any
+solution $E\subseteq\Z^2$ is forced to be $M$-periodic).  We then scale these lifted test tiles by a large
+even factor $m$ and pack them into a single finite set $S$ with quarter-turn
+symmetry (possible because $\calR$ is closed under quarter-turns), assigning
+each test its own subset of residue classes modulo $m$ so that different tests
+occupy disjoint residue classes of $\Z^2/m\Z^2$.  The prototile $F$ consists
+of three copies of $S$ spaced $md$ apart (@fig:replace-points): writing
+$\sqcup$ for disjoint union,
 $$
  F=md\,\tromH\oplus S=(S-(md,0))\sqcup S\sqcup(S+(md,0)).
 $$
@@ -1028,11 +1063,19 @@ $$
     for the X pentomino $S$ and $md=6$.
   @=fig:replace-points
 
-Given a solution, place a copy of $S$ at each point of $mE$.
-These copies tile $\Z^2$ because $E_0$ passes every test.
-Each spaced tromino in the tiling of $E$ groups three copies of $S$ into a
-translate of $F$ or, by quarter-turn symmetry of $S$, a quarter-turned
-copy of $F$.
+Given a solution $E_0$ with periodic extension $E$, placing a copy of $S$ at
+each point of $mE$ tiles each residue class modulo $m$ independently via its
+corresponding test, and hence tiles all of $\Z^2$.  Each spaced tromino in
+the tiling of $E$ then groups three copies of $S$ into a translate of $F$ or,
+by the quarter-turn symmetry of $S$, a quarter-turned copy of $F$.
+
+Conversely, we choose the residue-class subsets assigned to the tests to
+satisfy a local overlap condition (proved to exist probabilistically and found
+by exhaustive search).  In any tiling of $\Z^2$ by lattice rigid motions of
+$F$, this overlap condition forces arbitrarily large regions to align on a
+common $m\Z^2$ grid; passing to a limit (or directly, when the tiling is fully
+periodic) yields a tiling aligned to $m\Z^2$, from which we read off $E_0$ and
+a spaced-tromino tiling of $E$.
 
 ## Tiling the Euclidean Plane @=sec:euclidean
 
@@ -1052,12 +1095,12 @@ copy of $F$.
     See \leanstep{FourKey}{FourKey.central} for symmetry.  The Euclidean
     periodicity assertion is outside the formalization.
 
-We adapt our 3D construction [[DemaineLangerman2026]] by replacing
-each point $e\in F$ by $30e+T$, where $T$ is the four-key tile in
-@fig:chiral-gadget.  Because $T$ has quarter-turn symmetry and tiles by
-translations in $30\Z^2$, this replacement converts any tiling of $\Z^2$
-by $F$ via lattice rigid motions into a tiling by $P(F)$ on the lattice
-and, by taking solid bodies, in the plane.
+We adapt our 3D construction [[DemaineLangerman2026]] by replacing each point
+$e\in F$ by $30e+T$, where $T$ is the chiral four-key tile in
+@fig:chiral-gadget.  Because $T$ has quarter-turn symmetry and tiles $\Z^2$ by
+translations in $30\Z^2$, this replacement converts any tiling of $\Z^2$ by
+$F$ via lattice rigid motions into a tiling by $P(F)$ on $\Z^2$ and, by taking
+solid bodies, on $\R^2$.
 
 : figure[!htbp]
   \centering
@@ -1119,10 +1162,12 @@ and, by taking solid bodies, in the plane.
     keys.  Together with $B$ they form a fundamental domain for $30\Z^2$.
   @=fig:chiral-gadget
 
-Conversely, the chiral keys force adjacent copies of $T$ to align on the
-$30\Z^2$ grid without reflections, even under arbitrary Euclidean motions.
-Recovering this grid yields a tiling of $\Z^2$ by $F$ via lattice rigid
-motions, and scales any periods of the original tiling down by $30$.
+Conversely, in any tiling of $\R^2$ by the solid body of $P(F)$ under
+arbitrary Euclidean motions, the asymmetric keys and recesses of $T$ can match
+only without reflection, locking all copies of $T$ onto a common rotated and
+translated $30\Z^2$ grid with the same chirality.  Undoing this single global
+isometry and scaling the grid down by $30$ recovers a tiling of $\Z^2$ by $F$
+via lattice rigid motions (and scales any translation periods down by $30$).
 
 \endgroup
 

@@ -167,20 +167,29 @@ reductions producing a single prototile from each input instance.
 \begingroup
 \hypersetup{hidelinks}
 
-We prove the hardness assertions of @thm:main by three computable reductions.  Given a
-periodic preplacement of trominoes, we construct a family of tiles for
-which a common set of translation vectors encodes the preplacement.
-Completing the preplacement corresponds to tiling this set by spaced
-trominoes.  We combine the family into one centrally symmetric prototile
-for $\Z^2$, and then replace each of its points by a polyomino whose shape
-forces the grid even under arbitrary Euclidean motions.[^composition]
+We prove the hardness assertions of @thm:main via three computable reductions
+(@fig:overview).
+We start from ***periodic tromino completion*** (@sec:completion): given a periodic
+preplacement of nonoverlapping $1\times3$ trominoes in $\Z^2$, decide whether
+the remaining cells can be tiled by $1\times3$ trominoes.
+First, we reduce this problem to ***simultaneous tiling*** on an $M\times M$ torus
+(@sec:simultaneous): we construct a family of "test" tiles such that, if a single
+set of translation vectors tiles the torus separately with each test tile, then
+that set must encode the preplacement; completing the preplacement then
+corresponds to tiling the periodic extension of those translation vectors in
+$\Z^2$ by scaled trominoes.
+Second, we pack the test tiles and the scaled tromino into a single centrally
+symmetric (disconnected) prototile for $\Z^2$ that tiles by lattice
+translations and quarter-turns if and only if the simultaneous tiling instance
+has a solution (@sec:combine).
+Third, we replace each lattice point of this prototile by a chiral
+$30\times30$ polyomino whose interlocking "keys" lock all tiles onto a common
+grid with the same chirality, lifting the reduction from lattice translations
+and quarter-turns on $\Z^2$ to arbitrary Euclidean motions (including
+continuous rotations and reflections) on $\RR^2$ (@sec:recover-grid).
 
-[^composition]:
-  \leanlogo{} See \leanstep{MaskReduction}{Mask.source_tiles} for the first two
-  reductions together and \leanstep{KeyReduction}{FourKey.correct} and
-  \leanstep{Euclidean}{FourKey.euclidean} for the last.
-
-: center
+: figure[!htbp]
+  \centering
   : tikzpicture[>=Latex,font=\small]
     % One period of the preplacement.
     \begin{scope}[shift={(-0.56,-0.56)},x=0.28cm,y=0.28cm]
@@ -235,15 +244,25 @@ forces the grid even under arbitrary Euclidean motions.[^composition]
     \draw[->,semithick] (0.85,0) -- node[above] {\S\ref{sec:simultaneous}} (2.65,0);
     \draw[->,semithick] (5.66,0) -- node[above] {\S\ref{sec:combine}} (7.21,0);
     \draw[->,semithick] (10.3,0) -- node[above] {\S\ref{sec:recover-grid}} (11.94,0);
-    \node[align=center] at (0,-1.17) {Periodic tromino\\completion};
+    \node[align=center] at (0,-1.17) {Periodic tromino\\completion (\S\ref{sec:completion})};
     \node[align=center] at (4.2,-1.17) {Simultaneous\\tiling};
     \node[align=center] at (8.75,-1.17) {One prototile\\for $\Z^2$};
     \node[align=center] at (13,-1.17) {One polyomino\\for $\RR^2$ (detail)};
+  \caption: Overview of the three computable reductions from periodic tromino
+    completion (@sec:completion) to monotiling $\RR^2$ under arbitrary Euclidean
+    motions (@sec:recover-grid).
+  @=fig:overview
 
-The resulting polyomino tiles the plane if and only if the preplacement
-can be completed.  Each reduction also takes fully periodic solutions
-back to fully periodic solutions.  Thus a preplacement that admits a
-completion but no fully periodic completion gives @cor:aperiodic.
+The resulting polyomino tiles $\RR^2$ (and its underlying lattice prototile
+tiles $\Z^2$) if and only if the input preplacement can be completed.
+Because periodic tromino completion is co-RE-complete
+\cite[Theorem~5.7]{Trominoes}, this yields co-RE-hardness
+in all cases of @thm:main.
+Each reduction also preserves full periodicity in the reverse direction: any
+fully periodic tiling of the output pulls back to a fully periodic completion
+of the input, so applying the reductions to a periodic preplacement that
+admits a completion but no fully periodic completion
+\cite[Corollary~5.8]{Trominoes} gives @cor:aperiodic.
 
 In this section we first describe the three reductions in the order in which
 we apply them.
@@ -2614,7 +2633,7 @@ more than $120m\ge 240$ units.
   Since no square can cross $y=2$ from above or $y=0$ from below, induction in
   both vertical directions forces every square in the tiling to have $y\in\Z$.
   Symmetrically, any vertical-edge misalignment forces all squares to have the
-  same $x\bmod 1$, and if no edge is misaligned at all then every square lies on
+  same $x\bmod 1$, and, if no edge is misaligned at all, then every square lies on
   a single translate of $\Z^2$.
 
   Assume after a global translation that every square lies in a horizontal strip
