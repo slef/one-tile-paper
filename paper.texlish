@@ -606,7 +606,7 @@ We prove @thm:undecidability via three computable reductions, as summarized in
    instance has a solution (@sec:combine).
 3. We replace each lattice point of this prototile by a chiral $30\times30$
    polyomino whose interlocking "keys" lock all tiles onto a common grid with
-   the same chirality, lifting the reduction from lattice rigid motions on
+   the same chirality, extending the reduction from lattice rigid motions on
    $\Z^2$ to arbitrary Euclidean motions (including continuous rotations and
    reflections) on $\R^2$ (@sec:euclidean).
 
@@ -1085,25 +1085,34 @@ The union of the four pairs is an octomino $S$ with quarter-turn symmetry.
   @=fig:replace-points
 
 Given a candidate $E_0$ with periodic extension $E$, place a copy of $S$
-at each point of $2E$.  The purple pairs cover every lower left cell
-exactly once if and only if $E\oplus T_1=\Z^2$.  The same holds for the
-other three corners and their respective tests.  Because the four pairs
-move together, all four tests use the same set $E$ of translations.
-Thus $2E\oplus S=\Z^2$ if and only if $E_0$ passes all four tests.
+at each point of $2E$.  Looking only at the lower left cell of each
+block, we recover the placement of a horizontal domino $T_1$ at each
+point of $E$.  Thus the purple pairs cover these cells exactly once if
+and only if $E_0$ passes the test for $T_1$.  The other three corners
+give the other three tests, all with the same translations because the
+four pairs move together.  Hence the copies of $S$ tile $\Z^2$ if and
+only if $E_0$ passes all four tests.
 
 In the checkerboard tiling of @fig:simultaneous, each horizontal tromino
 of spacing $2$ groups three copies of $S$ spaced $4$ apart into a copy
 of $F$.  Each vertical tromino gives a quarter-turn of $F$.
 
-In general, we lift the torus tests to $\Z^2$, adding variants with
-one point shifted by $(M,0)$ or $(0,M)$ to force $E$ to be $M$-periodic.
-We partition the $m^2$ residue classes modulo a large even integer $m$
-among the lifted tests, assigning several classes to each test.  In each
-class we place a copy of its test scaled by $m$, arranging the copies so
-that their union $S$ has quarter-turn symmetry.
+In general, we unroll the $M\times M$ torus onto $\Z^2$.  For each test
+tile $T$, we choose one representative in $\Z^2$ of each point of $T$.
+Then $E_0$ passes the test if and only if copies of the resulting tile
+placed at the points of $E$ tile $\Z^2$.  To force $E$ to repeat every
+$M$ rows and columns, we also test two variants in which we shift one
+point by $(M,0)$ or $(0,M)$.  Over all copies, this point covers a
+translate of $E$.  As the other points still cover the same cells,
+this translate of $E$ must be unchanged by either shift.
 
-As above, a solution gives a tiling by copies of $S$ at $mE$.  The
-trominoes of spacing $d$ in $E$ group these copies into translates and
+We partition the $m^2$ residue classes modulo a large even integer $m$
+among these test tiles, assigning several classes to each tile.  In each
+class we place a copy of the assigned tile scaled by $m$, arranging the
+copies so that their union $S$ has quarter-turn symmetry.
+As in the example, the copies of $S$ at $mE$ tile $\Z^2$ if and only
+if the same set $E$ of translations works for every test tile.
+The trominoes of spacing $d$ in $E$ group these copies into translates and
 quarter-turns of
 $$
  F=md\,\tromH\oplus S=(S-(md,0))\sqcup S\sqcup(S+(md,0)),
@@ -1121,20 +1130,18 @@ a spaced-tromino tiling of $E$.
 ## Tiling the Euclidean Plane @=sec:euclidean
 
 : lemma[Four-key replacement] @=lem:keys
-  Given a finite nonempty $F\subset\Z^2$, we can compute a finite set
+  Given a finite set $F\subset\Z^2$, we can compute a finite set
   $P(F)\subset\Z^2$ such that the following are equivalent for any set
   $\mathcal M$ of Euclidean motions containing all real lattice rigid motions.[^keys]
   1. $F$ tiles $\Z^2$ by lattice rigid motions.
   2. $P(F)$ tiles $\Z^2$ by lattice isometries.
   3. The solid body of $P(F)$ tiles $\R^2$ by motions in $\mathcal M$.
 
-  The replacement preserves central symmetry and, for the sets $F$
-  constructed in @lem:combine, disconnectedness.  A fully periodic tiling in (2) or (3) yields one in (1).
+  The replacement preserves central symmetry.
   [^keys]:
     \leanlogo{} \leanstep{KeyReduction}{FourKey.correct} and
     \leanstep{Euclidean}{FourKey.euclidean} give the two equivalences.
-    See \leanstep{FourKey}{FourKey.central} for symmetry.  The Euclidean
-    periodicity assertion is outside the formalization.
+    See \leanstep{FourKey}{FourKey.central} for symmetry.
 
 We adapt our 3D construction [[DemaineLangerman2026]] by replacing each point
 $e\in F$ by $30e+T$, where $T$ is the chiral four-key tile in
