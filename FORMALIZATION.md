@@ -30,7 +30,7 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
 
 * [Abstract.tiling_undecidable](OneTile/Abstract.lean) rules out a
   computable decision procedure for a single input tile. Take
-  `motions = latticeQuarterTurns` for exactly the four rotations and
+  `motions = latticeRigidMotions` for exactly the four rotations and
   integer translations. `Abstract.tiling_coRE_complete` gives the
   complexity classification. `Abstract.aperiodic_tile` gives a centrally
   symmetric tile that tiles by quarter-turns and translations but has
@@ -142,13 +142,11 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
 
 **Verification status.** Both audits ([Audit.lean](Audit.lean) and
 [AuditHardness.lean](AuditHardness.lean)) pass locally against the pinned
-upstream revisions (`lean-wang` `5de89ee`, `lean-trominoes` `16a6a97d`),
-checking 3,991 theorem declarations across 222 local modules and all 16
-main results strictly under `propext`, `Classical.choice`, and
-`Quot.sound`, together with 4,229 transitive statement/definition
-dependencies of [OneTile/Abstract.lean](OneTile/Abstract.lean) (also
-verified under the 3 GiB bounded build at
-[`fa3c5e2`](https://github.com/slef/one-tile-paper/commit/fa3c5e2a84f1ba9a220fd7d6e91739ce4fb320d6)).
+upstream revisions (`lean-wang` `5de89ee`, `lean-trominoes` `96661a4d`),
+checking all local theorem declarations and all 16 main results strictly
+under `propext`, `Classical.choice`, and `Quot.sound`, together with all
+transitive statement/definition dependencies of
+[OneTile/Abstract.lean](OneTile/Abstract.lean).
 
 [OneTile/Abstract.lean](OneTile/Abstract.lean) states the main `ℤ²` and `ℝ²`
 theorems using minimal definitions referencing only itself, Mathlib, and
@@ -202,46 +200,18 @@ To also include the intermediate reduction from periodic orthogonal drawings
 lake build OneTile.Orientation
 ```
 
-### Lower-memory source check
+### Lower-memory bounded check
 
-Most certificate splits and import decoupling are already upstream in the
-pinned revisions of `lean-wang` (`5de89ee`) and `lean-trominoes` (`16a6a97d`).
-To fit strictly within a 3 GiB RAM cap on Linux with a systemd user manager
-and cgroup v2, run [`scripts/check_bounded.sh`](scripts/check_bounded.sh)
-after fetching the dependencies and the mathlib cache. It applies the
-remaining clause-pair and 3D-matching fan/gate splits to a temporary copy of
-`lean-trominoes` under `.lake/straight`, builds the full proof, and runs
-both audits under a hard cap of 3 GiB RAM, 256 MiB swap, and one CPU core:
+All certificate splits and import decoupling are upstream in the pinned
+revisions of `lean-wang` (`5de89ee`) and `lean-trominoes` (`96661a4d`), so
+plain `LEAN_NUM_THREADS=1 MIMALLOC_PURGE_DELAY=0 lake build` fits within a
+3 GiB RAM cap without any local patching scripts. On Linux with a systemd
+user manager and cgroup v2, [`scripts/check_bounded.sh`](scripts/check_bounded.sh)
+runs `lake build`, `Audit.lean`, and `AuditHardness.lean` directly under a
+hard cap of 3 GiB RAM, 256 MiB swap, and one CPU core:
 
 ```sh
 bash scripts/check_bounded.sh
-```
-
-[The preparation script](scripts/straight_source.py) leaves the dependency
-checkouts untouched and applies the following additional splits via Lake's
-package override:
-
-* Check the route certificates for crossover and duplicator gates with
-  a separate kernel proof for each pair of clauses. Each of the 26
-  possible first crossover clauses has its own module, so Lake can
-  reuse completed checks when the build is interrupted.
-* For adjacent variable and clause fans in the three-dimensional
-  matching reduction, check all 28 × 28 pairs of outer templates
-  separately. Split the other fan separation checks by template or
-  offset. Check each local gate by the number of active slots and
-  selected triple or slot. In the variable core, enumerate connector
-  assignments by their values on the three slots. Check clause contacts
-  one template at a time. The larger enumerations run without an
-  elaborator heartbeat limit, under the same process memory limits.
-
-On systems without the Linux resource controls, the individual commands
-below run the same checks without enforcing the memory caps:
-
-```sh
-python3 scripts/straight_source.py
-LEAN_NUM_THREADS=1 lake --packages=.lake/straight/packages.json build
-lake --packages=.lake/straight/packages.json env lean Audit.lean
-lake --packages=.lake/straight/packages.json env lean AuditHardness.lean
 ```
 ## From finite existence to computability
 
@@ -838,7 +808,7 @@ tilability of the output. This intermediate theorem can be checked with
 
 The source theorem is
 `LeanTrominoes.CompletionPattern.IBricks.iCompletion_coREHard` in
-[the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/16a6a97d9b127c0734d7b83e13bbb9bc586c9486/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
+[the pinned upstream revision](https://github.com/edemaine/lean-trominoes/blob/96661a4d0aec857da619478f5f6ac0e3b4011f9c/LeanTrominoes/Tiling/Completion/CompletionIHardness.lean).
 The intermediate target `OneTile.Promise` leaves this source theorem as an
 explicit premise. [Hardness](OneTile/Hardness.lean) imports it directly to
 supply `source_hard`. Its main lattice statements are `tiles_coREComplete`,

@@ -27,15 +27,15 @@ abbrev AbsPrototile := List AbsPoint
 def AbsCentrallySymmetric (P : AbsPrototile) : Prop :=
   ∃ c : AbsPoint, ∀ p : AbsPoint, c - p ∈ P ↔ p ∈ P
 
-def AbsMirror (p : AbsPoint) : AbsPoint := (-p.1, p.2)
+def AbsQuarterTurn : AbsPoint → AbsPoint := fun (x, y) => (-y, x)
 
-def AbsRotations : Set (AbsPoint → AbsPoint) := {id, J, -id, -J}
+def AbsMirror : AbsPoint → AbsPoint := fun (x, y) => (-x, y)
 
-def AbsLatticeQuarterTurns : Set (AbsPoint → AbsPoint) :=
-  {(fun p => t + r p) | (t : AbsPoint) (r ∈ AbsRotations)}
+def AbsLatticeRigidMotions : Set (AbsPoint → AbsPoint) :=
+  {(t + ·) ∘ AbsQuarterTurn^[k] | (t : AbsPoint) (k : ℕ)}
 
 def AbsLatticeIsometries : Set (AbsPoint → AbsPoint) :=
-  AbsLatticeQuarterTurns ∪ {AbsMirror ∘ f | f ∈ AbsLatticeQuarterTurns}
+  AbsLatticeRigidMotions ∪ {AbsMirror ∘ f | f ∈ AbsLatticeRigidMotions}
 
 def AbsIsLatticeTiling (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint))
     (T : Set (AbsPoint → AbsPoint)) : Prop :=
@@ -46,8 +46,8 @@ def AbsTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :
 
 def AbsDoublyPeriodic (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
   ∃ T u v, AbsIsLatticeTiling P motions T ∧
-    (∀ f, (fun p => f p + u) ∈ T ↔ f ∈ T) ∧
-    (∀ f, (fun p => f p + v) ∈ T ↔ f ∈ T) ∧
+    (∀ f, (· + u) ∘ f ∈ T ↔ f ∈ T) ∧
+    (∀ f, (· + v) ∘ f ∈ T ↔ f ∈ T) ∧
     u.1 * v.2 - u.2 * v.1 ≠ 0
 
 abbrev AbsRealPoint := EuclideanSpace ℝ (Fin 2)
@@ -59,8 +59,8 @@ abbrev AbsMotion := AbsRealPoint ≃ᵃⁱ[ℝ] AbsRealPoint
 
 def AbsEmbed (p : AbsPoint) : AbsRealPoint := !₂[p.1, p.2]
 
-def AbsLatticeRotations : Set AbsMotion :=
-  {f | ∃ g ∈ AbsLatticeQuarterTurns, ∀ p, f (AbsEmbed p) = AbsEmbed (g p)}
+def AbsRealLatticeRigidMotions : Set AbsMotion :=
+  {f | ∃ g ∈ AbsLatticeRigidMotions, ∀ p, f (AbsEmbed p) = AbsEmbed (g p)}
 
 def AbsRealTiles (P : AbsPrototile) (motions : Set AbsMotion) : Prop :=
   ∃ T ⊆ motions, ∀ᵐ x ∂MeasureTheory.volume,
@@ -74,19 +74,26 @@ private def rotMap (k : Fin 4) (t : Cell) : Cell → Cell :=
 private def isoMap (r : Bool) (k : Fin 4) (t : Cell) : Cell → Cell :=
   fun p => t + FourKey.linear r (turns k.val p)
 
+private theorem quarterTurn_iterate (k : ℕ) (p : Cell) :
+    AbsQuarterTurn^[k] p = turns (k % 4) p := by
+  induction k generalizing p with
+  | zero => simp [turns]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply, ih]
+    rcases p with ⟨x, y⟩
+    have h4 : k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
+    rcases h4 with h | h | h | h <;>
+      simp [show (k + 1) % 4 = (k % 4 + 1) % 4 by omega, h, AbsQuarterTurn, turns, J]
+
 private theorem mem_quarterTurns {f : Cell → Cell} :
-    f ∈ AbsLatticeQuarterTurns ↔ ∃ k t, f = rotMap k t := by
+    f ∈ AbsLatticeRigidMotions ↔ ∃ k t, f = rotMap k t := by
   constructor
-  · rintro ⟨t, r, hr, rfl⟩
-    simp only [AbsRotations, Set.mem_insert_iff, Set.mem_singleton_iff] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact ⟨0, t, rfl⟩
-    · exact ⟨1, t, rfl⟩
-    · exact ⟨2, t, rfl⟩
-    · exact ⟨3, t, rfl⟩
+  · rintro ⟨t, k, rfl⟩
+    refine ⟨⟨k % 4, Nat.mod_lt _ (by decide)⟩, t, funext fun p => ?_⟩
+    simp [rotMap, quarterTurn_iterate]
   · rintro ⟨k, t, rfl⟩
-    refine ⟨t, turns k.val, ?_, rfl⟩
-    fin_cases k <;> simp [AbsRotations, turns, funext_iff]
+    refine ⟨t, k.val, funext fun p => ?_⟩
+    simp [rotMap, quarterTurn_iterate, Nat.mod_eq_of_lt k.isLt]
 
 private theorem mem_isometries {f : Cell → Cell} :
     f ∈ AbsLatticeIsometries ↔ ∃ b k t, f = isoMap b k t := by
@@ -96,14 +103,14 @@ private theorem mem_isometries {f : Cell → Cell} :
       exact ⟨false, k, t, rfl⟩
     · obtain ⟨k, t, rfl⟩ := mem_quarterTurns.mp hg
       refine ⟨true, k, AbsMirror t, ?_⟩
-      funext p
+      funext ⟨x, y⟩
       simp [AbsMirror, rotMap, isoMap, FourKey.linear, add_comm]
   · rintro ⟨b, k, t, rfl⟩
     cases b
     · exact Or.inl (mem_quarterTurns.mpr ⟨k, t, rfl⟩)
     · right
       refine ⟨rotMap k (AbsMirror t), mem_quarterTurns.mpr ⟨_, _, rfl⟩, ?_⟩
-      funext p
+      funext ⟨x, y⟩
       simp [AbsMirror, rotMap, isoMap, FourKey.linear, Prod.ext_iff, add_comm]
 
 private theorem isoMap_inj {r₁ r₂ : Bool} {k₁ k₂ : Fin 4} {t₁ t₂ : Cell}
@@ -124,7 +131,7 @@ private theorem rotMap_inj {k₁ k₂ : Fin 4} {t₁ t₂ : Cell}
   exact (isoMap_inj h').2
 
 private theorem tiles_quarterTurns_iff (P : Shape) :
-    OneTile.Tiles P ↔ AbsTiles P AbsLatticeQuarterTurns := by
+    OneTile.Tiles P ↔ AbsTiles P AbsLatticeRigidMotions := by
   constructor
   · rintro ⟨chosen, h⟩
     let emb : ℕ × Cell → (Cell → Cell) := fun p =>
@@ -414,7 +421,7 @@ private theorem undecidable_of_coRE_hard {α : Type} [Primcodable α] {p : α �
   exact ComputablePred.halting_problem 0 (by simpa using hcomp.not)
 
 private theorem central_reduction_lattice (motions : Set (AbsPoint → AbsPoint))
-    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     ∃ f : Source.Input → Shape, Computable f ∧ ∀ i,
       AbsCentrallySymmetric (f i) ∧ (Source.Problem i ↔ AbsTiles (f i) motions) := by
   obtain ⟨f, hf, hok⟩ := Mask.symmetric_reduction
@@ -428,7 +435,7 @@ private theorem central_reduction_lattice (motions : Set (AbsPoint → AbsPoint)
       hiff.trans ((FourKey.correct _).trans (tiles_isometries_iff _))⟩
 
 theorem tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
-    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     LeanWang.CoREComplete fun P : AbsPrototile => AbsTiles P motions := by
   refine ⟨?_, ?_⟩
   · rcases hm with rfl | rfl
@@ -439,12 +446,12 @@ theorem tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
     exact (source_hard p hp).trans ⟨f, hf, fun i => (hok i).2⟩
 
 theorem tiling_undecidable (motions : Set (AbsPoint → AbsPoint))
-    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     ¬ ComputablePred fun P : AbsPrototile => AbsTiles P motions :=
   undecidable_of_coRE_hard (tiling_coRE_complete motions hm).2
 
 theorem central_tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
-    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     LeanWang.CoREComplete fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsTiles P motions := by
   refine ⟨coREPred_and_computable centrallySymmetric_computable
@@ -455,7 +462,7 @@ theorem central_tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
     ⟨fun hi => ⟨(hok i).1, (hok i).2.mp hi⟩, fun h => (hok i).2.mpr h.2⟩⟩
 
 theorem central_tiling_undecidable (motions : Set (AbsPoint → AbsPoint))
-    (hm : motions ∈ ({AbsLatticeQuarterTurns, AbsLatticeIsometries} : Set _)) :
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     ¬ ComputablePred fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsTiles P motions :=
   undecidable_of_coRE_hard (central_tiling_coRE_complete motions hm).2
@@ -606,7 +613,7 @@ private theorem recover_independent {s : Shape}
     exact period_zsmul hv₁ 30 false k (a + FourKey.scale x + FourKey.adjust k)
 
 theorem aperiodic_tile :
-    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeQuarterTurns ∧
+    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeRigidMotions ∧
       ¬ AbsDoublyPeriodic P AbsLatticeIsometries := by
   obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
   refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
@@ -809,14 +816,14 @@ private theorem latticeMotion_apply (k : Fin 4) (t : Cell) (x : AbsRealPoint) :
     latticeMotion k t x = ofPlane (t.1, t.2) + quarterLinear k x := rfl
 
 private theorem latticeMotion_mem (k : Fin 4) (t : Cell) :
-    latticeMotion k t ∈ AbsLatticeRotations := by
+    latticeMotion k t ∈ AbsRealLatticeRigidMotions := by
   refine ⟨rotMap k t, mem_quarterTurns.mpr ⟨_, _, rfl⟩, fun p => ?_⟩
   rw [latticeMotion_apply]
   ext i
   fin_cases k <;> fin_cases i <;> simp [AbsEmbed, ofPlane, quarterLinear, rotMap, turns, J]
 
 private theorem admitsGrid_of_subset {motions : Set AbsMotion}
-    (hm : AbsLatticeRotations ⊆ motions) :
+    (hm : AbsRealLatticeRigidMotions ⊆ motions) :
     FourKey.AdmitsGrid (conjFrame '' motions) := by
   intro k hk t
   have hk4 : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
@@ -839,7 +846,7 @@ private theorem admitsGrid_of_subset {motions : Set AbsMotion}
     constructor <;> ring
 
 theorem central_real_tiling_coRE_hard (motions : Set AbsMotion)
-    (hm : AbsLatticeRotations ⊆ motions) :
+    (hm : AbsRealLatticeRigidMotions ⊆ motions) :
     LeanWang.CoREHard fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsRealTiles P motions := by
   obtain ⟨f, hf, hok⟩ := Mask.symmetric_reduction
@@ -854,7 +861,7 @@ theorem central_real_tiling_coRE_hard (motions : Set AbsMotion)
   exact ⟨fun hi => ⟨hsym, hiff.mp hi⟩, fun h => hiff.mpr h.2⟩
 
 theorem central_real_tiling_undecidable (motions : Set AbsMotion)
-    (hm : AbsLatticeRotations ⊆ motions) :
+    (hm : AbsRealLatticeRigidMotions ⊆ motions) :
     ¬ ComputablePred fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsRealTiles P motions :=
   undecidable_of_coRE_hard (central_real_tiling_coRE_hard motions hm)

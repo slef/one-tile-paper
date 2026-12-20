@@ -13,8 +13,7 @@ exec systemd-run --user --scope --unit=one-tile-proof --quiet \
     test "$(cat "$group/memory.max")" = 3221225472
     test "$(cat "$group/memory.swap.max")" = 268435456
     echo "Verified build limits of 3 GiB of RAM and 256 MiB of swap"
-    python3 scripts/straight_source.py
-    lake --packages=.lake/straight/packages.json build
-    lake --packages=.lake/straight/packages.json env lean Audit.lean
-    lake --packages=.lake/straight/packages.json env lean AuditHardness.lean
+    lake build
+    lake env lean Audit.lean
+    lake env lean AuditHardness.lean
   '

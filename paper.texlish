@@ -922,64 +922,80 @@ co-RE-hardness and co-RE-completeness in `LeanWang.CoRE`.
 Lean checks the proofs, and `Audit.lean` checks that they use only
 the three standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
 
+\leanquote[imports]{}
+
 ## Prototiles
 
-For input to an algorithm, we represent a finite set $P\subset\Z^2$
-by a list of points.  Order and repetitions are immaterial.
+A ***prototile*** is a finite list $P$ of points in $\Z^2$.
+It is a list (not a set) so that it can be given as input to an algorithm;
+order and repetitions are immaterial.
 We allow disconnected sets and even the empty list, which never tiles.
 
 \leanquote: Point, Prototile
 
 ## Tiling \texorpdfstring{$\Z^2$}{Z\texttwosuperior}
 
-Let $J$ be a counterclockwise quarter-turn about the origin.  As $J^2=-I$,
-the four rotations of the square lattice about the origin are
-$I,J,-I,-J$.  We allow any of these rotations followed by any lattice
-translation.  To obtain all lattice isometries, we also allow each such
-motion to be followed by reflection across the $y$-axis.
+A ***quarter-turn*** is the counterclockwise $90^\circ$ rotation about the
+origin, $(x,y) \mapsto (-y,x)$.
+***Mirroring*** is reflection across the $y$-axis, $(x,y) \mapsto (-x,y)$.
+A ***lattice rigid motion*** applies $k \in \N$ quarter-turns followed by a
+lattice translation by a vector $v \in \Z^2$.
+A ***lattice isometry*** is a lattice rigid motion optionally followed by
+mirroring.
+In Lean, `f^[k]` denotes $k$-fold iteration of `f`, and `(v + ·)` denotes
+translation by $v$, i.e., $p \mapsto v + p$ (with `·` as the argument
+placeholder).
 
-\leanquote: J, mirror, rotations, latticeQuarterTurns, latticeIsometries
+\leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
-A tiling of $\Z^2$ by $P$ is a set $T$ of allowed motions such that each
-point $z \in \Z^2$ belongs to exactly one copy of $P$.  In other words,
-there is a unique $f \in T$ for which $f(p)=z$ for some $p \in P$.
+A ***lattice tiling*** of $\Z^2$ by prototile $P$ is a set $T$ of placed tiles,
+each represented by an allowed motion $t \in T$, such that each point
+$z \in \Z^2$ belongs to the placed copy $t(P)$ for a unique $t \in T$ (i.e.,
+there is a unique $t \in T$ for which $t(p)=z$ for some $p \in P$).
+We say that $P$ ***tiles*** $\Z^2$ if such a tiling exists.
 
 \leanquote: IsLatticeTiling, Tiles
 
-## Main Theorem for \texorpdfstring{$\Z^2$}{Z\texttwosuperior} @=sec:lean-lattice
+## Main Theorems for \texorpdfstring{$\Z^2$}{Z\texttwosuperior} @=sec:lean-lattice
 
-For either choice of allowed motions, deciding whether $P$ tiles $\Z^2$
-is co-RE-complete.  Thus we can enumerate the prototiles that fail to tile,
-and every co-RE problem reduces to our problem by a computable many-one
-reduction.  We state undecidability separately so that its statement uses
-just Mathlib's definition `ComputablePred` of a decidable predicate.
+It is co-RE-complete to decide whether a prototile $P$ tiles $\Z^2$ via either
+lattice rigid motions or lattice isometries.  In other words, we can enumerate
+the prototiles that fail to tile, and every co-RE problem reduces to our
+problem by a computable many-one reduction (formalized as
+`LeanWang.CoREComplete` in `lean-wang`).  We state undecidability as a separate
+corollary so that its statement uses just Mathlib's definition
+`ComputablePred` of a decidable predicate.
 
 \leanquote[hypertarget=lean-lattice]{tiling_coRE_complete, tiling_undecidable}
 
 ## Central Symmetry @=sec:lean-central
 
-A half-turn about $c/2$ maps $p$ to $c-p$.  Thus we can express central
+A prototile $P$ is ***centrally symmetric*** if it is invariant under a
+$180^\circ$ rotation (half-turn) about some point $c/2$ with $c \in \Z^2$.
+Since a half-turn about $c/2$ maps $p$ to $c-p$, we can express central
 symmetry using just integer arithmetic, even when the center of symmetry
 has one or two half-integral coordinates.
 
 \leanquote: CentrallySymmetric
 
-Both results hold even for centrally symmetric prototiles.  We express
-this restriction by asking whether $P$ is centrally symmetric *and* tiles.
-Indeed, we can easily test for central symmetry.  For nonempty $P$,
-fix any $p \in P$.  If $P$ is symmetric about $c/2$, then $p$ maps to
-some $q \in P$, so we need only try $c=p+q$ for each $q \in P$.
-Thus an algorithm for tiling that works only on nonempty centrally
-symmetric inputs would decide the conjunction as well, by first rejecting
-empty inputs and those failing the symmetry test.
+Both main theorems from @sec:lean-lattice hold even for centrally symmetric
+prototiles.  Because `ComputablePred` and `LeanWang.CoREComplete` apply to
+predicates on *all* prototiles, we express this restriction as the conjunction
+"$P$ is centrally symmetric *and* tiles."  Since central symmetry of a finite
+point set is trivially decidable (e.g., by checking symmetry about its
+bounding-box center), any algorithm that decides tilability on nonempty
+centrally symmetric prototiles would also decide this conjunction by first
+rejecting empty or asymmetric inputs.
 
 \leanquote[hypertarget=lean-central]{central_tiling_coRE_complete, central_tiling_undecidable}
 
 ## Periodicity @=sec:lean-periodic
 
-A tiling is fully periodic if it is invariant under translation by two
-linearly independent vectors $u,v \in \Z^2$.  Translating the copy $f(P)$
-by $u$ replaces $f$ by the map $p \mapsto f(p)+u$.  We test linear
+A tiling $T$ is ***doubly periodic*** (***fully periodic***) if it is
+invariant under translation by two linearly independent vectors $u,v \in \Z^2$;
+a prototile $P$ admits a doubly periodic tiling if such a tiling exists.
+Translating the copy $t(P)$ by $u$ replaces $t$ by the map $p \mapsto t(p)+u$
+(written as `(· + u)` composed with `t` in Lean).  We test linear
 independence by checking that the determinant is nonzero.
 
 \leanquote: DoublyPeriodic
@@ -999,28 +1015,31 @@ yet admits no fully periodic tiling even with reflections.
 
 ## Tiling \texorpdfstring{$\R^2$}{R\texttwosuperior}
 
-We now replace each point $p \in P$ by the closed unit square
-$p+[0,1]^2$.  The union of these squares is our polyomino.  In particular,
-if $P$ is centrally symmetric about $c/2$, the polyomino is centrally
+The ***solid body*** of a prototile $P$ (its polyomino in $\R^2$) is the union
+of the closed unit squares $p+[0,1]^2$ for $p \in P$.  In particular,
+if $P$ is centrally symmetric about $c/2$, its solid body is centrally
 symmetric about $(c+(1,1))/2$.
 We use Mathlib's `EuclideanSpace` for $\R^2$, writing `x 0` and `x 1` for
 the two coordinates of $x$.
 
 \leanquote: RealPoint, Solid
 
-A Euclidean motion is an affine isometry from $\R^2$ onto itself
-(Mathlib's `AffineIsometryEquiv`).  An affine map is determined by the
-images of $(0,0)$, $(1,0)$, and $(0,1)$, so it suffices to specify its
-action on $\Z^2$.  We require all Euclidean motions that agree on $\Z^2$
-with one of the motions in `latticeQuarterTurns`.  Here `embed` denotes
-the inclusion of $\Z^2$ in $\R^2$.
+A ***Euclidean motion*** is an affine isometry from $\R^2$ onto itself
+(Mathlib's `AffineIsometryEquiv`; in the notation below, $\simeq$ denotes a
+bijection, the superscripts mean affine and isometric, and $[\R]$ specifies real
+scalars).  An affine map is determined by the images of $(0,0)$, $(1,0)$, and
+$(0,1)$, so it suffices to specify its action on $\Z^2$.  A ***real lattice
+rigid motion*** is a Euclidean motion that agrees on $\Z^2$ with a lattice rigid
+motion.  In Lean, `embed` denotes the inclusion of $\Z^2$ in $\R^2$.
 
-\leanquote: Motion, embed, latticeRotations
+\leanquote: Motion, embed, realLatticeRigidMotions
 
-The notation `f '' Solid P` denotes the image of the polyomino under $f$.
-We require almost every point of $\R^2$, with respect to Lebesgue measure,
-to belong to exactly one such image.  This allows copies to share edges
-and vertices.
+A prototile $P$ ***tiles $\R^2$*** using a set of allowed Euclidean motions
+if there is a set $T$ of placed tiles, each represented by an allowed motion
+$t \in T$, such that almost every point of $\R^2$ (with respect to Lebesgue
+measure) belongs to the image of the solid body of $P$ under a unique $t \in T$.
+Using almost-everywhere coverage allows copies to share edges and vertices.
+In Lean, `t '' Solid P` denotes the image of the solid body under $t$.
 
 \leanquote: RealTiles
 
@@ -1032,13 +1051,14 @@ of the polyomino.  Thus their union is closed, being a locally finite
 union of closed sets.  Any uncovered point would have an entire uncovered
 neighborhood, of positive area.
 
-## Main Theorem for \texorpdfstring{$\R^2$}{R\texttwosuperior} @=sec:lean-real
+## Main Theorems for \texorpdfstring{$\R^2$}{R\texttwosuperior} @=sec:lean-real
 
-Here we can fix *any* set of Euclidean motions containing all compositions
-of lattice translations and quarter-turns.  In particular, we can allow
-arbitrary translations and rotations, with or without reflections.
-For each such choice, deciding whether a centrally symmetric polyomino
-tiles $\R^2$ is co-RE-hard and hence undecidable.
+Here we can fix *any* set of Euclidean motions containing all real lattice
+rigid motions (compositions of lattice translations and quarter-turns).
+In particular, we can allow arbitrary translations and rotations, with or
+without reflections.  For each such choice, deciding whether a centrally
+symmetric polyomino tiles $\R^2$ is co-RE-hard (`LeanWang.CoREHard`, from
+`lean-wang`) and hence undecidable.
 
 \leanquote[hypertarget=lean-real]{real_tiling_coRE_hard, real_tiling_undecidable}
 
