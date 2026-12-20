@@ -353,12 +353,11 @@ we replace each lattice point of the resulting prototile by a polyomino
 with four keys that force a common grid and handedness even under arbitrary
 Euclidean motions.  See @sec:overview for details.
 
-If every tileable prototile produced by our lattice reduction admitted a
-***fully periodic*** tiling (invariant under two linearly independent
-translations), we could decide tileability by searching in parallel for
-a tiling of a finite torus and an uncoverable finite box.
-The four-key replacement preserves tileability and takes fully periodic
-Euclidean tilings back to fully periodic lattice tilings (@lem:keys).
+If every tileable prototile admitted a ***fully periodic*** tiling
+(invariant under two linearly independent translations), we could decide
+tileability by searching in parallel for a tiling of a finite torus and
+an uncoverable finite box.  @thm:undecidability proves this is not the
+case.  Therefore we obtain:
 
 : corollary @=cor:aperiodic
   \hypersetup{hidelinks}
