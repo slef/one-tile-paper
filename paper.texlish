@@ -395,14 +395,15 @@ then $f$).
 
 \leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
-A ***tiling*** of $\Z^2$ by prototile $P$ is a set $T$ of placed tiles,
-each represented by a map $t \in T$, such that each point $z \in \Z^2$ belongs
-to the placed copy $t(P)$ for a unique $t \in T$ (i.e., there is a unique
-$t \in T$ for which $t(p)=z$ for some $p \in P$).
-$P$ ***tiles*** $\Z^2$ via a set of allowed motions if there is a tiling $T$
-using only those motions.
+A ***tiling*** of $\Z^2$ is a set $T$ of tiles (subsets $A \subseteq \Z^2$)
+that partition $\Z^2$, i.e., each point $z \in \Z^2$ belongs to a unique
+$A \in T$.
+Given a prototile $P$ and a set of allowed motions, the ***placements*** of $P$
+are the sets $f(P) = \{f(p) : p \in P\}$ for allowed motions $f$.
+$P$ ***tiles*** $\Z^2$ via those motions if there is a tiling $T$ whose tiles
+are all placements of $P$.
 
-\leanquote: IsTiling, Tiles
+\leanquote: Placements, IsTiling, Tiles
 
 ## Main Theorems for \texorpdfstring{$\Z^2$}{Z\texttwosuperior} @=sec:lean-lattice
 
@@ -438,27 +439,21 @@ rejecting empty or asymmetric inputs.
 
 ## Periodicity @=sec:lean-periodic
 
-A tiling $T$ of $\Z^2$ is ***fully periodic*** if it is invariant under
-translation by two linearly independent vectors $u,v \in \Z^2$.
-Translating a tile $t$ by $u$ composes the motion $t$ with translation by $u$,
-written `(· + u)` $\circ$ `t` in Lean.  In Lean, `![u, v]` constructs a tuple, and `LinearIndependent` tests linear
+A vector $u \in \Z^2$ is a ***period*** of a tiling $T$ of $\Z^2$ if
+translating every tile $A$ by $u$ (replacing $A$ by $\{p + u : p \in A\}$)
+preserves $T$.
+A tiling $T$ is ***fully periodic*** if it has two linearly independent periods
+$u,v \in \Z^2$.
+In Lean, `![u, v]` constructs a tuple, and `LinearIndependent` tests linear
 independence over $\Z$ (equivalent to linear independence over $\R$ for
 integer vectors, by clearing denominators).
 
-\leanquote: FullyPeriodic
+\leanquote: IsPeriod, FullyPeriodic
 
 The lattice version of @cor:aperiodic combines *both* motion sets: our
 centrally symmetric prototile tiles via lattice rigid motions (without
 reflections), yet admits no fully periodic tiling even via lattice isometries
 (with reflections).
-Note that because a centrally symmetric prototile can be placed in the same
-position by two distinct motions (differing by a half-turn about its center of
-symmetry), the placed copies $\{t(P) : t \in T\}$ could repeat periodically
-even if the set of motions $T$ does not; however, picking one motion per orbit
-of copies under the two periods and translating it throughout the orbit
-produces a fully periodic $T$ (well defined because no nonzero translation
-fixes a nonempty finite set), so ruling out fully periodic $T$ rules out
-geometrically periodic tilings as well.
 
 \leanquote[hypertarget=lean-periodic]{aperiodic_tile}
 

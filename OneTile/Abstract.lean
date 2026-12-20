@@ -63,15 +63,18 @@ def latticeRigidMotions : Set (Point → Point) :=
 def latticeIsometries : Set (Point → Point) :=
   latticeRigidMotions ∪ {mirror ∘ f | f ∈ latticeRigidMotions}
 
-/-- A tiling of `ℤ²` by `P` is a set `T` of placed tiles, each
-represented by a map `t : Point → Point`, such that every point `z ∈ ℤ²`
-belongs to the placed copy `t(P)` for a unique `t ∈ T`. -/
-def IsTiling (P : Prototile) (T : Set (Point → Point)) : Prop :=
-  ∀ z : Point, ∃! t ∈ T, ∃ p ∈ P, t p = z
+/-- All placements of `P` obtainable via motions in `motions`. -/
+def Placements (P : Prototile) (motions : Set (Point → Point)) : Set (Set Point) :=
+  {{f p | p ∈ P} | f ∈ motions}
+
+/-- A tiling of `ℤ²` is a set `T` of tiles (subsets of `ℤ²`) that partition
+`ℤ²`: every point `z ∈ ℤ²` belongs to a unique tile `A ∈ T`. -/
+def IsTiling (T : Set (Set Point)) : Prop :=
+  ∀ z : Point, ∃! A ∈ T, z ∈ A
 
 /-- `P` tiles `ℤ²` using motions from `motions`. -/
 def Tiles (P : Prototile) (motions : Set (Point → Point)) : Prop :=
-  ∃ T ⊆ motions, IsTiling P T
+  ∃ T ⊆ Placements P motions, IsTiling T
 
 /-- **Main theorem.** Deciding whether a single prototile tiles `ℤ²` by
 translations and quarter-turns (with or without lattice reflections) is
@@ -97,14 +100,15 @@ point `(c.1 / 2, c.2 / 2)` (a lattice point, edge midpoint, or square center). -
 def CentrallySymmetric (P : Prototile) : Prop :=
   ∃ c : Point, ∀ p : Point, c - p ∈ P ↔ p ∈ P
 
-/-- A tiling `T` of `ℤ²` is fully periodic if it is invariant under translating
-copies by two linearly independent vectors `u, v ∈ ℤ²`, where `(· + u) ∘ t`
-translates the copy placed by `t` by `u` and `![u, v]` is the 2-element tuple
-of periods. -/
-def FullyPeriodic (T : Set (Point → Point)) : Prop :=
-  ∃ u v, (∀ t, (· + u) ∘ t ∈ T ↔ t ∈ T) ∧
-    (∀ t, (· + v) ∘ t ∈ T ↔ t ∈ T) ∧
-    LinearIndependent ℤ ![u, v]
+/-- `u ∈ ℤ²` is a translational period of a tiling `T` if translating tiles by
+`u` preserves `T`. -/
+def IsPeriod (T : Set (Set Point)) (u : Point) : Prop :=
+  ∀ A, {p + u | p ∈ A} ∈ T ↔ A ∈ T
+
+/-- A tiling `T` of `ℤ²` is fully periodic if it has two linearly independent
+periods `u, v ∈ ℤ²`. -/
+def FullyPeriodic (T : Set (Set Point)) : Prop :=
+  ∃ u v, LinearIndependent ℤ ![u, v] ∧ IsPeriod T u ∧ IsPeriod T v
 
 /-- **Theorem.** The same co-RE-completeness holds even when restricted to
 centrally symmetric prototiles. -/
@@ -128,7 +132,7 @@ quarter-turns, yet admits no fully periodic tiling even when lattice
 reflections are allowed. -/
 theorem aperiodic_tile :
     ∃ P : Prototile, CentrallySymmetric P ∧ Tiles P latticeRigidMotions ∧
-      ∀ T ⊆ latticeIsometries, IsTiling P T → ¬ FullyPeriodic T :=
+      ∀ T ⊆ Placements P latticeIsometries, IsTiling T → ¬ FullyPeriodic T :=
   AbstractBridge.aperiodic_tile
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/

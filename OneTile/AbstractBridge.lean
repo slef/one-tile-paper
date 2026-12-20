@@ -37,13 +37,28 @@ def AbsLatticeRigidMotions : Set (AbsPoint → AbsPoint) :=
 def AbsLatticeIsometries : Set (AbsPoint → AbsPoint) :=
   AbsLatticeRigidMotions ∪ {AbsMirror ∘ f | f ∈ AbsLatticeRigidMotions}
 
-def AbsIsTiling (P : AbsPrototile) (T : Set (AbsPoint → AbsPoint)) : Prop :=
-  ∀ z : AbsPoint, ∃! f ∈ T, ∃ p ∈ P, f p = z
+def AbsPlacements (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Set (Set AbsPoint) :=
+  {{f p | p ∈ P} | f ∈ motions}
+
+def AbsIsTiling (T : Set (Set AbsPoint)) : Prop :=
+  ∀ z : AbsPoint, ∃! A ∈ T, z ∈ A
 
 def AbsTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
-  ∃ T ⊆ motions, AbsIsTiling P T
+  ∃ T ⊆ AbsPlacements P motions, AbsIsTiling T
 
-def AbsFullyPeriodic (T : Set (AbsPoint → AbsPoint)) : Prop :=
+def AbsIsPeriod (T : Set (Set AbsPoint)) (u : AbsPoint) : Prop :=
+  ∀ A, {p + u | p ∈ A} ∈ T ↔ A ∈ T
+
+def AbsFullyPeriodic (T : Set (Set AbsPoint)) : Prop :=
+  ∃ u v, LinearIndependent ℤ ![u, v] ∧ AbsIsPeriod T u ∧ AbsIsPeriod T v
+
+private def MotionIsTiling (P : AbsPrototile) (T : Set (AbsPoint → AbsPoint)) : Prop :=
+  ∀ z : AbsPoint, ∃! f ∈ T, ∃ p ∈ P, f p = z
+
+private def MotionTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
+  ∃ T ⊆ motions, MotionIsTiling P T
+
+private def MotionFullyPeriodic (T : Set (AbsPoint → AbsPoint)) : Prop :=
   ∃ u v, (∀ f, (· + u) ∘ f ∈ T ↔ f ∈ T) ∧
     (∀ f, (· + v) ∘ f ∈ T ↔ f ∈ T) ∧
     LinearIndependent ℤ ![u, v]
@@ -128,8 +143,37 @@ private theorem rotMap_inj {k₁ k₂ : Fin 4} {t₁ t₂ : Cell}
   have h' : isoMap false k₁ t₁ = isoMap false k₂ t₂ := h
   exact (isoMap_inj h').2
 
-private theorem tiles_quarterTurns_iff (P : Shape) :
-    OneTile.Tiles P ↔ AbsTiles P AbsLatticeRigidMotions := by
+private theorem motionTiles_iff_absTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) :
+    MotionTiles P motions ↔ AbsTiles P motions := by
+  constructor
+  · rintro ⟨T, hTsub, hT⟩
+    refine ⟨{{f p | p ∈ P} | f ∈ T}, ?_, fun z => ?_⟩
+    · rintro _ ⟨f, hf, rfl⟩
+      exact ⟨f, hTsub hf, rfl⟩
+    · obtain ⟨f, ⟨hf, p, hp, hfp⟩, huniq⟩ := hT z
+      refine ⟨{f q | q ∈ P}, ⟨⟨f, hf, rfl⟩, p, hp, hfp⟩, ?_⟩
+      rintro _ ⟨⟨g, hg, rfl⟩, q, hq, hgq⟩
+      have hgf : g = f := huniq g ⟨hg, q, hq, hgq⟩
+      subst hgf
+      rfl
+  · rintro ⟨T, hTsub, hT⟩
+    let pick : T → (AbsPoint → AbsPoint) := fun A => Classical.choose (hTsub A.2)
+    have hpick_mem (A : T) : pick A ∈ motions := (Classical.choose_spec (hTsub A.2)).1
+    have hpick_img (A : T) : {pick A p | p ∈ P} = A.1 := (Classical.choose_spec (hTsub A.2)).2
+    refine ⟨Set.range pick, ?_, fun z => ?_⟩
+    · rintro _ ⟨A, rfl⟩
+      exact hpick_mem A
+    · obtain ⟨A, ⟨hA, hzA⟩, huniq⟩ := hT z
+      refine ⟨pick ⟨A, hA⟩, ⟨⟨⟨A, hA⟩, rfl⟩, ?_⟩, ?_⟩
+      · have : z ∈ {pick ⟨A, hA⟩ p | p ∈ P} := by rw [hpick_img]; exact hzA
+        exact this
+      · rintro _ ⟨⟨B, rfl⟩, p, hp, hbp⟩
+        have hzB : z ∈ B.1 := by rw [← hpick_img B]; exact ⟨p, hp, hbp⟩
+        have hBA : B.1 = A := huniq B.1 ⟨B.2, hzB⟩
+        exact congrArg pick (Subtype.ext hBA)
+
+private theorem motion_quarterTurns_iff (P : Shape) :
+    OneTile.Tiles P ↔ MotionTiles P AbsLatticeRigidMotions := by
   constructor
   · rintro ⟨chosen, h⟩
     let emb : ℕ × Cell → (Cell → Cell) := fun p =>
@@ -169,8 +213,12 @@ private theorem tiles_quarterTurns_iff (P : Shape) :
         simpa [Nat.mod_eq_of_lt hl] using this
       exact Prod.ext hlval htu
 
-private theorem tiles_isometries_iff (P : Shape) :
-    FourKey.GridTiles P ↔ AbsTiles P AbsLatticeIsometries := by
+private theorem tiles_quarterTurns_iff (P : Shape) :
+    OneTile.Tiles P ↔ AbsTiles P AbsLatticeRigidMotions :=
+  (motion_quarterTurns_iff P).trans (motionTiles_iff_absTiles P AbsLatticeRigidMotions)
+
+private theorem motion_isometries_iff (P : Shape) :
+    FourKey.GridTiles P ↔ MotionTiles P AbsLatticeIsometries := by
   constructor
   · rintro ⟨chosen, h⟩
     let emb : FourKey.Pose → (Cell → Cell) := fun r =>
@@ -209,6 +257,10 @@ private theorem tiles_isometries_iff (P : Shape) :
         have := congrArg Fin.val hkl
         simpa [Nat.mod_eq_of_lt hl] using this
       exact Prod.ext hbc (Prod.ext hlval htu)
+
+private theorem tiles_isometries_iff (P : Shape) :
+    FourKey.GridTiles P ↔ AbsTiles P AbsLatticeIsometries :=
+  (motion_isometries_iff P).trans (motionTiles_iff_absTiles P AbsLatticeIsometries)
 
 /-! ### Co-r.e. membership for lattice tilings with reflections -/
 
@@ -486,8 +538,8 @@ private theorem period_zsmul {P : Set FourKey.Pose} {u : Cell}
     rw [← hu, he, ih]
 
 private theorem recover_independent {s : Shape} {T : Set (AbsPoint → AbsPoint)}
-    (hTsub : T ⊆ AbsLatticeIsometries) (hT : AbsIsTiling (FourKey.replace s) T)
-    (h : AbsFullyPeriodic T) :
+    (hTsub : T ⊆ AbsLatticeIsometries) (hT : MotionIsTiling (FourKey.replace s) T)
+    (h : MotionFullyPeriodic T) :
     Periodic.Independent s := by
   obtain ⟨u, v, huT, hvT, hli⟩ := h
   have hdet : u.1 * v.2 - u.2 * v.1 ≠ 0 := by
@@ -634,13 +686,252 @@ private theorem recover_independent {s : Shape} {T : Set (AbsPoint → AbsPoint)
     rw [he]
     exact period_zsmul hv₁ 30 false k (a + FourKey.scale x + FourKey.adjust k)
 
+private def shiftSet (w : AbsPoint) (A : Set AbsPoint) : Set AbsPoint :=
+  {p + w | p ∈ A}
+
+private theorem shiftSet_zero (A : Set AbsPoint) : shiftSet 0 A = A := by
+  ext x; simp [shiftSet]
+
+private theorem shiftSet_add (w₁ w₂ : AbsPoint) (A : Set AbsPoint) :
+    shiftSet w₂ (shiftSet w₁ A) = shiftSet (w₁ + w₂) A := by
+  ext x
+  constructor
+  · rintro ⟨y, ⟨p, hp, rfl⟩, rfl⟩
+    exact ⟨p, hp, (add_assoc p w₁ w₂).symm⟩
+  · rintro ⟨p, hp, rfl⟩
+    exact ⟨p + w₁, ⟨p, hp, rfl⟩, add_assoc p w₁ w₂⟩
+
+private theorem shiftSet_eq_self_imp_zero {A : Set AbsPoint} (hfin : A.Finite)
+    (hne : A.Nonempty) {w : AbsPoint} (hw : shiftSet w A = A) : w = 0 := by
+  by_contra hne0
+  obtain ⟨x, hx⟩ := hne
+  have hmem : ∀ n : ℕ, x + (n : ℤ) • w ∈ A := by
+    intro n
+    induction n with
+    | zero => simpa using hx
+    | succ n ih =>
+      have : (x + (n : ℤ) • w) + w ∈ shiftSet w A := ⟨x + (n : ℤ) • w, ih, rfl⟩
+      rw [hw] at this
+      have heq : x + ((n + 1 : ℕ) : ℤ) • w = (x + (n : ℤ) • w) + w := by
+        ext <;> simp [zsmul_eq_mul] <;> ring
+      rwa [heq]
+  have hinj : Function.Injective (fun n : ℕ => x + (n : ℤ) • w) := by
+    intro m n hmn
+    have hsub : ((m : ℤ) - (n : ℤ)) • w = 0 := by
+      have h1 : (m : ℤ) • w = (n : ℤ) • w := add_left_cancel hmn
+      rw [sub_smul, h1, sub_self]
+    have hcoeff : (m : ℤ) - (n : ℤ) = 0 := by
+      have hw12 : w.1 ≠ 0 ∨ w.2 ≠ 0 := by
+        by_contra hall
+        push Not at hall
+        exact hne0 (Prod.ext hall.1 hall.2)
+      rcases hw12 with h1 | h2
+      · have := congrArg Prod.fst hsub
+        simp [zsmul_eq_mul] at this
+        exact this.resolve_right h1
+      · have := congrArg Prod.snd hsub
+        simp [zsmul_eq_mul] at this
+        exact this.resolve_right h2
+    omega
+  have hinf : (Set.range (fun n : ℕ => x + (n : ℤ) • w)).Infinite :=
+    Set.infinite_range_of_injective hinj
+  exact hinf (hfin.subset (by rintro _ ⟨n, rfl⟩; exact hmem n))
+
+private theorem isPeriod_zsmul {T : Set (Set AbsPoint)} {u : AbsPoint}
+    (hu : AbsIsPeriod T u) (n : ℤ) (A : Set AbsPoint) :
+    shiftSet (n • u) A ∈ T ↔ A ∈ T := by
+  induction n using Int.induction_on generalizing A with
+  | zero => simp [shiftSet_zero]
+  | succ m ih =>
+    have hstep : shiftSet (((m : ℤ) + 1) • u) A = shiftSet u (shiftSet ((m : ℤ) • u) A) := by
+      rw [shiftSet_add, add_smul, one_smul]
+    rw [hstep]
+    exact (hu (shiftSet ((m : ℤ) • u) A)).trans (ih A)
+  | pred m ih =>
+    have hstep : shiftSet u (shiftSet ((-(m : ℤ) - 1) • u) A) = shiftSet (-(m : ℤ) • u) A := by
+      rw [shiftSet_add]
+      congr 1
+      ext <;> simp [zsmul_eq_mul] <;> ring
+    have h1 := hu (shiftSet ((-(m : ℤ) - 1) • u) A)
+    change shiftSet u (shiftSet ((-(m : ℤ) - 1) • u) A) ∈ T ↔ _ at h1
+    rw [← h1, hstep]
+    exact ih A
+
+private theorem isometry_shift_mem {f : AbsPoint → AbsPoint} (hf : f ∈ AbsLatticeIsometries)
+    (w : AbsPoint) : (· + w) ∘ f ∈ AbsLatticeIsometries := by
+  obtain ⟨b, k, t, rfl⟩ := mem_isometries.mp hf
+  refine mem_isometries.mpr ⟨b, k, t + w, funext fun p => ?_⟩
+  simp [isoMap]; abel
+
+private theorem orbit_normalize_periodic {P : AbsPrototile} {T : Set (Set AbsPoint)}
+    (hTsub : T ⊆ AbsPlacements P AbsLatticeIsometries) (hT : AbsIsTiling T)
+    (hper : AbsFullyPeriodic T) :
+    ∃ T' ⊆ AbsLatticeIsometries, MotionIsTiling P T' ∧ MotionFullyPeriodic T' := by
+  obtain ⟨u, v, hli, hu, hv⟩ := hper
+  have hPne : P ≠ [] := by
+    intro hnil
+    obtain ⟨A, ⟨hA, h0A⟩, _⟩ := hT (0, 0)
+    obtain ⟨f, _, rfl⟩ := hTsub hA
+    obtain ⟨p, hp, _⟩ := h0A
+    simp [hnil] at hp
+  have hAfin (A : T) : A.1.Finite := by
+    obtain ⟨f, _, hf⟩ := hTsub A.2
+    rw [← hf]
+    exact (List.finite_toSet P).image f
+  have hAne (A : T) : A.1.Nonempty := by
+    obtain ⟨f, _, hf⟩ := hTsub A.2
+    obtain ⟨p, hp⟩ := List.exists_mem_of_ne_nil P hPne
+    rw [← hf]
+    exact ⟨f p, p, hp, rfl⟩
+  have hlin_zero {a b : ℤ} (hab : a • u + b • v = 0) : a = 0 ∧ b = 0 := by
+    have hsum : ∑ i : Fin 2, ![a, b] i • ![u, v] i = 0 := by
+      simpa [Fin.sum_univ_two] using hab
+    have hzero := Fintype.linearIndependent_iff.mp hli ![a, b] hsum
+    exact ⟨hzero 0, hzero 1⟩
+  have huniq_ab {A : T} {a₁ b₁ a₂ b₂ : ℤ}
+      (heq : shiftSet (a₁ • u + b₁ • v) A.1 = shiftSet (a₂ • u + b₂ • v) A.1) :
+      a₁ = a₂ ∧ b₁ = b₂ := by
+    have h1 := congrArg (shiftSet (-(a₂ • u + b₂ • v))) heq
+    rw [shiftSet_add, shiftSet_add, add_neg_cancel, shiftSet_zero] at h1
+    have hdiff : (a₁ • u + b₁ • v) + -(a₂ • u + b₂ • v) = (a₁ - a₂) • u + (b₁ - b₂) • v := by
+      ext <;> simp [zsmul_eq_mul] <;> ring
+    rw [hdiff] at h1
+    have h0 := shiftSet_eq_self_imp_zero (hAfin A) (hAne A) h1
+    have ⟨ha, hb⟩ := hlin_zero h0
+    omega
+  let rel : T → T → Prop := fun A B => ∃ a b : ℤ, B.1 = shiftSet (a • u + b • v) A.1
+  have hrel_equiv : Equivalence rel := by
+    refine ⟨fun A => ⟨0, 0, by simp [shiftSet_zero]⟩, ?_, ?_⟩
+    · rintro A B ⟨a, b, hAB⟩
+      refine ⟨-a, -b, ?_⟩
+      rw [hAB, shiftSet_add]
+      have h0 : (a • u + b • v) + ((-a) • u + (-b) • v) = 0 := by
+        ext <;> simp [zsmul_eq_mul] <;> ring
+      rw [h0, shiftSet_zero]
+    · rintro A B C ⟨a₁, b₁, hAB⟩ ⟨a₂, b₂, hBC⟩
+      refine ⟨a₁ + a₂, b₁ + b₂, ?_⟩
+      rw [hBC, hAB, shiftSet_add]
+      congr 1
+      ext <;> simp [zsmul_eq_mul] <;> ring
+  let orbSetoid : Setoid T := ⟨rel, hrel_equiv⟩
+  let rep : T → T := fun A => Quotient.out (Quotient.mk orbSetoid A)
+  have hrep_rel (A : T) : rel (rep A) A := Quotient.exact (Quotient.out_eq (Quotient.mk orbSetoid A))
+  have hrep_eq {A B : T} (hAB : rel A B) : rep A = rep B :=
+    congrArg Quotient.out (Quotient.sound hAB)
+  let baseMotion : T → (AbsPoint → AbsPoint) := fun B => Classical.choose (hTsub B.2)
+  have hbase_mem (B : T) : baseMotion B ∈ AbsLatticeIsometries :=
+    (Classical.choose_spec (hTsub B.2)).1
+  have hbase_img (B : T) : {baseMotion B p | p ∈ P} = B.1 :=
+    (Classical.choose_spec (hTsub B.2)).2
+  let aOf : T → ℤ := fun A => Classical.choose (hrep_rel A)
+  let bOf : T → ℤ := fun A => Classical.choose (Classical.choose_spec (hrep_rel A))
+  have hab_spec (A : T) : A.1 = shiftSet (aOf A • u + bOf A • v) (rep A).1 :=
+    Classical.choose_spec (Classical.choose_spec (hrep_rel A))
+  let chosen : T → (AbsPoint → AbsPoint) :=
+    fun A => (· + (aOf A • u + bOf A • v)) ∘ baseMotion (rep A)
+  have hchosen_mem (A : T) : chosen A ∈ AbsLatticeIsometries :=
+    isometry_shift_mem (hbase_mem (rep A)) _
+  have hchosen_img (A : T) : {chosen A p | p ∈ P} = A.1 := by
+    rw [hab_spec A, ← hbase_img (rep A)]
+    ext x
+    constructor
+    · rintro ⟨p, hp, rfl⟩
+      exact ⟨baseMotion (rep A) p, ⟨p, hp, rfl⟩, rfl⟩
+    · rintro ⟨y, ⟨p, hp, rfl⟩, rfl⟩
+      exact ⟨p, hp, rfl⟩
+  have hchosen_shift_u (A : T) (s' : ℤ) :
+      chosen ⟨shiftSet (s' • u) A.1, (isPeriod_zsmul hu s' A.1).mpr A.2⟩ =
+        (· + (s' • u)) ∘ chosen A := by
+    let B : T := ⟨shiftSet (s' • u) A.1, (isPeriod_zsmul hu s' A.1).mpr A.2⟩
+    have hrelAB : rel A B := ⟨s', 0, by simp [B]⟩
+    have hrepB : rep B = rep A := (hrep_eq hrelAB).symm
+    have hB1 : shiftSet (aOf B • u + bOf B • v) (rep A).1 =
+        shiftSet ((aOf A + s') • u + bOf A • v) (rep A).1 := by
+      have h1 := hab_spec B
+      rw [hrepB] at h1
+      rw [← h1]
+      change shiftSet (s' • u) A.1 = _
+      rw [hab_spec A, shiftSet_add]
+      congr 1
+      ext <;> simp [zsmul_eq_mul] <;> ring
+    obtain ⟨ha, hb⟩ := huniq_ab hB1
+    change chosen B = (· + (s' • u)) ∘ chosen A
+    funext p
+    simp only [chosen, hrepB, ha, hb, Function.comp_apply]
+    ext <;> simp [zsmul_eq_mul] <;> ring
+  have hchosen_shift_v (A : T) (s' : ℤ) :
+      chosen ⟨shiftSet (s' • v) A.1, (isPeriod_zsmul hv s' A.1).mpr A.2⟩ =
+        (· + (s' • v)) ∘ chosen A := by
+    let B : T := ⟨shiftSet (s' • v) A.1, (isPeriod_zsmul hv s' A.1).mpr A.2⟩
+    have hrelAB : rel A B := ⟨0, s', by simp [B]⟩
+    have hrepB : rep B = rep A := (hrep_eq hrelAB).symm
+    have hB1 : shiftSet (aOf B • u + bOf B • v) (rep A).1 =
+        shiftSet (aOf A • u + (bOf A + s') • v) (rep A).1 := by
+      have h1 := hab_spec B
+      rw [hrepB] at h1
+      rw [← h1]
+      change shiftSet (s' • v) A.1 = _
+      rw [hab_spec A, shiftSet_add]
+      congr 1
+      ext <;> simp [zsmul_eq_mul] <;> ring
+    obtain ⟨ha, hb⟩ := huniq_ab hB1
+    change chosen B = (· + (s' • v)) ∘ chosen A
+    funext p
+    simp only [chosen, hrepB, ha, hb, Function.comp_apply]
+    ext <;> simp [zsmul_eq_mul] <;> ring
+  refine ⟨Set.range chosen, ?_, fun z => ?_, u, v, ?_, ?_, hli⟩
+  · rintro _ ⟨A, rfl⟩
+    exact hchosen_mem A
+  · obtain ⟨A, ⟨hA, hzA⟩, huniq⟩ := hT z
+    refine ⟨chosen ⟨A, hA⟩, ⟨⟨⟨A, hA⟩, rfl⟩, ?_⟩, ?_⟩
+    · have : z ∈ {chosen ⟨A, hA⟩ p | p ∈ P} := by rw [hchosen_img]; exact hzA
+      exact this
+    · rintro _ ⟨⟨B, rfl⟩, p, hp, hbp⟩
+      have hzB : z ∈ B.1 := by rw [← hchosen_img B]; exact ⟨p, hp, hbp⟩
+      have hBA : B.1 = A := huniq B.1 ⟨B.2, hzB⟩
+      exact congrArg chosen (Subtype.ext hBA)
+  · intro f
+    constructor
+    · rintro ⟨B, hB⟩
+      let B' : T := ⟨shiftSet ((-1 : ℤ) • u) B.1, (isPeriod_zsmul hu (-1) B.1).mpr B.2⟩
+      refine ⟨B', ?_⟩
+      have h1 := hchosen_shift_u B (-1)
+      funext p
+      have h2 := congrFun h1 p
+      have h3 := congrFun hB p
+      simp only [Function.comp_apply] at h2 h3
+      have h4 : chosen B' p = chosen B p + (-1 : ℤ) • u := h2
+      rw [h4, h3]
+      ext <;> simp
+    · rintro ⟨A, rfl⟩
+      refine ⟨⟨shiftSet ((1 : ℤ) • u) A.1, (isPeriod_zsmul hu 1 A.1).mpr A.2⟩, ?_⟩
+      simpa using hchosen_shift_u A 1
+  · intro f
+    constructor
+    · rintro ⟨B, hB⟩
+      let B' : T := ⟨shiftSet ((-1 : ℤ) • v) B.1, (isPeriod_zsmul hv (-1) B.1).mpr B.2⟩
+      refine ⟨B', ?_⟩
+      have h1 := hchosen_shift_v B (-1)
+      funext p
+      have h2 := congrFun h1 p
+      have h3 := congrFun hB p
+      simp only [Function.comp_apply] at h2 h3
+      have h4 : chosen B' p = chosen B p + (-1 : ℤ) • v := h2
+      rw [h4, h3]
+      ext <;> simp
+    · rintro ⟨A, rfl⟩
+      refine ⟨⟨shiftSet ((1 : ℤ) • v) A.1, (isPeriod_zsmul hv 1 A.1).mpr A.2⟩, ?_⟩
+      simpa using hchosen_shift_v A 1
+
 theorem aperiodic_tile :
     ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeRigidMotions ∧
-      ∀ T ⊆ AbsLatticeIsometries, AbsIsTiling P T → ¬ AbsFullyPeriodic T := by
+      ∀ T ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T → ¬ AbsFullyPeriodic T := by
   obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
   refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
     (tiles_quarterTurns_iff _).mp ((FourKey.proper s).mp htiles),
-    fun _ hsub htil hd => hno (recover_independent hsub htil hd)⟩
+    fun _ hsub htil hd => ?_⟩
+  obtain ⟨T', hT'sub, hT'til, hT'per⟩ := orbit_normalize_periodic hsub htil hd
+  exact hno (recover_independent hT'sub hT'til hT'per)
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/
 
