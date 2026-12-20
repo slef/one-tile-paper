@@ -392,16 +392,17 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
   @=fig:spacing
 
 : definition[Simultaneous tiling] @=def:simultaneous
-  Given positive integers $M,d$ and a finite nonempty family $\calT$
-  of nonempty subsets of $G=(\Z/M\Z)^2$, with $\calT$ closed under
-  quarter-turns, decide whether there is an $E_0\subseteq G$ such that
+  Given positive integers $M,d$ and a family $\calT$ of subsets of
+  $G=(\Z/M\Z)^2$ closed under quarter-turns, decide whether there is
+  an $E_0\subseteq G$ such that
   1. for each $T\in\calT$, $E_0$ passes the ***test*** $E_0\oplus T=G$,
      i.e., the translates $T+e$ for $e\in E_0$ tile $G$; and
   2. the periodic extension $E=\{z\in\Z^2:z\bmod M\in E_0\}$ can be
      tiled (not necessarily periodically) by trominoes of spacing $d$.[^simultaneous-def]
   [^simultaneous-def]:
-    \leanlogo{} See \leanstep{ReductionMap}{Numerical.Problem} for the decision
-    problem and \leanstep{Effective}{Numerical.Feasible} for the two conditions on $E_0$.
+    \leanlogo{} \leanstep{ReductionMap}{Numerical.Problem} requires a nonempty
+    family of nonempty test tiles.  See \leanstep{Effective}{Numerical.Feasible}
+    for the two conditions on $E_0$.
 
 @fig:simultaneous shows an example, where $M=4$, $d=2$,
 $T_1=\{(0,0),(1,0)\}$, $T_2=\{(0,0),(0,1)\}$, and $\calT=\{\pm T_1,\pm T_2\}$.
@@ -940,6 +941,12 @@ tiling of $E$.  We prove this for more general quotients in @lem:combine.[^combi
   \leanstep{ReductionMap}{Numerical.output_shape} for computability,
   tileability, and symmetry.  See \leanstep{Periodic}{Periodic.packed}
   for the periodic case.
+
+If $\calT=\varnothing$, we can add the test tile $\{0\}$.  This forces
+$E=\Z^2$, which admits a fully periodic tiling by horizontal trominoes
+of spacing $d$.  If $\varnothing\in\calT$, no solution exists.  We can
+replace this instance by the two test tiles $\{0\}$ and $(\Z/2\Z)^2$ on
+the $2\times2$ torus, which require $|E_0|=4$ and $|E_0|=1$, respectively.
 
 The prototile $F$ consists of three copies of a set $S$ spaced $md$
 apart, where $m$ is a scale factor chosen below (@fig:replace-points).

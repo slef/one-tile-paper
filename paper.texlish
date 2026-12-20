@@ -787,16 +787,17 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
   @=fig:spacing
 
 : definition[Simultaneous tiling] @=def:simultaneous
-  Given positive integers $M,d$ and a finite nonempty family $\calT$
-  of nonempty subsets of $(\Z/M\Z)^2$, with $\calT$ closed under
-  quarter-turns, decide whether there is an $E_0\subseteq(\Z/M\Z)^2$ such that
+  Given positive integers $M,d$ and a family $\calT$ of subsets of
+  $(\Z/M\Z)^2$ closed under quarter-turns, decide whether there is
+  an $E_0\subseteq(\Z/M\Z)^2$ such that
   1. for each $T\in\calT$, $E_0$ passes the ***test*** $E_0\oplus T=(\Z/M\Z)^2$,
      i.e., the translates $T+e$ for $e\in E_0$ tile $(\Z/M\Z)^2$; and
   2. the periodic extension $E=\{z\in\Z^2:z\bmod M\in E_0\}$ can be
      tiled (not necessarily periodically) by trominoes of spacing $d$.[^simultaneous-def]
   [^simultaneous-def]:
-    \leanlogo{} See \leanstep{ReductionMap}{Numerical.Problem} for the decision
-    problem and \leanstep{Effective}{Numerical.Feasible} for the two conditions on $E_0$.
+    \leanlogo{} \leanstep{ReductionMap}{Numerical.Problem} requires a nonempty
+    family of nonempty test tiles.  See \leanstep{Effective}{Numerical.Feasible}
+    for the two conditions on $E_0$.
 
 @fig:simultaneous shows an example, where $M=4$, $d=2$,
 $T_1=\{(0,0),(1,0)\}$, $T_2=\{(0,0),(0,1)\}$, and $\calT=\{\pm T_1,\pm T_2\}$.
@@ -1002,7 +1003,13 @@ takes one spaced tromino to the other.
     tileability, and symmetry.  See \leanstep{Periodic}{Periodic.packed}
     for the periodic case.
 
-First, we lift each torus test $E_0\oplus T=(\Z/M\Z)^2$ to tiling equations on $\Z^2$
+If $\calT=\varnothing$, we can add the test tile $\{0\}$.  This forces
+$E=\Z^2$, which admits a fully periodic tiling by horizontal trominoes
+of spacing $d$.  If $\varnothing\in\calT$, no solution exists.  We can
+replace this instance by the two test tiles $\{0\}$ and $(\Z/2\Z)^2$ on
+the $2\times2$ torus, which require $|E_0|=4$ and $|E_0|=1$, respectively.
+
+We now lift each torus test $E_0\oplus T=(\Z/M\Z)^2$ to tiling equations on $\Z^2$
 (adding variants with one point shifted by $(M,0)$ or $(0,M)$ so that any
 solution $E\subseteq\Z^2$ is forced to be $M$-periodic).  We then scale these lifted test tiles by a large
 even factor $m$ and pack them into a single finite set $S$ with quarter-turn
