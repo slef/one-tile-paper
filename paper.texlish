@@ -754,7 +754,7 @@ points as the set of translation vectors for several tilings at once.
 \paragraph{Simultaneous tiling.}
 \begin{samepage}
 Given positive integers $M,d$, let $G=(\Z/M\Z)^2$ and let
-$\pi:\Z^2\to G$ reduce coordinates modulo $M$.  Given a finite nonempty
+$\pi:\Z^2\to G$ reduce coordinates modulo~$M$.  Given a finite nonempty
 family $\calR$ of nonempty subsets of $G$, closed under quarter-turns,
 does there exist $E_0\subseteq G$ such that
 $$
@@ -820,7 +820,7 @@ how to make the row and column numbers count in the right order.
 ## Encoding the Preplaced Bars by Tests @=sec:tests
 
 Suppose we knew the column number $X(x)$ and row number $Y(y)$ of each
-cell $(x,y)$ modulo $N$.  Each preplaced bar $B$ modulo $N$ is the
+cell $(x,y)$ modulo~$N$.  Each preplaced bar $B$ modulo $N$ is the
 product of its projections $B_x$ and $B_y$.  Thus we can recognize $B$
 by taking the AND of two bits.  Writing $[\,\cdot\,]$ for the indicator
 of a condition, define
@@ -949,7 +949,7 @@ column is marked to a separate plane.  Suppose the marked columns
 include a maximal run of length one or two.  No horizontal bar can intersect such a run, as it would
 cover both marked and unmarked cells.  Thus each column of the run must
 be tiled by vertical bars, so all cuts between consecutive bars are
-congruent modulo $3$.
+congruent modulo~$3$.
 
 For each marked column the auxiliary tests give a plane with this
 same marking and an additional color that varies along the column
@@ -1108,10 +1108,10 @@ gives a tiling by translates and quarter-turns of $F$.
 
 Conversely, suppose that $F$ tiles $\Z^2$.  To reverse the construction,
 we seek a tiling in which the translation vectors of the copies of $S$
-agree modulo $m$.
+agree modulo~$m$.
 We choose the $W_i$ so that two translates of the same $W_i$ by vectors
 at $\ell_\infty$ distance at most $m$ overlap unless the vectors agree
-modulo $m$.  A probabilistic argument proves existence, so we can find
+modulo~$m$.  A probabilistic argument proves existence, so we can find
 such sets by exhaustive search.
 
 For each $i$, replacing every copy of
