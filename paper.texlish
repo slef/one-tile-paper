@@ -1001,19 +1001,18 @@ integer vectors, by clearing denominators).
 
 \leanquote: FullyPeriodic
 
-Because a centrally symmetric prototile can be placed in the same position by
-two distinct motions (differing by a half-turn about its center of symmetry),
-the placed copies $\{t(P) : t \in T\}$ could repeat periodically even if the
-set of motions $T$ does not.  Picking one motion per orbit of copies under the
-two periods and translating it throughout the orbit produces a fully periodic
-$T$ (well defined because no nonzero translation fixes a nonempty finite set),
-so ruling out fully periodic $T$ rules out geometrically periodic tilings as
-well.
-
 The lattice version of @cor:aperiodic combines *both* motion sets: our
 centrally symmetric prototile tiles via lattice rigid motions (without
 reflections), yet admits no fully periodic tiling even via lattice isometries
 (with reflections).
+Note that because a centrally symmetric prototile can be placed in the same
+position by two distinct motions (differing by a half-turn about its center of
+symmetry), the placed copies $\{t(P) : t \in T\}$ could repeat periodically
+even if the set of motions $T$ does not; however, picking one motion per orbit
+of copies under the two periods and translating it throughout the orbit
+produces a fully periodic $T$ (well defined because no nonzero translation
+fixes a nonempty finite set), so ruling out fully periodic $T$ rules out
+geometrically periodic tilings as well.
 
 \leanquote[hypertarget=lean-periodic]{aperiodic_tile}
 
