@@ -660,15 +660,14 @@ periodic preplacement that admits a completion but no fully periodic completion
 
 In this paper, we use ***tromino*** (short for *straight tromino*) to mean the
 $1\times3$ rectangle $\tromH$, in either orientation.  In the ***tromino
-completion*** problem,
-we are given a collection of nonoverlapping preplaced trominoes in $\Z^2$ and
-wish to determine whether the remaining cells can be tiled by trominoes.
-
-For finitely many preplaced trominoes, this problem is NP-complete
-\cite[Theorem~5.9]{Trominoes}.  We use a ***periodic preplacement***,
-specified by finitely many trominoes and two linearly independent integer
-vectors, consisting of all translates of those trominoes by integer linear
-combinations of the two vectors.
+completion*** problem, we are given a collection of nonoverlapping preplaced
+trominoes in $\Z^2$ and wish to determine whether the remaining cells can be
+tiled by trominoes.  For finitely many preplaced trominoes, this problem is
+NP-complete \cite[Theorem~5.9]{Trominoes}.  Instead, we use a ***periodic
+preplacement***, as illustrated in @fig:parity: given finitely many trominoes
+and two linearly independent integer vectors, preplace all translates of those
+trominoes by integer linear combinations of the two vectors.  This version is
+co-RE-complete:
 
 : theorem[{MIT--ULB CompGeom Group \cite[Theorem~5.7]{Trominoes}}] @=thm:completion
   Given a periodic preplacement of nonoverlapping trominoes in $\Z^2$,
@@ -759,8 +758,8 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
   \centering
   : tikzpicture[x=0.43cm,y=0.43cm,>=Latex,font=\small]
     \foreach \s/\angle/\dist/\col/\name in
-      {0/0/1/figpurple/\tromH,8/0/2/figpurple/d\,\tromH,
-       18/90/1/figgreen/\tromV,26/90/2/figgreen/d\,\tromV} {
+      {0/0/1/figpurple/\tromH,8/0/2/figpurple/2\,\tromH,
+       18/90/1/figgreen/\tromV,26/90/2/figgreen/2\,\tromV} {
       \begin{scope}[shift={(\s,0)}]
         \begin{scope}[rotate=\angle]
           \draw[\col,very thick] (-\dist,0) -- (\dist,0);
@@ -781,7 +780,9 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
     \foreach \x in {4,22} {
       \draw[->,semithick] (\x-1,0) -- node[above] {$\times 2$} (\x+1,0);
     }
-  \caption: Scaling $\tromH$ and $\tromV$ by $d=2$.  Only the three black points belong to each tromino.
+  \caption: Scaling $\tromH$ and $\tromV$ by $d=2$.  Only the three black
+    points belong to each tromino; the colored line merely indicates that they
+    belong to the same tile.
   @=fig:spacing
 
 \begin{samepage}
