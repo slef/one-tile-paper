@@ -81,7 +81,7 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\F}{\mathbb F}
 \newcommand{\Cyc}[1]{\Z/#1\Z}
-\newcommand{\calR}{\mathcal R}
+\newcommand{\calT}{\mathcal T}
 % The two orientations of the I tromino in Undecidability of Tiling with a Tromino.
 % Save the drawing once so the symbols also work inside TikZ labels.
 \newsavebox{\trominoBox}
@@ -289,7 +289,7 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
     including connectedness when marked.
   @=tab:rotations
 
-\begin{samepage}
+\begingroup
 \hypersetup{hidelinks}
 \setlist[itemize]{leftmargin=1.6em,topsep=2pt,itemsep=2pt,parsep=0pt}
 : theorem @=thm:undecidability
@@ -324,7 +324,7 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
     \leanthm{central}{central_tiling_undecidable} for $\Z^2$.
     See @sec:lean-central.
     The two theorems for $\R^2$ in @sec:lean-real already assume central symmetry.
-\end{samepage}
+\endgroup
 
 ***Co-RE*** is the complexity class of decision problems whose "no" instances
 can be recognized in finite time by an algorithm (Turing machine).
@@ -558,7 +558,6 @@ when the set of motions is closed under arbitrary translations
 (@sec:intro) and for the Euclidean version of @cor:aperiodic
 (@sec:overview) are outside the Lean formalization.
 
-\clearpage
 # Proof Overview @=sec:overview
 
 \begingroup
@@ -739,15 +738,17 @@ admit completions but no fully periodic completion
 ## Simultaneous Tiling @=sec:simultaneous
 
 Our first reduction converts periodic tromino completion into an
-intermediate problem on the discrete $M\times M$ torus $G=(\Z/M\Z)^2$ (an
+intermediate problem on the discrete $M\times M$ torus $(\Z/M\Z)^2$ (an
 $M\times M$ grid with opposite sides identified).  We ask for a single set
-$E_0\subseteq G$ of translation vectors that separately tiles $G$ with each
-tile in a given family, while also allowing its periodic extension to $\Z^2$ to
-be tiled by scaled trominoes.
+$E_0\subseteq(\Z/M\Z)^2$ of translation vectors that separately tiles the torus
+with each tile in a given family, while also allowing its periodic extension to
+$\Z^2$ to be tiled by scaled trominoes.  To define this problem precisely, we
+need some notation and terminology.
 
-For sets $A,B$ of points, write $A+b=\{a+b:a\in A\}$ and
-$A+B=\bigcup_{b\in B}(A+b)$.  We write $A\oplus B$ for $A+B$ if the
-translates $A+b$ for $b\in B$ are pairwise disjoint.
+For sets $A,B$ of points, their ***Minkowski sum*** is
+$A+B=\{a+b:a\in A,\,b\in B\}$ (with shorthand $A+b$ for a single translate
+$A+\{b\}$), and we write $A\oplus B$ when all sums $a+b$ are distinct (equivalently, the
+translates $A+b$ for $b\in B$, or $a+B$ for $a\in A$, are pairwise disjoint).
 
 We write the two orientations of a tromino as
 $\tromH=\{(-1,0),(0,0),(1,0)\}$ and $\tromV=\{(0,-1),(0,0),(0,1)\}$.
@@ -785,26 +786,32 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
     belong to the same tile.
   @=fig:spacing
 
-\begin{samepage}
 : definition[Simultaneous tiling] @=def:simultaneous
-  Given positive integers $M,d$ and a finite nonempty family $\calR$
-  of nonempty subsets of $G=(\Z/M\Z)^2$, with $\calR$ closed under
-  quarter-turns, decide whether there is an $E_0\subseteq G$ such that
-  1. for each $T\in\calR$, $E_0$ passes the ***test*** $E_0\oplus T=G$,
-     i.e., the translates $T+e$ for $e\in E_0$ tile $G$, and
+  Given positive integers $M,d$ and a finite nonempty family $\calT$
+  of nonempty subsets of $(\Z/M\Z)^2$, with $\calT$ closed under
+  quarter-turns, decide whether there is an $E_0\subseteq(\Z/M\Z)^2$ such that
+  1. for each $T\in\calT$, $E_0$ passes the ***test*** $E_0\oplus T=(\Z/M\Z)^2$,
+     i.e., the translates $T+e$ for $e\in E_0$ tile $(\Z/M\Z)^2$; and
   2. the periodic extension $E=\{z\in\Z^2:z\bmod M\in E_0\}$ can be
-     tiled by trominoes of spacing $d$.[^simultaneous-def]
-
-  The tiling of $E$ need not be periodic.
+     tiled (not necessarily periodically) by trominoes of spacing $d$.[^simultaneous-def]
   [^simultaneous-def]:
     \leanlogo{} See \leanstep{ReductionMap}{Numerical.Problem} for the decision
     problem and \leanstep{Effective}{Numerical.Feasible} for the two conditions on $E_0$.
-\end{samepage}
 
-For example, let $M=4$, $d=2$, $T_1=\{(0,0),(1,0)\}$,
-$T_2=\{(0,0),(0,1)\}$, and $\calR=\{\pm T_1,\pm T_2\}$.
+@fig:simultaneous shows an example, where $M=4$, $d=2$,
+$T_1=\{(0,0),(1,0)\}$, $T_2=\{(0,0),(0,1)\}$, and $\calT=\{\pm T_1,\pm T_2\}$.
 Color the torus as a checkerboard and let $E_0$ consist of the eight
-black squares (@fig:simultaneous).
+black squares.  Pairing each black square with its right neighbor gives a tiling
+by $T_1$, and pairing it with its upper neighbor gives a tiling by $T_2$.
+Because $-T_i$ is a translate of $T_i$, $E_0$ passes all four tests.
+In fact, the tests determine $E_0$ up to translation: the test for
+$T_1$ requires every pair of horizontally adjacent squares to contain
+exactly one point of $E_0$, and $T_2$ imposes the same condition vertically.
+To tile $E$ by trominoes of spacing $2$, consider the points of $E$ in
+$\{0,\ldots,5\}^2$: the nine points with both coordinates even form
+three horizontal spaced trominoes, and the nine with both coordinates odd form
+three vertical spaced trominoes; translating these six trominoes by $6\Z^2$
+tiles $E$.
 
 : figure[!htbp]
   \centering
@@ -841,9 +848,10 @@ black squares (@fig:simultaneous).
     \foreach \s in {0,6,12} {
       \pic at (\s,0) {dots};
     }
+    \draw[period] (0,0) rectangle (4,4);
     \begin{scope}[shift={(19,-2)}]
       \draw[gridlines] (0,0) grid[step=0.46cm] (8,8);
-      \draw[period] (4,0) -- (4,8) (0,4) -- (8,4);
+      \draw[period] (0,0) rectangle (8,8) (4,0) -- (4,8) (0,4) -- (8,4);
       % The trominoes repeat every six cells. Show the start of the next triple.
       \foreach \y in {0.5,2.5,4.5,6.5} {
         \draw[figpurple,very thick] (0.5,\y) -- (4.5,\y) (6.5,\y) -- (8.4,\y);
@@ -869,24 +877,14 @@ black squares (@fig:simultaneous).
     \node[below=3pt] at (14,0) {$E_0\oplus T_2$};
     \node[below=3pt] at (23,-2) {Tiling of $E$};
   \caption: The dots in $E_0$ specify the translations in both domino
-    tilings.  At right, dashed lines separate four copies of $E_0$.
+    tilings.  Dashed $4\times4$ squares outline $E_0$ (at left) and four
+    repeated copies of $E_0$ (at right).
     Each colored line joins three points of $E$ to form a spaced tromino.
   @=fig:simultaneous
 
-Pairing each black square with its right neighbor gives a tiling by
-$T_1$, and pairing it with its upper neighbor gives a tiling by $T_2$.
-Because $-T_i$ is a translate of $T_i$, $E_0$ passes all four tests.
-In fact, the tests determine $E_0$ up to translation: the test for
-$T_1$ requires every pair of horizontally adjacent squares to contain
-exactly one point of $E_0$, and $T_2$ imposes the same condition vertically.
-
-To tile $E$ by trominoes of spacing $2$, consider the points of $E$ in
-$\{0,\ldots,5\}^2$.  The nine points with both coordinates even form
-three horizontal spaced trominoes, and the nine with both coordinates odd form
-three vertical spaced trominoes.  Translating these six trominoes by $6\Z^2$ tiles $E$.
-
-Because $G$ is finite, we can in general enumerate all subsets $E_0\subseteq G$
-that pass every test in $\calR$.  The difficulty lies in condition~(2): by
+Because $(\Z/M\Z)^2$ is finite, we can in general enumerate all subsets
+$E_0\subseteq(\Z/M\Z)^2$
+that pass every test in $\calT$.  The difficulty is Condition~2: by
 @thm:completion and the following reduction, it is undecidable whether any
 of the resulting periodic extensions $E$ can be tiled by trominoes of
 spacing $d$.
@@ -967,20 +965,18 @@ undoing the shift and scaling gives a monochromatic tromino.
     lower left and a black cell a solid dot at the lower right.
   @=fig:shift
 
-\begin{samepage}
-To enforce the preplacement using translation-invariant tests on $G$, we use a
+To enforce the preplacement using translation-invariant tests on $(\Z/M\Z)^2$, we use a
 larger spacing $d$ so that each cell $(x,y)$ corresponds to a $d\times d$ block
 holding several independent colorings (***planes***), each assigned its own
 disjoint offsets inside the block.  Because every tromino of spacing $d$ stays
 in a single residue class modulo $d\Z^2$, tiling $E$ by spaced trominoes is
 equivalent to tiling each plane independently by monochromatic trominoes.
 We use auxiliary planes to record each cell's row and column numbers modulo a
-common period $N$, and construct tests in $\calR$ that enforce these
+common period $N$, and construct tests in $\calT$ that enforce these
 coordinates and relate them to the cell's preplacement color.  For example, in
 @fig:parity, membership in a horizontal preplaced tromino is the AND of $y=3$
 and $x\in\{0,1,2\}$ modulo~$4$.  We design the tests so that any incorrect
 coordinate or membership bit causes a gap or an overlap in some test tiling.
-\end{samepage}
 
 We adapt the construction of Yang and Shen [[YangShen]], which builds
 on OpenAI's cyclic tiling encoding [[OpenAI2026]] (also used to prove
@@ -1006,11 +1002,11 @@ takes one spaced tromino to the other.
     tileability, and symmetry.  See \leanstep{Periodic}{Periodic.packed}
     for the periodic case.
 
-First, we lift each torus test $E_0\oplus T=G$ to tiling equations on $\Z^2$
+First, we lift each torus test $E_0\oplus T=(\Z/M\Z)^2$ to tiling equations on $\Z^2$
 (adding variants with one point shifted by $(M,0)$ or $(0,M)$ so that any
 solution $E\subseteq\Z^2$ is forced to be $M$-periodic).  We then scale these lifted test tiles by a large
 even factor $m$ and pack them into a single finite set $S$ with quarter-turn
-symmetry (possible because $\calR$ is closed under quarter-turns), assigning
+symmetry (possible because $\calT$ is closed under quarter-turns), assigning
 each test its own subset of residue classes modulo $m$ so that different tests
 occupy disjoint residue classes of $\Z^2/m\Z^2$.  The prototile $F$ consists
 of three copies of $S$ spaced $md$ apart (@fig:replace-points): writing

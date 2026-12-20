@@ -65,7 +65,7 @@
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\RR}{\mathbb R}
 \newcommand{\F}{\mathbb F}
-\newcommand{\R}{\mathcal R}
+\newcommand{\calT}{\mathcal T}
 \newcommand{\one}{\mathbf 1}
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
   sourceurl=https://github.com/slef/one-tile-paper/blob/main/,
@@ -391,26 +391,32 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
     same tile.
   @=fig:spacing
 
-\begin{samepage}
 : definition[Simultaneous tiling] @=def:simultaneous
-  Given positive integers $M,d$ and a finite nonempty family $\R$
-  of nonempty subsets of $G=(\Z/M\Z)^2$, with $\R$ closed under
+  Given positive integers $M,d$ and a finite nonempty family $\calT$
+  of nonempty subsets of $G=(\Z/M\Z)^2$, with $\calT$ closed under
   quarter-turns, decide whether there is an $E_0\subseteq G$ such that
-  1. for each $T\in\R$, $E_0$ passes the ***test*** $E_0\oplus T=G$,
-     i.e., the translates $T+e$ for $e\in E_0$ tile $G$, and
+  1. for each $T\in\calT$, $E_0$ passes the ***test*** $E_0\oplus T=G$,
+     i.e., the translates $T+e$ for $e\in E_0$ tile $G$; and
   2. the periodic extension $E=\{z\in\Z^2:z\bmod M\in E_0\}$ can be
-     tiled by trominoes of spacing $d$.[^simultaneous-def]
-
-  The tiling of $E$ need not be periodic.
+     tiled (not necessarily periodically) by trominoes of spacing $d$.[^simultaneous-def]
   [^simultaneous-def]:
     \leanlogo{} See \leanstep{ReductionMap}{Numerical.Problem} for the decision
     problem and \leanstep{Effective}{Numerical.Feasible} for the two conditions on $E_0$.
-\end{samepage}
 
-For example, let $M=4$, $d=2$, $T_1=\{(0,0),(1,0)\}$,
-$T_2=\{(0,0),(0,1)\}$, and $\R=\{\pm T_1,\pm T_2\}$.
+@fig:simultaneous shows an example, where $M=4$, $d=2$,
+$T_1=\{(0,0),(1,0)\}$, $T_2=\{(0,0),(0,1)\}$, and $\calT=\{\pm T_1,\pm T_2\}$.
 Color the torus as a checkerboard and let $E_0$ consist of the eight
-black squares (@fig:simultaneous).
+black squares.  Pairing each black square with its right neighbor gives a tiling
+by $T_1$, and pairing it with its upper neighbor gives a tiling by $T_2$.
+Because $-T_i$ is a translate of $T_i$, $E_0$ passes all four tests.
+In fact, the tests determine $E_0$ up to translation: the test for
+$T_1$ requires every pair of horizontally adjacent squares to contain
+exactly one point of $E_0$, and $T_2$ imposes the same condition vertically.
+To tile $E$ by trominoes of spacing $2$, consider the points of $E$ in
+$\{0,\ldots,5\}^2$: the nine points with both coordinates even form
+three horizontal spaced trominoes, and the nine with both coordinates odd form
+three vertical spaced trominoes; translating these six trominoes by $6\Z^2$
+tiles $E$.
 
 : figure[!htbp]
   \centering
@@ -447,9 +453,10 @@ black squares (@fig:simultaneous).
     \foreach \s in {0,6,12} {
       \pic at (\s,0) {dots};
     }
+    \draw[period] (0,0) rectangle (4,4);
     \begin{scope}[shift={(19,-2)}]
       \draw[gridlines] (0,0) grid[step=0.46cm] (8,8);
-      \draw[period] (4,0) -- (4,8) (0,4) -- (8,4);
+      \draw[period] (0,0) rectangle (8,8) (4,0) -- (4,8) (0,4) -- (8,4);
       % The trominoes repeat every six cells. Show the start of the next triple.
       \foreach \y in {0.5,2.5,4.5,6.5} {
         \draw[figpurple,very thick] (0.5,\y) -- (4.5,\y) (6.5,\y) -- (8.4,\y);
@@ -475,21 +482,10 @@ black squares (@fig:simultaneous).
     \node[below=3pt] at (14,0) {$E_0\oplus T_2$};
     \node[below=3pt] at (23,-2) {Tiling of $E$};
   \caption: The dots in $E_0$ specify the translations in both domino
-    tilings.  At right, dashed lines separate four copies of $E_0$.
+    tilings.  Dashed $4\times4$ squares outline $E_0$ (at left) and four
+    repeated copies of $E_0$ (at right).
     Each colored line joins three points of $E$ to form a spaced tromino.
   @=fig:simultaneous
-
-Pairing each black square with its right neighbor gives a tiling by
-$T_1$, and pairing it with its upper neighbor gives a tiling by $T_2$.
-Because $-T_i$ is a translate of $T_i$, $E_0$ passes all four tests.
-In fact, the tests determine $E_0$ up to translation: the test for
-$T_1$ requires every pair of horizontally adjacent squares to contain
-exactly one point of $E_0$, and $T_2$ imposes the same condition vertically.
-
-To tile $E$ by trominoes of spacing $2$, consider the points of $E$ in
-$\{0,\ldots,5\}^2$.  The nine points with both coordinates even form
-three horizontal spaced trominoes, and the nine with both coordinates odd form
-three vertical spaced trominoes.  Translating these six trominoes by $6\Z^2$ tiles $E$.
 
 In general we can enumerate all $E_0$ passing the tests.  By
 @thm:completion and the following reduction, it is undecidable whether
@@ -520,7 +516,6 @@ also need to construct a family of tiles that forces this encoding.
 Because the family is closed under quarter-turns, $E_0$ must pass
 each test and all its quarter-turns, even for an asymmetric preplacement.
 
-\begin{samepage}
 ### Encoding the Preplacement @=sec:coloring
 
 A tromino is ***monochromatic*** if its three cells have the same color.
@@ -540,7 +535,6 @@ A tromino is ***monochromatic*** if its three cells have the same color.
     \leanlogo{} \leanstep{Rectangles}{Rectangles.correct} uses the finer
     coloring below.  \leanstep{Layers}{Layer.bar_iff} gives the general
     form of the spacing argument.
-\end{samepage}
 
 : proof
   Any completion gives a monochromatic tiling.  Conversely, the black trominoes of
@@ -1003,7 +997,7 @@ and $E=\pi^{-1}(E_0)$ for $E_0=\pi(E)$.  Reducing the equations modulo
 $\ker\pi$ gives the desired tests in $G$.
 
 Let $L_1,\ldots,L_k$ be all the resulting lifts and their
-quarter-turns.  We may include the latter precisely because $\R$
+quarter-turns.  We may include the latter precisely because $\calT$
 is closed under quarter-turns.  To test all $k$ equations at once, scale by a large
 even integer $m$ and use different residue classes modulo $m$ for
 different equations.  Specifically, partition a set of representatives
@@ -1159,19 +1153,19 @@ and two independent periods remain independent.
 # From finite tests to one tile @=sec:pack
 
 Let $G$ be a finite quotient of $\Z^2$ whose kernel $\ker\pi$ is invariant
-under $J$, with quotient homomorphism $\pi:\Z^2\to G$. Let $\R$ be a finite
+under $J$, with quotient homomorphism $\pi:\Z^2\to G$. Let $\calT$ be a finite
 nonempty family of nonempty subsets of $G$ closed under the induced action of
 $J$. Fix an integer $d>0$, and let $H=\{-e_1,0,e_1\}$ and $V=JH=\{-e_2,0,e_2\}$
 denote the horizontal and vertical $1\times 3$ straight trominoes (***bars***).
 We seek a subset $E_0\subset G$ such that
 : equation
   \label{eq:problem}
-  E_0\oplus T=G\quad(\forall\,T\in\R),
+  E_0\oplus T=G\quad(\forall\,T\in\calT),
   \qquad
   E=\pi^{-1}(E_0)\text{ admits a partition into translates of }dH\text{ and }dV.
 
 : lemma @=lem:combine
-  From $(G,\pi,\R,d)$ one can compute an even integer $m>0$ and a finite
+  From $(G,\pi,\calT,d)$ one can compute an even integer $m>0$ and a finite
   nonempty set $S\subset\Z^2$ invariant under the affine quarter-turn
   $D(w)=Jw+(1,0)$ such that $S\oplus mdH$ is centrally symmetric (and
   disconnected) and tiles $\Z^2$ by lattice translates and quarter-turns if and
@@ -1181,7 +1175,7 @@ We seek a subset $E_0\subset G$ such that
 
 : proof
   First lift the quotient equations to simultaneous exact-cover equations on
-  $\Z^2$. Fix a $\Z$-basis $\{b_1,b_2\}$ of $\ker\pi$. For each $T\in\R$,
+  $\Z^2$. Fix a $\Z$-basis $\{b_1,b_2\}$ of $\ker\pi$. For each $T\in\calT$,
   choose a lift $L\subset\Z^2$ containing exactly one representative of each
   element of $T$, translating distinct representatives by elements of $\ker\pi$
   so that every pair of distinct elements of $L$ is separated in the
@@ -1218,10 +1212,10 @@ We seek a subset $E_0\subset G$ such that
   subtracting $\one_{L^{(r)}}*e=1$ from $\one_L*e=1$ yields
   $e(x-v_0)=e(x-v_0-b_r)$ for all $x\in\Z^2$ and $r\in\{1,2\}$. Hence $E$ is
   periodic under $\ker\pi$, so $E=\pi^{-1}(E_0)$ for a unique $E_0\subset G$.
-  Because $\pi$ maps each $L_i$ bijectively onto a set $T\in\R$ (and every
-  $T\in\R$ appears), $\one_{L_i}*\one_E=1$ reduces modulo $\ker\pi$ to
+  Because $\pi$ maps each $L_i$ bijectively onto a set $T\in\calT$ (and every
+  $T\in\calT$ appears), $\one_{L_i}*\one_E=1$ reduces modulo $\ker\pi$ to
   $E_0\oplus T=G$. Conversely, any solution $(E_0,A,B)$ of \eqref{eq:problem}
-  immediately satisfies \eqref{eq:lifted} because $\pi(L_i)\in\R$ and $E$ is
+  immediately satisfies \eqref{eq:lifted} because $\pi(L_i)\in\calT$ and $E$ is
   $\ker\pi$-periodic.
 
   Next, set $Q_m=\{0,\ldots,m-1\}^2$ for an even integer $m>0$. We claim that
@@ -1439,7 +1433,7 @@ Let $I_L=\{0,\ldots,L-1\}\subset C_{L^2}$. The ***basic test*** $T_0\subset G$
 consists of all offsets having zero offset on every input coordinate (including
 $x,y$ and all auxiliary low inputs), arbitrary (free) offsets on every
 auxiliary output coordinate, and offsets in $I_L^2$ in each position square
-$(C_{L^2})^2$. We include $T_0$ and all its quarter-turns $J^k T_0$ in $\R$.
+$(C_{L^2})^2$. We include $T_0$ and all its quarter-turns $J^k T_0$ in $\calT$.
 Since $E_0\oplus J^k T_0=G$ for $k=0,1,2,3$ and $-I_L$ is a translate of $I_L$,
 these equations assert precisely that for every fixed choice of $(x,y)$ and all
 auxiliary inputs, every product of four sliding windows of $L$ consecutive
@@ -1510,8 +1504,8 @@ partition already implies constancy on all phases.
 
 # Symbol calculus and an axis choice @=sec:calculus
 
-We specify each test $T\in\R$ in offset coordinates $\Delta\in G$, and always
-include all four rotations $J^k T$ ($k=0,1,2,3$) in $\R$. In offset
+We specify each test $T\in\calT$ in offset coordinates $\Delta\in G$, and always
+include all four rotations $J^k T$ ($k=0,1,2,3$) in $\calT$. In offset
 coordinates, $E_0\oplus T=G$ states that for every target $g\in G$, there is a
 unique offset $\Delta\in T$ such that $g-\Delta\in E_0$. By convention, unless
 stated otherwise, input coordinates have offset $0$, auxiliary output
@@ -1617,7 +1611,7 @@ observation in @sec:windows. Applying $J^{-1}$ to the entire solution $E_0$
 (and rotating the bar partition accordingly) permutes the sliding windows,
 rotates the low eigenbasis inputs by $J^{-1}$, and scales $c_F$ by invertible
 scalars in $C_a^\times\times C_b^\times$, preserving \eqref{eq:problem} because
-$\R$ is closed under $J$ and the horizontal and vertical bar steps are equal.
+$\calT$ is closed under $J$ and the horizontal and vertical bar steps are equal.
 Hence, after rotating the solution by $J^{-1}$ if necessary, we may assume
 that $c_F$ is active along the line $f$.
 
