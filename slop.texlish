@@ -603,6 +603,56 @@ A tromino is ***monochromatic*** if its three cells have the same color.
     lower left and a black cell a solid dot at the lower right.
   @=fig:shift
 
+\paragraph{An obstruction to using $E_c$ directly.}
+The spaced trominoes in @fig:shift tile $E_c$, but $E_c$ cannot even
+pass a single test in @def:simultaneous.  To see the obstruction, let
+$c:\Z^2\to\{0,1\}$ be any periodic coloring, choose $M$ twice a common
+horizontal and vertical period of $c$, and let $E_0$ be the image of
+$E_c$ in $G=(\Z/M\Z)^2$.  Say that $v\in\Z^2$ ***exchanges the colors***
+if $c(z+v)=1-c(z)$ for every $z\in\Z^2$.
+
+: lemma @=lem:color-exchange
+  Suppose some row of $c$ contains both colors.  There is a test tile
+  $T$ with $E_0\oplus T=G$ if and only if some translation exchanges
+  the colors.  There is such a $T$ for which $E_0$ also passes all
+  rotated tests if and only if both $v$ and $Jv$ exchange the colors
+  for some $v\in\Z^2$.
+
+: proof
+  Let $D$ consist of the even-numbered rows of $G$.  In each such row,
+  $E_0$ contains exactly one point of each pair of columns $(2x,2x+1)$.
+  Thus $|E_0|=|D|/2$.  If $E_0\oplus T=G$, exactly two translates
+  of $E_0$ cover $D$.  Subtracting one of their translation vectors, we get
+  $E_0+w=D\setminus E_0$, where $w$ is the difference of two points of $T$.
+
+  If the first coordinate of $w$ were odd, then $E_0$ would also contain
+  one point of each pair $(2x+1,2x+2)$ in every even row, because
+  $D\setminus E_0$ contains one point of each pair $(2x,2x+1)$.
+  Occupied and unoccupied positions would alternate along each such row,
+  making every row of $c$ monochromatic.  Thus $w=2v$ for some $v\in\Z^2$,
+  and translating by $v$ exchanges the colors.  If $E_0\oplus JT=G$ as
+  well, the corresponding two points of $JT$ differ by $2Jv$.  Their
+  translates of $E_0$ lie in rows of the same parity, so they too partition
+  those rows.  Thus $Jv$ also exchanges the colors.
+
+  Conversely, if $v$ exchanges the colors, then $E_0$ and $E_0+2v$
+  partition $D$.  Adding $(1,1)$ to both sets covers the odd rows, so
+  $T=\{0,2v\}+\{0,(1,1)\}$ works.  If $Jv$ also exchanges the colors,
+  the same argument works for every quarter-turn of $T$, because each
+  quarter-turn of $(1,1)$ has odd second coordinate.
+
+In @fig:shift, a period contains six black and ten white cells, so no
+translation exchanges the colors.  Even equal counts do not suffice.
+For example, repeat $001011$ in every row.  A $6\times6$ period contains
+$18$ cells of each color, and we can tile every column by vertical trominoes.
+Yet no cyclic shift of $001011$ is its complement $110100$.  With the
+same counts, a checkerboard of $3\times3$ blocks admits both color
+exchanges $(3,0)$ and $(0,3)$.
+
+If every row is monochromatic, $E_0$ always passes the test with
+$T=\{0,1\}^2$ and all its rotations.  In particular, these tests alone
+cannot distinguish any two such colorings.
+
 ### Encoding Several Colorings @=sec:planes
 
 We generalize @lem:coloring to encode several colorings of $\Z^2$,

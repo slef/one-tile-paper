@@ -966,18 +966,16 @@ undoing the shift and scaling gives a monochromatic tromino.
     lower left and a black cell a solid dot at the lower right.
   @=fig:shift
 
-To enforce the preplacement using translation-invariant tests on $(\Z/M\Z)^2$, we use a
-larger spacing $d$ so that each cell $(x,y)$ corresponds to a $d\times d$ block
-holding several independent colorings (***planes***), each assigned its own
-disjoint offsets inside the block.  Because every tromino of spacing $d$ stays
-in a single residue class modulo $d\Z^2$, tiling $E$ by spaced trominoes is
-equivalent to tiling each plane independently by monochromatic trominoes.
-We use auxiliary planes to record each cell's row and column numbers modulo a
-common period $N$, and construct tests in $\calT$ that enforce these
-coordinates and relate them to the cell's preplacement color.  For example, in
-@fig:parity, membership in a horizontal preplaced tromino is the AND of $y=3$
-and $x\in\{0,1,2\}$ modulo~$4$.  We design the tests so that any incorrect
-coordinate or membership bit causes a gap or an overlap in some test tiling.
+In @fig:shift we specified the set $E_c$ to be tiled.  In simultaneous
+tiling, $E$ is part of the solution, and the tests cannot in general
+force this particular set.  We give each preplaced tromino in one period
+its own color and repeat these colors periodically.  As before, a
+monochromatic tiling exists if and only if we can tile the remaining
+white cells.  The advantage is that each nonwhite color now occupies a
+single rectangle per period.  For example, the horizontal tromino in the
+first box of @fig:parity lies where the top row meets the first three
+columns.  We use a larger spacing $d$ to encode the row and column of
+each cell within a period so that the tests can check its color.
 
 We adapt the construction of Yang and Shen [[YangShen]], which builds
 on OpenAI's cyclic tiling encoding [[OpenAI2026]] (also used to prove
