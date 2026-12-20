@@ -302,8 +302,9 @@ can be recognized in finite time by an algorithm (Turing machine).
 A problem is ***co-RE-hard*** if every co-RE problem can be reduced to it
 via a computable many-one reduction,
 and ***co-RE-complete*** if it is also in co-RE.
-Because co-RE-complete problems (such as "does a given Turing machine run
-forever?")\ are undecidable, co-RE-completeness implies undecidability.
+Because some co-RE problems
+(such as "does a given algorithm run forever?")\ are undecidable,
+every co-RE-hard problem is undecidable.
 For lattice motions in $\Z^2$, co-RE membership follows by compactness
 (searching for an uncoverable finite box); for any real-translation-invariant
 set of Euclidean motions in $\R^2$, 2D unit-square tiling geometry snaps every
