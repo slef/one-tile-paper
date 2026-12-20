@@ -543,61 +543,6 @@ combinations of the two vectors.
   [^source]:
     \leanlogo{} The hardness direction is \leanstep{Hardness}{OneTile.source_hard}.
 
-For example, in @fig:parity (left) we repeat two bars every $6$ columns
-and every $3$ rows.  In this case we can complete the tiling by adding
-four bars per period (@fig:parity, middle).  In general, only the
-preplacement has to be periodic.  Some periodic preplacements admit
-completions but no fully periodic completion \cite[Corollary~5.8]{Trominoes}.
-
-How can we encode the entire preplacement in the shape of one prototile?
-We do this in three steps
-(@fig:reduction).  First we encode the preplacement by a family of
-tiling problems with a common set of translation vectors
-(@prop:simultaneous).  Then we combine these problems into a single
-prototile for $\Z^2$ (@lem:combine).  Finally we force the lattice even
-when we allow arbitrary Euclidean motions (@lem:keys).
-
-We give the statements and sketch the constructions.  The Lean references
-link to the corresponding steps in the formalization.  For @cor:aperiodic
-we also keep track of full periodicity when we go *backwards* through
-the reduction.
-
-## Encoding the Preplacement @=sec:coloring
-
-Let $H=\{(-1,0),(0,0),(1,0)\}$ and $V=\{(0,-1),(0,0),(0,1)\}$.
-For a positive integer $d$, we call translates of $dH$ and $dV$ ***bars of spacing $d$***.
-A bar is ***monochromatic*** if its three cells have the same color.
-
-: lemma @=lem:coloring
-  Given a periodic preplacement, color the covered cells black and the
-  remaining cells white.  Write $c(x,y)=1$ for black and $c(x,y)=0$ for
-  white.  The following are equivalent.
-  1. The preplacement can be completed.
-  2. $\Z^2$ can be tiled by monochromatic bars.
-  3. The set $E_c=\{(2x+c(x,y),2y):(x,y)\in\Z^2\}$ can be tiled by
-     bars of spacing $2$.
-
-  The equivalence also holds if we require all three tilings to be fully
-  periodic.[^coloring]
-  [^coloring]:
-    \leanlogo{} \leanstep{Rectangles}{Rectangles.correct} uses the finer
-    coloring below.  \leanstep{Layers}{Layer.bar_iff} gives the general
-    form of the spacing argument.
-
-: proof
-  Any completion gives a monochromatic tiling.  Conversely, the black bars of
-  a monochromatic tiling cover the exact set of black cells, so replacing them
-  by the preplaced bars (leaving the white bars unchanged) gives a completion.
-
-  Now double both coordinates and shift each black point one unit to
-  the right (@fig:parity).  Each monochromatic bar becomes a bar of
-  spacing $2$.  Conversely, the three points of such a bar have the same
-  first coordinate modulo $2$, so undoing the shifts and scaling gives a
-  monochromatic bar.  For the periodic version, take common periods of
-  the tiling and the preplacement (two full-rank sublattices of $\Z^2$
-  always have a full-rank intersection), scaling by $2$ when passing to $E_c$
-  and doubling the periods if needed so they are even before scaling back.
-
 : figure[htbp]
   \centering
   : tikzpicture[x=0.70cm,y=0.70cm,>=Latex,font=\small]
@@ -659,6 +604,91 @@ A bar is ***monochromatic*** if its three cells have the same color.
     panel, each $2\times2$ block contains one point of $E_c$, at the left
     or right position according to the color of the corresponding cell.
   @=fig:parity
+
+For example, in @fig:parity (left) we repeat two bars every $6$ columns
+and every $3$ rows.  In this case we can complete the tiling by adding
+four bars per period (@fig:parity, middle).  In general, only the
+preplacement has to be periodic.  Some periodic preplacements admit
+completions but no fully periodic completion \cite[Corollary~5.8]{Trominoes}.
+
+How can we encode the entire preplacement in the shape of one prototile?
+We do this in three steps
+(@fig:reduction).  First we encode the preplacement by a family of
+tiling problems with a common set of translation vectors
+(@prop:simultaneous).  Then we combine these problems into a single
+prototile for $\Z^2$ (@lem:combine).  Finally we force the lattice even
+when we allow arbitrary Euclidean motions (@lem:keys).
+
+: figure[htbp]
+  \centering
+  \hypersetup{hidelinks}
+  : tikzpicture[font=\small,>=Latex]
+    \tikzset:
+      stage/.style={draw=black!45,rounded corners=2pt,fill=black!3,
+        text width=2.65cm,minimum height=1.95cm,align=center,inner sep=3pt},
+      reductionarrow/.style={->,semithick,draw=black!65}
+    \node[stage] (bars) at (0,0)
+      {\textbf{\S\ref{sec:coloring}}\\[2pt]
+       Color the cells\\of the preplaced\\bars};
+    \node[stage,right=5mm of bars,text width=5.8cm,align=left,
+      fill=figblue!5,draw=figblue!70!black] (tests)
+      {\textbf{\S\ref{sec:simultaneous}}\quad Encode several colorings in $E$\\[3pt]
+       \textbf{\S\ref{sec:tests}}\quad Relate the colorings by tests\\[3pt]
+       \textbf{\S\ref{sec:order}}\quad Force row and column order};
+    \node[stage,right=5mm of tests] (tile)
+      {\textbf{\S\ref{sec:combine}}\\[2pt]
+       Combine the tests\\into one tile $F$\\for $\Z^2$};
+    \node[stage,right=5mm of tile] (euclid)
+      {\textbf{\S\ref{sec:euclidean}}\\[2pt]
+       Force the grid\\in $\R^2$ with\\four keys};
+    \draw[reductionarrow] (bars) -- (tests);
+    \draw[reductionarrow] (tests) -- (tile);
+    \draw[reductionarrow] (tile) -- (euclid);
+  \caption: From bar completion to tiling with one polyomino.  The
+    preplacement can be completed if and only if some $E_0$ passes
+    all the tests and its periodic extension $E$ can be tiled by bars.
+  @=fig:reduction
+
+We give the statements and sketch the constructions.  The Lean references
+link to the corresponding steps in the formalization.  For @cor:aperiodic
+we also keep track of full periodicity when we go *backwards* through
+the reduction.
+
+## Encoding the Preplacement @=sec:coloring
+
+Let $H=\{(-1,0),(0,0),(1,0)\}$ and $V=\{(0,-1),(0,0),(0,1)\}$.
+For a positive integer $d$, we call translates of $dH$ and $dV$ ***bars of spacing $d$***.
+A bar is ***monochromatic*** if its three cells have the same color.
+
+: lemma @=lem:coloring
+  Given a periodic preplacement, color the covered cells black and the
+  remaining cells white.  Write $c(x,y)=1$ for black and $c(x,y)=0$ for
+  white.  The following are equivalent.
+  1. The preplacement can be completed.
+  2. $\Z^2$ can be tiled by monochromatic bars.
+  3. The set $E_c=\{(2x+c(x,y),2y):(x,y)\in\Z^2\}$ can be tiled by
+     bars of spacing $2$.
+
+  The equivalence also holds if we require all three tilings to be fully
+  periodic.[^coloring]
+  [^coloring]:
+    \leanlogo{} \leanstep{Rectangles}{Rectangles.correct} uses the finer
+    coloring below.  \leanstep{Layers}{Layer.bar_iff} gives the general
+    form of the spacing argument.
+
+: proof
+  Any completion gives a monochromatic tiling.  Conversely, the black bars of
+  a monochromatic tiling cover the exact set of black cells, so replacing them
+  by the preplaced bars (leaving the white bars unchanged) gives a completion.
+
+  Now double both coordinates and shift each black point one unit to
+  the right (@fig:parity).  Each monochromatic bar becomes a bar of
+  spacing $2$.  Conversely, the three points of such a bar have the same
+  first coordinate modulo $2$, so undoing the shifts and scaling gives a
+  monochromatic bar.  For the periodic version, take common periods of
+  the tiling and the preplacement (two full-rank sublattices of $\Z^2$
+  always have a full-rank intersection), scaling by $2$ when passing to $E_c$
+  and doubling the periods if needed so they are even before scaling back.
 
 We will use a little more information about the black cells.
 Choose a common horizontal and vertical period $N\ge6$ divisible by $3$,
@@ -772,36 +802,6 @@ Although $E$ is periodic, its bar tiling need not be.
   [^simultaneous]:
     \leanlogo{} See \leanstep{MaskReduction}{Mask.source_reduction} for the
     reduction and \leanstep{Layers}{Layer.periodic_read} for periodicity on each plane.
-
-: figure[htbp]
-  \centering
-  \hypersetup{hidelinks}
-  : tikzpicture[font=\small,>=Latex]
-    \tikzset:
-      stage/.style={draw=black!45,rounded corners=2pt,fill=black!3,
-        text width=2.65cm,minimum height=1.95cm,align=center,inner sep=3pt},
-      reductionarrow/.style={->,semithick,draw=black!65}
-    \node[stage] (bars) at (0,0)
-      {\textbf{\S\ref{sec:coloring}}\\[2pt]
-       Color the cells\\of the preplaced\\bars};
-    \node[stage,right=5mm of bars,text width=5.8cm,align=left,
-      fill=figblue!5,draw=figblue!70!black] (tests)
-      {\textbf{\S\ref{sec:simultaneous}}\quad Encode several colorings in $E$\\[3pt]
-       \textbf{\S\ref{sec:tests}}\quad Relate the colorings by tests\\[3pt]
-       \textbf{\S\ref{sec:order}}\quad Force row and column order};
-    \node[stage,right=5mm of tests] (tile)
-      {\textbf{\S\ref{sec:combine}}\\[2pt]
-       Combine the tests\\into one tile $F$\\for $\Z^2$};
-    \node[stage,right=5mm of tile] (euclid)
-      {\textbf{\S\ref{sec:euclidean}}\\[2pt]
-       Force the grid\\in $\R^2$ with\\four keys};
-    \draw[reductionarrow] (bars) -- (tests);
-    \draw[reductionarrow] (tests) -- (tile);
-    \draw[reductionarrow] (tile) -- (euclid);
-  \caption: From bar completion to tiling with one polyomino.  The
-    preplacement can be completed if and only if some $E_0$ passes
-    all the tests and its periodic extension $E$ can be tiled by bars.
-  @=fig:reduction
 
 We adapt Yang and Shen's construction [[YangShen]] for two translational
 prototiles, which builds on OpenAI's cyclic tiling construction
