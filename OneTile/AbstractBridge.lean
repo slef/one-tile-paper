@@ -27,19 +27,15 @@ abbrev AbsPrototile := List AbsPoint
 def AbsCentrallySymmetric (P : AbsPrototile) : Prop :=
   ∃ c : AbsPoint, ∀ p : AbsPoint, c - p ∈ P ↔ p ∈ P
 
-def AbsQuarterTurn : Fin 4 → AbsPoint → AbsPoint
-  | 0, (x, y) => (x, y)
-  | 1, (x, y) => (-y, x)
-  | 2, (x, y) => (-x, -y)
-  | 3, (x, y) => (y, -x)
+def AbsMirror (p : AbsPoint) : AbsPoint := (-p.1, p.2)
+
+def AbsRotations : Set (AbsPoint → AbsPoint) := {id, J, -id, -J}
 
 def AbsLatticeQuarterTurns : Set (AbsPoint → AbsPoint) :=
-  {f | ∃ (k : Fin 4) (t : AbsPoint), ∀ p, f p = t + AbsQuarterTurn k p}
+  {(fun p => t + r p) | (t : AbsPoint) (r ∈ AbsRotations)}
 
 def AbsLatticeIsometries : Set (AbsPoint → AbsPoint) :=
-  {f | ∃ (reflected : Bool) (k : Fin 4) (t : AbsPoint), ∀ p,
-    let q := AbsQuarterTurn k p
-    f p = t + if reflected then (-q.1, q.2) else q}
+  AbsLatticeQuarterTurns ∪ {AbsMirror ∘ f | f ∈ AbsLatticeQuarterTurns}
 
 def AbsIsLatticeTiling (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint))
     (T : Set (AbsPoint → AbsPoint)) : Prop :=
@@ -61,13 +57,10 @@ def AbsSolid (P : AbsPrototile) : Set AbsRealPoint :=
 
 abbrev AbsMotion := AbsRealPoint ≃ᵃⁱ[ℝ] AbsRealPoint
 
+def AbsEmbed (p : AbsPoint) : AbsRealPoint := !₂[p.1, p.2]
+
 def AbsLatticeRotations : Set AbsMotion :=
-  {f | ∃ (k : Fin 4) (t : AbsPoint), ∀ x : AbsRealPoint,
-    (f x 0, f x 1) = match k with
-      | 0 => (t.1 + x 0, t.2 + x 1)
-      | 1 => (t.1 - x 1, t.2 + x 0)
-      | 2 => (t.1 - x 0, t.2 - x 1)
-      | 3 => (t.1 + x 1, t.2 - x 0)}
+  {f | ∃ g ∈ AbsLatticeQuarterTurns, ∀ p, f (AbsEmbed p) = AbsEmbed (g p)}
 
 def AbsRealTiles (P : AbsPrototile) (motions : Set AbsMotion) : Prop :=
   ∃ T ⊆ motions, ∀ᵐ x ∂MeasureTheory.volume,
@@ -75,22 +68,43 @@ def AbsRealTiles (P : AbsPrototile) (motions : Set AbsMotion) : Prop :=
 
 /-! ### Lattice tiling equivalences -/
 
-private theorem quarterTurn_eq (k : Fin 4) (p : Cell) :
-    AbsQuarterTurn k p = turns k.val p := by
-  rcases p with ⟨x, y⟩
-  fin_cases k <;> simp [AbsQuarterTurn, turns, J]
-
 private def rotMap (k : Fin 4) (t : Cell) : Cell → Cell :=
-  fun p => t + AbsQuarterTurn k p
+  fun p => t + turns k.val p
 
 private def isoMap (r : Bool) (k : Fin 4) (t : Cell) : Cell → Cell :=
   fun p => t + FourKey.linear r (turns k.val p)
 
-private theorem isoMap_eq_abs (r : Bool) (k : Fin 4) (t p : Cell) :
-    isoMap r k t p = t + if r then (-(AbsQuarterTurn k p).1, (AbsQuarterTurn k p).2)
-      else AbsQuarterTurn k p := by
-  rcases p with ⟨x, y⟩
-  cases r <;> fin_cases k <;> simp [isoMap, AbsQuarterTurn, FourKey.linear, turns, J]
+private theorem mem_quarterTurns {f : Cell → Cell} :
+    f ∈ AbsLatticeQuarterTurns ↔ ∃ k t, f = rotMap k t := by
+  constructor
+  · rintro ⟨t, r, hr, rfl⟩
+    simp only [AbsRotations, Set.mem_insert_iff, Set.mem_singleton_iff] at hr
+    rcases hr with rfl | rfl | rfl | rfl
+    · exact ⟨0, t, rfl⟩
+    · exact ⟨1, t, rfl⟩
+    · exact ⟨2, t, rfl⟩
+    · exact ⟨3, t, rfl⟩
+  · rintro ⟨k, t, rfl⟩
+    refine ⟨t, turns k.val, ?_, rfl⟩
+    fin_cases k <;> simp [AbsRotations, turns, funext_iff]
+
+private theorem mem_isometries {f : Cell → Cell} :
+    f ∈ AbsLatticeIsometries ↔ ∃ b k t, f = isoMap b k t := by
+  constructor
+  · rintro (hf | ⟨g, hg, rfl⟩)
+    · obtain ⟨k, t, rfl⟩ := mem_quarterTurns.mp hf
+      exact ⟨false, k, t, rfl⟩
+    · obtain ⟨k, t, rfl⟩ := mem_quarterTurns.mp hg
+      refine ⟨true, k, AbsMirror t, ?_⟩
+      funext p
+      simp [AbsMirror, rotMap, isoMap, FourKey.linear, add_comm]
+  · rintro ⟨b, k, t, rfl⟩
+    cases b
+    · exact Or.inl (mem_quarterTurns.mpr ⟨k, t, rfl⟩)
+    · right
+      refine ⟨rotMap k (AbsMirror t), mem_quarterTurns.mpr ⟨_, _, rfl⟩, ?_⟩
+      funext p
+      simp [AbsMirror, rotMap, isoMap, FourKey.linear, Prod.ext_iff, add_comm]
 
 private theorem isoMap_inj {r₁ r₂ : Bool} {k₁ k₂ : Fin 4} {t₁ t₂ : Cell}
     (h : isoMap r₁ k₁ t₁ = isoMap r₂ k₂ t₂) : r₁ = r₂ ∧ k₁ = k₂ ∧ t₁ = t₂ := by
@@ -106,10 +120,7 @@ private theorem isoMap_inj {r₁ r₂ : Bool} {k₁ k₂ : Fin 4} {t₁ t₂ : C
 
 private theorem rotMap_inj {k₁ k₂ : Fin 4} {t₁ t₂ : Cell}
     (h : rotMap k₁ t₁ = rotMap k₂ t₂) : k₁ = k₂ ∧ t₁ = t₂ := by
-  have h' : isoMap false k₁ t₁ = isoMap false k₂ t₂ := by
-    funext p
-    have := congrFun h p
-    simpa [isoMap, rotMap, FourKey.linear, quarterTurn_eq] using this
+  have h' : isoMap false k₁ t₁ = isoMap false k₂ t₂ := h
   exact (isoMap_inj h').2
 
 private theorem tiles_quarterTurns_iff (P : Shape) :
@@ -120,32 +131,31 @@ private theorem tiles_quarterTurns_iff (P : Shape) :
       rotMap ⟨p.1 % 4, Nat.mod_lt _ (by decide)⟩ p.2
     refine ⟨emb '' {p | p ∈ chosen ∧ p.1 < 4}, ?_, fun z => ?_⟩
     · rintro _ ⟨p, _, rfl⟩
-      exact ⟨⟨p.1 % 4, Nat.mod_lt _ (by decide)⟩, p.2, fun _ => rfl⟩
+      exact mem_quarterTurns.mpr ⟨_, _, rfl⟩
     · obtain ⟨p, ⟨hp, hk, x, hx, he⟩, hu⟩ := h z
       refine ⟨emb p, ⟨⟨p, ⟨hp, hk⟩, rfl⟩, x, hx, ?_⟩, ?_⟩
-      · simpa [emb, rotMap, quarterTurn_eq, Nat.mod_eq_of_lt hk] using he
+      · simpa [emb, rotMap, Nat.mod_eq_of_lt hk] using he
       · rintro _ ⟨⟨q, ⟨hq, hqk⟩, rfl⟩, y, hy, heq⟩
         have hq' : Covers P q z := ⟨hqk, y, hy, by
-          simpa [emb, rotMap, quarterTurn_eq, Nat.mod_eq_of_lt hqk] using heq⟩
+          simpa [emb, rotMap, Nat.mod_eq_of_lt hqk] using heq⟩
         exact congrArg emb (hu q ⟨hq, hq'⟩)
   · rintro ⟨T, hT, h⟩
     let toMap : ℕ × Cell → (Cell → Cell) := fun p =>
       rotMap ⟨p.1 % 4, Nat.mod_lt _ (by decide)⟩ p.2
     refine ⟨{p | p.1 < 4 ∧ toMap p ∈ T}, fun z => ?_⟩
     obtain ⟨f, ⟨hf, x, hx, he⟩, hu⟩ := h z
-    obtain ⟨k, t, hft⟩ := hT hf
-    have hfeq : f = rotMap k t := funext hft
+    obtain ⟨k, t, hfeq⟩ := mem_quarterTurns.mp (hT hf)
     have hmem : (k.val, t) ∈ {p : ℕ × Cell | p.1 < 4 ∧ toMap p ∈ T} := by
       refine ⟨k.isLt, ?_⟩
       have : toMap (k.val, t) = f := by
         rw [hfeq]; simp [toMap, Nat.mod_eq_of_lt k.isLt]
       rwa [this]
     refine ⟨(k.val, t), ⟨hmem, k.isLt, x, hx, ?_⟩, ?_⟩
-    · change t + turns k.val x = z
-      rw [← quarterTurn_eq, ← hft x]; exact he
+    · change rotMap k t x = z
+      rw [← hfeq]; exact he
     · rintro ⟨l, u⟩ ⟨⟨hl, hlu⟩, _, y, hy, heq⟩
       have hcov : ∃ p ∈ P, toMap (l, u) p = z :=
-        ⟨y, hy, by simpa [toMap, rotMap, quarterTurn_eq, Nat.mod_eq_of_lt hl] using heq⟩
+        ⟨y, hy, by simpa [toMap, rotMap, Nat.mod_eq_of_lt hl] using heq⟩
       have heqf : rotMap ⟨l % 4, Nat.mod_lt _ (by decide)⟩ u = rotMap k t := by
         rw [← hfeq]; exact hu (toMap (l, u)) ⟨hlu, hcov⟩
       obtain ⟨hkl, htu⟩ := rotMap_inj heqf
@@ -162,8 +172,7 @@ private theorem tiles_isometries_iff (P : Shape) :
       isoMap r.1 ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩ r.2.2
     refine ⟨emb '' {r | r ∈ chosen ∧ r.2.1 < 4}, ?_, fun z => ?_⟩
     · rintro _ ⟨r, _, rfl⟩
-      exact ⟨r.1, ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩, r.2.2,
-        fun p => isoMap_eq_abs r.1 _ r.2.2 p⟩
+      exact mem_isometries.mpr ⟨_, _, _, rfl⟩
     · obtain ⟨r, ⟨hr, hk, x, hx, he⟩, hu⟩ := h z
       refine ⟨emb r, ⟨⟨r, ⟨hr, hk⟩, rfl⟩, x, hx, ?_⟩, ?_⟩
       · simpa [emb, isoMap, Nat.mod_eq_of_lt hk] using he
@@ -176,8 +185,7 @@ private theorem tiles_isometries_iff (P : Shape) :
       isoMap r.1 ⟨r.2.1 % 4, Nat.mod_lt _ (by decide)⟩ r.2.2
     refine ⟨{r | r.2.1 < 4 ∧ toMap r ∈ T}, fun z => ?_⟩
     obtain ⟨f, ⟨hf, x, hx, he⟩, hu⟩ := h z
-    obtain ⟨b, k, t, hft⟩ := hT hf
-    have hfeq : f = isoMap b k t := funext fun p => (hft p).trans (isoMap_eq_abs b k t p).symm
+    obtain ⟨b, k, t, hfeq⟩ := mem_isometries.mp (hT hf)
     have hmem : (b, k.val, t) ∈ {r : FourKey.Pose | r.2.1 < 4 ∧ toMap r ∈ T} := by
       refine ⟨k.isLt, ?_⟩
       have : toMap (b, k.val, t) = f := by
@@ -482,8 +490,7 @@ private theorem recover_independent {s : Shape}
   have hExact₀ : FourKey.Exact (FourKey.replace s) P₀ := by
     intro z
     obtain ⟨f, ⟨hf, x, hx, he⟩, hu⟩ := hT z
-    obtain ⟨b, k, t, hft⟩ := hTsub hf
-    have hfeq : f = isoMap b k t := funext fun p => (hft p).trans (isoMap_eq_abs b k t p).symm
+    obtain ⟨b, k, t, hfeq⟩ := mem_isometries.mp (hTsub hf)
     have hmem : (b, k.val, t) ∈ P₀ := by
       refine ⟨k.isLt, ?_⟩
       have : toMap (b, k.val, t) = f := by
@@ -803,10 +810,10 @@ private theorem latticeMotion_apply (k : Fin 4) (t : Cell) (x : AbsRealPoint) :
 
 private theorem latticeMotion_mem (k : Fin 4) (t : Cell) :
     latticeMotion k t ∈ AbsLatticeRotations := by
-  refine ⟨k, t, fun x => ?_⟩
+  refine ⟨rotMap k t, mem_quarterTurns.mpr ⟨_, _, rfl⟩, fun p => ?_⟩
   rw [latticeMotion_apply]
-  fin_cases k <;>
-    simp [quarterLinear, ofPlane, sub_eq_add_neg]
+  ext i
+  fin_cases k <;> fin_cases i <;> simp [AbsEmbed, ofPlane, quarterLinear, rotMap, turns, J]
 
 private theorem admitsGrid_of_subset {motions : Set AbsMotion}
     (hm : AbsLatticeRotations ⊆ motions) :

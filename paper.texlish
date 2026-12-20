@@ -931,11 +931,13 @@ We allow disconnected sets and even the empty list, which never tiles.
 
 ## Tiling \texorpdfstring{$\Z^2$}{Z\texttwosuperior}
 
-We allow any multiple of a quarter-turn followed by any lattice translation.
-To allow reflections as well, we can optionally negate the first coordinate
-between the rotation and translation.
+Let $J$ be a counterclockwise quarter-turn about the origin.  As $J^2=-I$,
+the four rotations of the square lattice about the origin are
+$I,J,-I,-J$.  We allow any of these rotations followed by any lattice
+translation.  To obtain all lattice isometries, we also allow each such
+motion to be followed by reflection across the $y$-axis.
 
-\leanquote: quarterTurn, latticeQuarterTurns, latticeIsometries
+\leanquote: J, mirror, rotations, latticeQuarterTurns, latticeIsometries
 
 A tiling of $\Z^2$ by $P$ is a set $T$ of allowed motions such that each
 point $z \in \Z^2$ belongs to exactly one copy of $P$.  In other words,
@@ -1006,10 +1008,13 @@ the two coordinates of $x$.
 \leanquote: RealPoint, Solid
 
 A Euclidean motion is an affine isometry from $\R^2$ onto itself
-(Mathlib's `AffineIsometryEquiv`).  We single out the motions obtained
-by composing a quarter-turn with a lattice translation.
+(Mathlib's `AffineIsometryEquiv`).  An affine map is determined by the
+images of $(0,0)$, $(1,0)$, and $(0,1)$, so it suffices to specify its
+action on $\Z^2$.  We require all Euclidean motions that agree on $\Z^2$
+with one of the motions in `latticeQuarterTurns`.  Here `embed` denotes
+the inclusion of $\Z^2$ in $\R^2$.
 
-\leanquote: Motion, latticeRotations
+\leanquote: Motion, embed, latticeRotations
 
 The notation `f '' Solid P` denotes the image of the polyomino under $f$.
 We require almost every point of $\R^2$, with respect to Lebesgue measure,
