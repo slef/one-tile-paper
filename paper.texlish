@@ -143,7 +143,7 @@
   ***hybrid human/AI paper***: it gives a human-readable overview of the
   results, historical context, proof ideas, and formal theorem statements.
   We have formalized and verified the undecidability proof in Lean~4 (@sec:lean).
-  See the note at the end of the paper for details of our approach, and
+  See @sec:ai for details of our approach, and
   [the repository](https://github.com/slef/one-tile-paper)
   for the complete Lean code and the companion *AI half*
   ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf),
@@ -1112,7 +1112,7 @@ motions, and scales any periods of the original tiling down by $30$.
 
 \endgroup
 
-#* Hybrid Human/AI Paper
+# Hybrid Human/AI Paper @=sec:ai
 
 We made heavy use of AI to find, write, and formalize the proof,
 and we do not claim that this paper is a complete human-readable account of it.

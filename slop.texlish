@@ -82,20 +82,24 @@
 \let\realbfseries=\bfseries
 \def\bfseries{\realbfseries\boldmath}
 
-: tcolorbox[colback=figorange!6!white,colframe=figorange!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
-  **Warning:** This technical article (`slop.texlish`) is the *AI half* of a
-  ***hybrid human/AI paper***: it was written by large language models (LLMs)
-  and is intended for AI consumption rather than human reading.
-  The undecidability proof has been formalized in Lean~4.  This draft
-  has not been independently reviewed, and some results go beyond the
-  formalization.
-  See the companion *human half* (`paper.pdf`, source `paper.texlish`) for a
-  human-readable overview of the results, historical context, and proof ideas.
-
 : abstract
-  We present a rotation-equivariant variant of the two-tile translational
-  reduction of Yang and Shen, together with a chiral four-key replacement
-  gadget lifting the reduction to arbitrary Euclidean motions of $\RR^2$.
+  We prove co-RE-completeness, and hence undecidability, of tiling the integer
+  grid $\Z^2$ by lattice translations and quarter-turns (optionally with
+  lattice reflections) with a single nonempty finite subset, as well as tiling
+  the Euclidean plane $\RR^2$ by translations and rotations (with or without
+  reflections) with a single nonempty finite (possibly disconnected) polyomino.
+  More generally, co-RE-hardness (and hence undecidability) holds for tiling
+  $\RR^2$ using any set of Euclidean motions containing all lattice
+  translations and quarter-turns. In all cases the prototile can be taken to be
+  centrally symmetric. The same construction yields a single centrally
+  symmetric disconnected polyomino that tiles $\Z^2$ and $\RR^2$ by lattice
+  translations and quarter-turns, yet admits no fully periodic tiling even
+  under arbitrary Euclidean motions (including reflections).
+
+  To prove these results, we present a rotation-equivariant variant of the
+  two-tile translational reduction of Yang and Shen, together with a chiral
+  four-key replacement gadget lifting the reduction to arbitrary Euclidean
+  motions of $\RR^2$.
   The main ingredients of the lattice construction are an equivariant residue
   packing into a single centrally symmetric tile, a square quotient with
   sliding windows permitting equal horizontal and vertical bar steps, an
@@ -106,6 +110,22 @@
   lattice point by a $30\times30$ chiral four-key tile to enforce a common
   lattice grid and chirality under arbitrary Euclidean motions, including
   continuous rotations and reflections.
+
+: tcolorbox[colback=figorange!6!white,colframe=figorange!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+  **Warning:** This technical article
+  ([`slop.texlish`](https://github.com/slef/one-tile-paper/blob/main/slop.texlish))
+  is the *AI half* of a ***hybrid human/AI paper***: it was written by large
+  language models (LLMs) and is intended for AI consumption rather than human
+  reading.
+  The undecidability proof has been formalized in Lean~4.  This draft
+  has not been independently reviewed, and some results go beyond the
+  formalization.
+  See the companion *human half*
+  ([`paper.pdf`](https://slef.github.io/one-tile-paper/paper.pdf),
+  source [`paper.texlish`](https://github.com/slef/one-tile-paper/blob/main/paper.texlish))
+  for a human-readable overview of the results, historical context, and proof ideas.
+
+# Results @=sec:results
 
 : theorem @=thm:main
   Tiling $\Z^2$ with a single nonempty finite subset $F\subset\Z^2$ using
@@ -142,8 +162,6 @@ $\RR^2$ is ***fully periodic*** if it is invariant under two linearly
 independent translation vectors. All reductions below are computable many-one
 reductions producing a single prototile from each input instance.
 
-% Keep the section numbers of the detailed proofs stable.
-\setcounter{section}{-1}
 # Proof Overview @=sec:overview
 
 \begingroup
@@ -227,7 +245,8 @@ can be completed.  Each reduction also takes fully periodic solutions
 back to fully periodic solutions.  Thus a preplacement that admits a
 completion but no fully periodic completion gives @cor:aperiodic.
 
-We first describe the reductions in the order in which we apply them.
+In this section we first describe the three reductions in the order in which
+we apply them.
 For the detailed proofs, we start with the second reduction (@sec:pack),
 which specifies exactly what the first reduction must construct.
 We then construct the tests in \crefrange{sec:windows}{sec:end} and
@@ -717,7 +736,7 @@ We define the analogous markings for rows using another such prime $q$.
 \paragraph{Proof sketch.}
 In @sec:planes we constructed $E$ from given colorings.  To recover
 the colorings from $E$, we require that, for each plane $i$ and cell
-$z$, exactly one of the points $dz+a_{i,b}$, $b\in C_i$, belongs to
+$z$, exactly one of the points $dz+a_{i,b}$ for $b\in C_i$ belongs to
 $E$.  The corresponding $b$ gives the color of $z$ on plane $i$.
 
 We use the Chinese Remainder Theorem to view $G$ as a product of squares
@@ -737,10 +756,10 @@ $\{u\}\times C$, so $E_0$ is the graph of a function $f:A\to C$.
 To force $f(u)=f(u-a)$ for all $u\in A$, we add a second test obtained
 by moving the point $(0,0)$ of $T$ to $(a,0)$.  For each $u\in A$,
 the unchanged points of $T$, translated by $E_0$, cover all
-of $\{u\}\times C$ except $(u,f(u))$.  The moved point covers
-$(u,f(u-a))$, so we obtain a tiling if and only if the desired
-equalities hold.  In particular, we can force a color to be constant
-along each column.
+of $\{u\}\times C$ except $(u,f(u))$.  The moved point $(a,0)$, translated by
+$(u-a,f(u-a))\in E_0$, covers $(u,f(u-a))$, so we obtain a tiling if and only
+if the desired equalities hold.  In particular, we can force a color to be
+constant along each column.
 
 More generally, we can encode variables taking values in finite sets
 and impose arbitrary relations among their values at a cell.  The idea
@@ -760,7 +779,8 @@ plane.  To copy a bit from one plane to another, we enforce an implication
 in each direction.  Each implication travels along a path of auxiliary
 planes.  We require activity somewhere along a line of auxiliary inputs,
 but allow it only at the source if its bit is $0$ or at the destination
-if its bit is $1$.  This rules out exactly the combination $(1,0)$.
+if its bit is $1$.  This rules out exactly the combination $(1,0)$
+(source bit $1$, destination bit $0$).
 In the forward direction the intermediate planes carry just the bit being
 copied, so they can reuse the tromino tiling at either endpoint.[^copybit]
 
@@ -817,7 +837,7 @@ handles the row markings.
 \paragraph{Computability.}
 In @sec:end we give an explicit choice of parameters for the tests.
 The Lean proof instead finds the tests by a finite certificate search.
-As a tiling by spaced trominoes need not be periodic, we cannot assume that it has a
+Because a tiling by spaced trominoes need not be periodic, we cannot assume that it has a
 finite description.  We therefore enumerate finite families of tests
 together with finite certificates of correctness.
 In the forward direction the certificate specifies how to tile each plane
@@ -1000,20 +1020,22 @@ gives a tiling by translates and quarter-turns of $F$.
 For the converse, we need to recover a common grid from a tiling by
 $F$.  To this end we choose each $W_i$ to overlap $W_i+v$ whenever
 $\|v\|_\infty\le m$ and $v\notin m\Z^2$.  A probabilistic argument
-proves existence, so exhaustive search suffices.
+proves existence (see @sec:pack), so exhaustive search suffices to find them
+computably.
 
 For each $i$, replacing the translates of $W_i$ by the corresponding
 translates of an $m\times m$ square gives a packing
-in which squares meeting along an edge line up.  As $\sum_i|W_i|=m^2$,
+in which squares meeting along an edge line up.  Because $\sum_i|W_i|=m^2$,
 a counting argument gives arbitrarily large regions with no gaps in
 any of the $k$ packings.  Taking a limit of translates centered on
-these regions gives $k$ tilings.  Their grids coincide because each
-copy of $S$ contains a translate of every $W_i$ by a multiple of $m$.
+these regions gives $k$ tilings of $\Z^2$ by $m\times m$ squares.  Their grids
+coincide because each copy of $S$ contains a translate of every $W_i$ by a
+multiple of $m$.
 We can now reverse the construction to recover $E$ and its tiling by spaced trominoes.
 
 In a fully periodic tiling any gap would repeat with bounded spacing,
 so there are no gaps to begin with.  We can then read off a fully
-periodic tiling of $E$ without taking a limit.  $\square$
+periodic tiling of $E$ without taking a limit.
 
 ## Tiling the Euclidean Plane @=sec:recover-grid
 
@@ -1038,7 +1060,7 @@ each point $e\in F$ by $30e+T$, where $T$ is the four-key tile in
 @fig:chiral-gadget.  Because $T$ has quarter-turn symmetry and tiles by
 translations in $30\Z^2$, this replacement converts any tiling of $\Z^2$
 by translates and quarter-turns of $F$ into a tiling by $P(F)$ on the lattice
-and, by taking solid bodies, in the plane.
+and, replacing each lattice point by its unit square $\Pi(\cdot)$, in the plane.
 
 : figure[!htbp]
   \centering
@@ -1103,23 +1125,23 @@ and, by taking solid bodies, in the plane.
 To reverse the replacement in @fig:chiral-gadget, decompose each copy
 of $P(F)$ into copies of $T$.  Consider a recess of one such copy.
 Any unit square sufficiently far inside the neck must be aligned with
-the neck, as any other orientation has width greater than $1$.  This square
-blocks access to the chamber.  As $T$ is connected and too large to
-fit inside, the copy containing this square must fill the chamber.
+the neck, because any other orientation has width greater than $1$.  This square
+blocks access to the chamber.  Because $T$ is connected and too large to
+fit inside the recess, the copy containing this square must fill the chamber.
 The neck meets the $4\times3$ chamber at one corner, ruling out a
 reflected key.  Thus the four neighbors are translates of $T$ by
 $(\pm30,0)$ and $(0,\pm30)$.  Repeating this argument recovers the grid
 and hence a tiling by translates and quarter-turns of $F$.
 
 The half-turn symmetry of $T$ preserves central symmetry, and the four
-groups of points in @lem:combine can be spaced arbitrarily far apart,
-so replacing each point by $30e+T$ keeps $P(F)$ disconnected.
+groups of points from @sec:combine (@lem:combine) can be spaced arbitrarily
+far apart, so replacing each point by $30e+T$ keeps $P(F)$ disconnected.
 
 Any period preserves the grid, so it has the form $30w$ for
 $w\in\Z^2$.  For each recovered copy $A$ of $F$, it sends $30A+T$ to
 $30(A+w)+T$.  The grid copies of $T$ have disjoint interiors, so this
 union determines $A+w$.  Thus $w$ is a period of the recovered tiling,
-and two independent periods remain independent.  $\square$
+and two independent periods remain independent.
 
 \endgroup
 
@@ -2617,7 +2639,7 @@ more than $120m\ge 240$ units.
 
 \paragraph{Completing @thm:main and @cor:aperiodic.}
 Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
-Sections~1--5 yields a computable many-one reduction to tiling $\RR^2$ by
+\crefrange{sec:pack}{sec:end} yields a computable many-one reduction to tiling $\RR^2$ by
 $\Pi(P(F))$ for any set $\mathcal{M}$ of Euclidean motions containing
 $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}$ (and, specializing
 $\mathcal{M}$ to lattice grid isometries, establishes the lattice reflection
