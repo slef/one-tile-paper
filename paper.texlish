@@ -618,8 +618,35 @@ tiling to the next, but the set of translation vectors is the same.
 For sets $A,B$ of points, write $A+b=\{a+b:a\in A\}$ and
 $A+B=\bigcup_{b\in B}(A+b)$.  We write $A\oplus B$ for $A+B$ if the
 translates $A+b$, $b\in B$, are pairwise disjoint.
+
 Let $H=\{(-1,0),(0,0),(1,0)\}$ and $V=\{(0,-1),(0,0),(0,1)\}$.
-A ***bar of spacing $d$*** is a translate of $dH$ or $dV$ in $\Z^2$.
+For a positive integer $d$, a ***bar of spacing $d$*** is a translate
+of $dH$ or $dV$ in $\Z^2$ (@fig:bars).
+
+: figure[!htbp]
+  \centering
+  : tikzpicture[x=0.43cm,y=0.43cm,>=Latex,font=\small]
+    \foreach \s/\angle/\dist/\name in {0/0/1/H,8/0/2/dH,18/90/1/V,26/90/2/dV} {
+      \begin{scope}[shift={(\s,0)}]
+        \begin{scope}[rotate=\angle]
+          \draw[figblue,very thick] (-\dist,0) -- (\dist,0);
+          \foreach \x in {-2,...,2} {
+            \foreach \y in {-2,...,2} {
+              \fill[black!30] (\x,\y) circle (1.05pt);
+            }
+          }
+          \foreach \x in {-\dist,0,\dist} {
+            \fill[black!90] (\x,0) circle (2.5pt);
+          }
+        \end{scope}
+        \node[below=4pt] at (0,-2) {$\name$};
+      \end{scope}
+    }
+    \foreach \x in {4,22} {
+      \draw[->,semithick] (\x-1,0) -- node[above] {$\times 2$} (\x+1,0);
+    }
+  \caption: Scaling $H$ and $V$ by $d=2$.  Each bar consists of the three black points.
+  @=fig:bars
 
 \begin{samepage}
 : definition[Simultaneous tiling] @=def:simultaneous
@@ -629,10 +656,13 @@ A ***bar of spacing $d$*** is a translate of $dH$ or $dV$ in $\Z^2$.
   1. for every $T\in\calR$, the translates $T+e$, $e\in E_0$, cover $G$
      exactly once, i.e., $E_0\oplus T=G$, and
   2. the periodic extension $E=\{z\in\Z^2:z\bmod M\in E_0\}$ can be
-     tiled by bars of spacing $d$.
+     tiled by bars of spacing $d$.[^simultaneous-def]
 
   We call each equation $E_0\oplus T=G$ a ***test***.
   The bar tiling of $E$ need not be periodic.
+  [^simultaneous-def]:
+    \leanlogo{} See \leanstep{ReductionMap}{Numerical.Problem} for the decision
+    problem and \leanstep{Effective}{Numerical.Feasible} for the two conditions on $E_0$.
 \end{samepage}
 
 For example, let $M=4$, $d=2$, and $\calR=\{T_1,T_2,-T_1,-T_2\}$,
@@ -642,51 +672,59 @@ black squares (@fig:simultaneous).
 
 : figure[!htbp]
   \centering
-  : tikzpicture[x=0.51cm,y=0.51cm,font=\small]
+  : tikzpicture[x=0.56cm,y=0.56cm,font=\small]
     \tikzset:
       dom/.style={line width=0.8pt,rounded corners=3pt},
       gridlines/.style={draw=black!30,line width=0.3pt}
-    \foreach \s in {0,5.7,11.4} {
+    \foreach \s in {0,6.5,13} {
       \begin{scope}[shift={(\s,0)}]
-        \draw[gridlines] (0,0) grid[step=0.51cm] (4,4);
+        \draw[gridlines] (0,0) grid[step=0.56cm] (4,4);
       \end{scope}
     }
     % Cut the dominoes at the boundary of the torus.
-    \begin{scope}[shift={(5.7,0)}]
+    \begin{scope}[shift={(6.5,0)}]
       \clip (0,0) rectangle (4,4);
       \foreach \x/\y in {0/0,2/0,-1/1,1/1,3/1,0/2,2/2,-1/3,1/3,3/3} {
         \draw[dom,draw=figblue,fill=figblue!14]
           (\x+0.08,\y+0.08) rectangle (\x+1.92,\y+0.92);
       }
     \end{scope}
-    \begin{scope}[shift={(11.4,0)}]
+    \begin{scope}[shift={(13,0)}]
       \clip (0,0) rectangle (4,4);
       \foreach \y/\x in {0/0,2/0,-1/1,1/1,3/1,0/2,2/2,-1/3,1/3,3/3} {
         \draw[dom,draw=figgreen,fill=figgreen!14]
           (\x+0.08,\y+0.08) rectangle (\x+0.92,\y+1.92);
       }
     \end{scope}
-    \begin{scope}[shift={(17.1,0)}]
-      \draw[gridlines] (0,0) grid[step=0.51cm] (12,4);
-      \draw[figorange!85!black,thick,dashed] (4,0) -- (4,4) (8,0) -- (8,4);
-      \foreach \x/\y in {0/0,1/1,0/2,1/3} {
-        \foreach \s in {0,6} {
-          \draw[figblue,very thick] (\s+\x+0.5,\y+0.5) -- ++(4,0);
-        }
-      }
-    \end{scope}
-    \foreach \s in {0,5.7,11.4,17.1,21.1,25.1} {
+    \foreach \s in {0,6.5,13} {
       \foreach \x/\y in {0/0,2/0,1/1,3/1,0/2,2/2,1/3,3/3} {
         \fill[black!90] (\s+\x+0.5,\y+0.5) circle (1.95pt);
       }
     }
+    \begin{scope}[shift={(19.5,-1)}]
+      \draw[gridlines] (0,0) grid[step=0.56cm] (6,6);
+      \draw[figorange!85!black,thick,dashed] (0,0) rectangle (4,4);
+      \foreach \y in {0,2,4} {
+        \draw[figblue,very thick] (0.5,\y+0.5) -- ++(4,0);
+      }
+      \foreach \x in {1,3,5} {
+        \draw[figgreen,very thick,preaction={draw=white,line width=3pt}]
+          (\x+0.5,1.5) -- ++(0,4);
+      }
+      \foreach \x in {0,2,4} {
+        \foreach \y in {0,2,4} {
+          \fill[black!90] (\x+0.5,\y+0.5) circle (1.95pt);
+          \fill[black!90] (\x+1.5,\y+1.5) circle (1.95pt);
+        }
+      }
+    \end{scope}
     \node[below=3pt] at (2,0) {$E_0$};
-    \node[below=3pt] at (7.7,0) {$E_0\oplus T_1$};
-    \node[below=3pt] at (13.4,0) {$E_0\oplus T_2$};
-    \node[below=3pt] at (23.1,0) {Tiling $E$ by bars of spacing $2$};
+    \node[below=3pt] at (8.5,0) {$E_0\oplus T_1$};
+    \node[below=3pt] at (15,0) {$E_0\oplus T_2$};
+    \node[below=3pt] at (22.5,-1) {Bar tiling of $E$};
   \caption: The dots specify the translations of the horizontal and
-    vertical dominoes.  At right, we repeat the dots periodically and
-    group them into triples, each forming a bar of spacing $2$.
+    vertical dominoes.  At right, the dashed box marks one copy of $E_0$.
+    The bar tiling repeats every $6$ rows and columns.
   @=fig:simultaneous
 
 Pairing each black square with its neighbor to the right gives a tiling
@@ -698,8 +736,10 @@ exactly one of that square and its left neighbor must belong to $E_0$.
 Similarly, the test for $T_2$ forces membership in $E_0$ to alternate
 along each column.
 
-Grouping consecutive points in each row of $E$ into triples gives
-a bar tiling of spacing $2$.
+To tile $E$ by bars of spacing $2$, consider the points of $E$ in
+$\{0,\ldots,5\}^2$.  The nine points with both coordinates even form
+three horizontal bars, and the nine with both coordinates odd form
+three vertical bars.  Translating these six bars by $6\Z^2$ tiles $E$.
 
 In general we can enumerate all $E_0$ passing the tests.  By
 @thm:completion and the following reduction, it is undecidable whether
@@ -714,12 +754,71 @@ any of their periodic extensions can be tiled by bars of spacing $d$.
     \leanlogo{} See \leanstep{MaskReduction}{Mask.source_reduction} for the
     reduction and \leanstep{Layers}{Layer.periodic_read} for the periodicity assertion.
 
-Color the preplaced cells black and the others white.  A tiling by
-monochromatic bars gives a completion simply by replacing the black
-bars by the preplaced ones.  Doubling both coordinates and shifting
-black points one unit to the right forces bars of spacing $2$ to be
-monochromatic, by parity of the first coordinate.
+Color the preplaced cells black and the others white.  Any completion
+tiles the plane by monochromatic bars.  Conversely, given such a tiling,
+we can replace its black bars by the preplaced ones.
 
+To encode this coloring $c$ by a set $E_c$ of points, we double both
+coordinates and shift each black point one unit to the right (@fig:shift).
+Thus a white cell $(x,y)$ contributes $(2x,2y)$ to $E_c$, and a black
+cell $(x,y)$ contributes $(2x+1,2y)$.  Each monochromatic bar becomes
+a bar of spacing $2$.  Conversely, the three points of any bar of
+spacing $2$ in $E_c$ have the same first coordinate modulo $2$, so
+undoing the shift and scaling gives a monochromatic bar.
+
+: figure[!htbp]
+  \centering
+  : tikzpicture[x=0.32cm,y=0.32cm,>=Latex,font=\small]
+    \fill[black!85] (0,6) rectangle (6,8);
+    \fill[black!85] (6,2) rectangle (8,8);
+    \draw[black!45,thin] (0,0) grid[step=0.64cm] (8,8);
+    \foreach \s/\w in {11/8,22/24} {
+      \begin{scope}[shift={(\s,0)}]
+        \draw[black!14,very thin] (0,0) grid[step=0.32cm] (\w,8);
+        \draw[black!45,thin] (0,0) grid[step=0.64cm] (\w,8);
+      \end{scope}
+    }
+    % Shift the black points one unit to the right in their blocks.
+    \begin{scope}[shift={(11,0)}]
+      \foreach \x/\y in {0/3,1/3,2/3,3/3,3/2,3/1} {
+        \draw[figorange!85!black,thick,-{Latex[length=2.7pt,width=3.5pt]}]
+          (2*\x+0.25,2*\y+0.5) -- ++(1,0);
+      }
+    \end{scope}
+    % The completion in Figure 2, doubled and shifted according to color.
+    \begin{scope}[shift={(22,0)}]
+      \draw[figorange!85!black,thick,dashed] (8,0) -- (8,8) (16,0) -- (16,8);
+      \foreach \s in {0,8,16} {
+        \draw[very thick] (\s+1.5,6.5) -- ++(4,0);
+        \draw[very thick] (\s+7.5,2.5) -- ++(0,4);
+      }
+      \foreach \x in {0,1,2} {
+        \draw[figblue,very thick] (2*\x+0.5,0.5) -- ++(0,4);
+      }
+      \foreach \x/\y in {4/1,4/2,8/1,8/2,3/0,6/0,9/0} {
+        \draw[figblue,very thick] (2*\x+0.5,2*\y+0.5) -- ++(4,0);
+      }
+    \end{scope}
+    \foreach \s in {11,22,30,38} {
+      \foreach \x/\y in {0/0,1/0,2/0,3/0,0/1,1/1,2/1,0/2,1/2,2/2} {
+        \draw[figblue,thick,fill=white] (\s+2*\x+0.5,2*\y+0.5) circle (2.2pt);
+      }
+      \foreach \x/\y in {0/3,1/3,2/3,3/3,3/2,3/1} {
+        \fill (\s+2*\x+1.5,2*\y+0.5) circle (2.4pt);
+      }
+    }
+    \foreach \x in {8,19} {
+      \draw[->,semithick] (\x+0.5,4) -- ++(2,0);
+    }
+    \node[below=3pt] at (4,0) {Coloring $c$};
+    \node[below=3pt] at (15,0) {One period of $E_c$};
+    \node[below=3pt] at (34,0) {Tiling $E_c$ by bars of spacing $2$};
+  \caption: Encoding the preplacement and completion in @fig:parity.
+    In each $2\times2$ block, a white cell gives a hollow dot at the
+    lower left and a black cell a solid dot at the lower right.
+  @=fig:shift
+
+\begin{samepage}
 We use a larger spacing $d$ to encode row and column numbers as well.
 The tests relate the color of each cell to its row and column modulo
 a period.  For example, in @fig:parity membership in a horizontal
@@ -727,14 +826,16 @@ preplaced bar is the AND of $y=3$ and $x\in\{0,1,2\}$ modulo $4$.
 We construct the tests so that an incorrect membership bit causes
 a gap or an overlap (@sec:first-reduction).
 
+\end{samepage}
+
 ## Combining the Tests into One Prototile @=sec:combine
 
 : lemma[Combining the tests] @=lem:combine
   Given an instance of simultaneous tiling, we can compute a nonempty
-  finite centrally symmetric set $F\subset\Z^2$ that tiles $\Z^2$ by
-  lattice rigid motions if and only if the instance has a solution.
-  We can take $F$ to be disconnected.  A fully periodic tiling by $F$
-  yields a solution with a fully periodic bar tiling.[^combine]
+  finite centrally symmetric (disconnected) set $F\subset\Z^2$ that
+  tiles $\Z^2$ by lattice rigid motions if and only if the instance
+  has a solution.  A fully periodic tiling by $F$ yields a solution
+  with a fully periodic bar tiling.[^combine]
   [^combine]:
     \leanlogo{} See \leanstep{ReductionMap}{Numerical.output_comp},
     \leanstep{ReductionMap}{Numerical.output_correct}, and
@@ -971,7 +1072,7 @@ A bar is ***monochromatic*** if its three cells have the same color.
   by the preplaced bars (leaving the white bars unchanged) gives a completion.
 
   Now double both coordinates and shift each black point one unit to
-  the right (see @fig:planes).  Each monochromatic bar becomes a bar of
+  the right (see @fig:shift).  Each monochromatic bar becomes a bar of
   spacing $2$.  Conversely, the three points of such a bar have the same
   first coordinate modulo $2$, so undoing the shifts and scaling gives a
   monochromatic bar.  For the periodic version, take common periods of
