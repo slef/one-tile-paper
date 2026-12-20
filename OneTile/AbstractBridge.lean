@@ -37,16 +37,14 @@ def AbsLatticeRigidMotions : Set (AbsPoint → AbsPoint) :=
 def AbsLatticeIsometries : Set (AbsPoint → AbsPoint) :=
   AbsLatticeRigidMotions ∪ {AbsMirror ∘ f | f ∈ AbsLatticeRigidMotions}
 
-def AbsIsLatticeTiling (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint))
-    (T : Set (AbsPoint → AbsPoint)) : Prop :=
-  T ⊆ motions ∧ ∀ z : AbsPoint, ∃! f ∈ T, ∃ p ∈ P, f p = z
+def AbsIsLatticeTiling (P : AbsPrototile) (T : Set (AbsPoint → AbsPoint)) : Prop :=
+  ∀ z : AbsPoint, ∃! f ∈ T, ∃ p ∈ P, f p = z
 
 def AbsTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
-  ∃ T, AbsIsLatticeTiling P motions T
+  ∃ T ⊆ motions, AbsIsLatticeTiling P T
 
-def AbsDoublyPeriodic (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
-  ∃ T u v, AbsIsLatticeTiling P motions T ∧
-    (∀ f, (· + u) ∘ f ∈ T ↔ f ∈ T) ∧
+def AbsFullyPeriodic (T : Set (AbsPoint → AbsPoint)) : Prop :=
+  ∃ u v, (∀ f, (· + u) ∘ f ∈ T ↔ f ∈ T) ∧
     (∀ f, (· + v) ∘ f ∈ T ↔ f ∈ T) ∧
     LinearIndependent ℤ ![u, v]
 
@@ -487,10 +485,11 @@ private theorem period_zsmul {P : Set FourKey.Pose} {u : Cell}
       ext <;> dsimp <;> ring
     rw [← hu, he, ih]
 
-private theorem recover_independent {s : Shape}
-    (h : AbsDoublyPeriodic (FourKey.replace s) AbsLatticeIsometries) :
+private theorem recover_independent {s : Shape} {T : Set (AbsPoint → AbsPoint)}
+    (hTsub : T ⊆ AbsLatticeIsometries) (hT : AbsIsLatticeTiling (FourKey.replace s) T)
+    (h : AbsFullyPeriodic T) :
     Periodic.Independent s := by
-  obtain ⟨T, u, v, ⟨hTsub, hT⟩, huT, hvT, hli⟩ := h
+  obtain ⟨u, v, huT, hvT, hli⟩ := h
   have hdet : u.1 * v.2 - u.2 * v.1 ≠ 0 := by
     intro h0
     have hcoeff (a b : ℤ) (hab : a • u + b • v = 0) : a = 0 ∧ b = 0 := by
@@ -505,7 +504,9 @@ private theorem recover_independent {s : Shape}
         rcases h0 with h0 | hv1
         · exact hu2 h0
         · have h1 := (hcoeff v.2 (-u.2) (by
-            ext <;> simp [zsmul_eq_mul, hu1, hv1] <;> ring)).2
+            ext
+            · simp [zsmul_eq_mul, hu1, hv1]
+            · simp [zsmul_eq_mul]; ring)).2
           omega
     · have h1 := (hcoeff v.1 (-u.1) (by
         ext
@@ -635,11 +636,11 @@ private theorem recover_independent {s : Shape}
 
 theorem aperiodic_tile :
     ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeRigidMotions ∧
-      ¬ AbsDoublyPeriodic P AbsLatticeIsometries := by
+      ∀ T ⊆ AbsLatticeIsometries, AbsIsLatticeTiling P T → ¬ AbsFullyPeriodic T := by
   obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
   refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
     (tiles_quarterTurns_iff _).mp ((FourKey.proper s).mp htiles),
-    fun hd => hno (recover_independent hd)⟩
+    fun _ hsub htil hd => hno (recover_independent hsub htil hd)⟩
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/
 

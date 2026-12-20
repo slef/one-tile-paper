@@ -34,7 +34,7 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
   integer translations. `Abstract.tiling_coRE_complete` gives the
   complexity classification. `Abstract.aperiodic_tile` gives a centrally
   symmetric tile that tiles by quarter-turns and translations but has
-  no **doubly** periodic tiling even with reflections.
+  no **fully** periodic tiling even with reflections.
 * [Mask.symmetric_reduction](OneTile/MaskReduction.lean) gives a
   computable map preserving the answer on every input, including malformed
   prefills. Its output is symmetric about (1/2,1/2). The many-one
@@ -42,7 +42,7 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
   `Mask.complete_of_source`, `Mask.undecidable_of_source` and
   `Mask.central_of_source` take only `LeanWang.CoREHard Source.Problem`.
 * [central_reduction](OneTile/Promise.lean) reduces the source problem
-  to any total predicate agreeing with tilability on these nonempty
+  to any total predicate agreeing with tileability on these nonempty
   centrally symmetric shapes. Its values on other inputs are irrelevant.
 * [Circuit.reduction](OneTile/CircuitReduction.lean) proves
   `Source.Problem ≤₀ Circuit.Problem` using the primitive-recursive
@@ -803,7 +803,7 @@ of primes, labels and representatives made by the existence proof.
 drawing compiler to `Mask.symmetric_reduction`. It supplies a computable
 map from periodic orthogonal drawings to nonempty centrally symmetric
 tiles. For every well-formed drawing, orientability is equivalent to
-tilability of the output. This intermediate theorem can be checked with
+tileability of the output. This intermediate theorem can be checked with
 `lake build OneTile.Orientation` before building the Wang reduction.
 
 The source theorem is

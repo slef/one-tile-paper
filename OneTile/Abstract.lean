@@ -18,11 +18,11 @@ We show that deciding whether a single prototile tiles `ℤ²` by translations
 and quarter-turns — with or without lattice reflections — is co-RE-complete,
 even when restricted to centrally symmetric prototiles. As a consequence,
 there exists a centrally symmetric prototile that tiles `ℤ²` using only
-translations and quarter-turns, yet admits no doubly periodic tiling even
+translations and quarter-turns, yet admits no fully periodic tiling even
 when lattice reflections are allowed.
 
 For the solid body in `ℝ²` (the union of unit squares), we show that deciding
-tilability of a centrally symmetric prototile is co-RE-hard (and hence
+tileability of a centrally symmetric prototile is co-RE-hard (and hence
 undecidable) for any set of Euclidean motions containing all compositions of
 integer translations and quarter-turns — in particular, for arbitrary
 translations and rotations, with or without reflections.
@@ -64,15 +64,14 @@ def latticeIsometries : Set (Point → Point) :=
   latticeRigidMotions ∪ {mirror ∘ f | f ∈ latticeRigidMotions}
 
 /-- A lattice tiling of `ℤ²` by `P` is a set `T` of placed tiles, each
-represented by a permitted motion `t ∈ motions`, such that every point `z ∈ ℤ²`
+represented by a map `t : Point → Point`, such that every point `z ∈ ℤ²`
 belongs to the placed copy `t(P)` for a unique `t ∈ T`. -/
-def IsLatticeTiling (P : Prototile) (motions : Set (Point → Point))
-    (T : Set (Point → Point)) : Prop :=
-  T ⊆ motions ∧ ∀ z : Point, ∃! t ∈ T, ∃ p ∈ P, t p = z
+def IsLatticeTiling (P : Prototile) (T : Set (Point → Point)) : Prop :=
+  ∀ z : Point, ∃! t ∈ T, ∃ p ∈ P, t p = z
 
 /-- `P` tiles `ℤ²` using motions from `motions`. -/
 def Tiles (P : Prototile) (motions : Set (Point → Point)) : Prop :=
-  ∃ T, IsLatticeTiling P motions T
+  ∃ T ⊆ motions, IsLatticeTiling P T
 
 /-- **Main theorem.** Deciding whether a single prototile tiles `ℤ²` by
 translations and quarter-turns (with or without lattice reflections) is
@@ -98,13 +97,12 @@ point `(c.1 / 2, c.2 / 2)` (a lattice point, edge midpoint, or square center). -
 def CentrallySymmetric (P : Prototile) : Prop :=
   ∃ c : Point, ∀ p : Point, c - p ∈ P ↔ p ∈ P
 
-/-- `P` admits a doubly periodic tiling of `ℤ²` using motions from `motions`:
-a tiling `T` invariant under translating copies by two linearly independent
-vectors `u, v ∈ ℤ²`, where `(· + u) ∘ t` translates the copy placed by `t`
-by `u` and `![u, v]` is the 2-element vector of periods. -/
-def DoublyPeriodic (P : Prototile) (motions : Set (Point → Point)) : Prop :=
-  ∃ T u v, IsLatticeTiling P motions T ∧
-    (∀ t, (· + u) ∘ t ∈ T ↔ t ∈ T) ∧
+/-- A tiling `T` of `ℤ²` is fully periodic if it is invariant under translating
+copies by two linearly independent vectors `u, v ∈ ℤ²`, where `(· + u) ∘ t`
+translates the copy placed by `t` by `u` and `![u, v]` is the 2-element tuple
+of periods. -/
+def FullyPeriodic (T : Set (Point → Point)) : Prop :=
+  ∃ u v, (∀ t, (· + u) ∘ t ∈ T ↔ t ∈ T) ∧
     (∀ t, (· + v) ∘ t ∈ T ↔ t ∈ T) ∧
     LinearIndependent ℤ ![u, v]
 
@@ -126,11 +124,11 @@ theorem central_tiling_undecidable (motions : Set (Point → Point))
 
 /-- **Corollary.** There exists a centrally symmetric prototile (automatically
 nonempty because it tiles) that tiles `ℤ²` using only translations and
-quarter-turns, yet admits no doubly periodic tiling even when lattice
+quarter-turns, yet admits no fully periodic tiling even when lattice
 reflections are allowed. -/
 theorem aperiodic_tile :
     ∃ P : Prototile, CentrallySymmetric P ∧ Tiles P latticeRigidMotions ∧
-      ¬ DoublyPeriodic P latticeIsometries :=
+      ∀ T ⊆ latticeIsometries, IsLatticeTiling P T → ¬ FullyPeriodic T :=
   AbstractBridge.aperiodic_tile
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/

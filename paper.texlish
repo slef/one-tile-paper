@@ -950,10 +950,11 @@ then $f$).
 \leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
 A ***lattice tiling*** of $\Z^2$ by prototile $P$ is a set $T$ of placed tiles,
-each represented by an allowed motion $t \in T$, such that each point
-$z \in \Z^2$ belongs to the placed copy $t(P)$ for a unique $t \in T$ (i.e.,
-there is a unique $t \in T$ for which $t(p)=z$ for some $p \in P$).
-We say that $P$ ***tiles*** $\Z^2$ if such a tiling exists.
+each represented by a map $t \in T$, such that each point $z \in \Z^2$ belongs
+to the placed copy $t(P)$ for a unique $t \in T$ (i.e., there is a unique
+$t \in T$ for which $t(p)=z$ for some $p \in P$).
+$P$ ***tiles*** $\Z^2$ via a set of allowed motions if there is a lattice
+tiling $T$ using only those motions.
 
 \leanquote: IsLatticeTiling, Tiles
 
@@ -974,8 +975,7 @@ corollary so that its statement uses just Mathlib's definition
 A prototile $P$ is ***centrally symmetric*** if it is invariant under a
 $180^\circ$ rotation (half-turn) about some point $c/2$ with $c \in \Z^2$.
 Because a half-turn about $c/2$ maps $p$ to $c-p$, we can express central
-symmetry using just integer arithmetic, even when the center of symmetry
-has one or two half-integral coordinates.
+symmetry using just integer arithmetic.
 
 \leanquote: CentrallySymmetric
 
@@ -984,7 +984,7 @@ prototiles.  Because `ComputablePred` and `LeanWang.CoREComplete` apply to
 predicates on *all* prototiles, we express this restriction as the conjunction
 "$P$ is centrally symmetric *and* tiles".  Because central symmetry of a finite
 point set is trivially decidable (e.g., by checking symmetry about its
-bounding-box center), any algorithm that decides tilability on nonempty
+bounding-box center), any algorithm that decides tileability on nonempty
 centrally symmetric prototiles would also decide this conjunction by first
 rejecting empty or asymmetric inputs.
 
@@ -992,15 +992,14 @@ rejecting empty or asymmetric inputs.
 
 ## Periodicity @=sec:lean-periodic
 
-A tiling $T$ is ***doubly periodic*** (***fully periodic***) if it is
-invariant under translation by two linearly independent vectors $u,v \in \Z^2$;
-a prototile $P$ admits a doubly periodic tiling if such a tiling exists.
+A tiling $T$ of $\Z^2$ is ***fully periodic*** if it is invariant under
+translation by two linearly independent vectors $u,v \in \Z^2$.
 Translating a tile $t$ by $u$ composes the motion $t$ with translation by $u$,
-written `(· + u)` $\circ$ `t` in Lean.  For integer vectors, linear
-independence over $\Z$ is equivalent to linear independence over $\R$; in Lean,
-`![u, v]` constructs a tuple (function on `Fin 2`) from its entries.
+written `(· + u)` $\circ$ `t` in Lean.  In Lean, `![u, v]` constructs a tuple, and `LinearIndependent` tests linear
+independence over $\Z$ (equivalent to linear independence over $\R$ for
+integer vectors, by clearing denominators).
 
-\leanquote: DoublyPeriodic
+\leanquote: FullyPeriodic
 
 For a centrally symmetric prototile, two distinct motions can place the
 same copy.  Could the copies repeat periodically even though the motions
