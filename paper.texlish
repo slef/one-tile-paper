@@ -93,6 +93,11 @@
 }
 \newcommand{\tromH}{\mathord{\vcenter{\hbox{\resizebox{!}{1ex}{\usebox{\trominoBox}}}}}}
 \newcommand{\tromV}{\mathord{\vcenter{\hbox{\rotatebox{90}{\resizebox{2.5ex}{!}{\usebox{\trominoBox}}}}}}}
+\DeclareRobustCommand{\polygonmark}{%
+  \tikz[baseline=-0.18ex,x=1.23ex,y=1.2ex]{%
+    \draw[fill=figpurple!30,draw=figpurple!65!black,line width=0.45pt,line join=round]
+      (0,0.28) -- (0.32,1.35) -- (1.43,1.05) -- (1,0.58)
+      -- (1.28,0) -- (0.48,0.12) -- cycle;}}
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
   sourceurl=https://github.com/slef/one-tile-paper/blob/main/,
   logo=lean,aboveskip=0pt,belowskip=0pt}
@@ -219,11 +224,12 @@ In 2D, Ollinger [[Ollinger]] first reduced the number of prototiles to a
 constant, namely 5 connected polyominoes.
 This bound was recently improved to 3 connected polygons
 [[DemaineLangerman2025]], then to 3 connected polyominoes [[Stade,KimPlane]],
+then to 2 connected polygons [[Stade]],
 and finally to 2 polyominoes (one of which is disconnected) by the
 MIT--ULB CompGeom Group [[Trominoes]].
 In 3D and higher dimensions, the record reached 2 connected polycubes
 [[Trominoes]] and finally 1 connected polycube by Demaine and Langerman
-[[DemaineLangerman2026]] (even with translations alone).
+[[DemaineLangerman2026]], even with translations alone.
 
 In this paper, we reduce the 2D record to the minimum possible number of
 prototiles, 1 (disconnected) polyomino, completing the
@@ -240,6 +246,7 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
   \centering
   \small
   \renewcommand{\arraystretch}{1.3}
+  \renewcommand{\tabularxcolumn}[1]{m{#1}}
   \begin{tabularx}{\textwidth}{c
     >{\hsize=0.65\hsize\linewidth=\hsize\centering\arraybackslash}X
     >{\hsize=1.25\hsize\linewidth=\hsize\centering\arraybackslash}X
@@ -253,9 +260,13 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
     \rowcolor{bggreen}\cellcolor{white}%
     1 & R ($\downarrow$) & \cellcolor{bgblue}co-RE-c (Thm.~\ref{thm:undecidability}) & co-RE-c [[DemaineLangerman2026]]$^{*}$ & co-RE-c [[DemaineLangerman2026]]$^{*}$ \\
     \rowcolor{bgred}\cellcolor{white}%
-    2 & \cellcolor{bggreen}R ($\downarrow$) & co-RE-c [[Trominoes]] & co-RE-c [[Trominoes]] ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
+    2 & \cellcolor{bggreen}R ($\downarrow$) &
+      co-RE-c [[Stade]]\,\polygonmark$^{*}$\newline
+      co-RE-c [[Trominoes]] & co-RE-c [[Trominoes]] ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
     \rowcolor{bgred}\cellcolor{white}%
-    3 & \cellcolor{bggreen}R ($\downarrow$) & co-RE-c [[Stade,KimPlane]]$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
+    3 & \cellcolor{bggreen}R ($\downarrow$) &
+      co-RE-c [[DemaineLangerman2025]]\,\polygonmark$^{*}$\newline
+      co-RE-c [[Stade,KimPlane]]$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
     \rowcolor{bgred}\cellcolor{white}%
     4 & \cellcolor{bggreen}R ($\downarrow$) & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ & co-RE-c ($\uparrow$)$^{*}$ \\
     \rowcolor{bgred}\cellcolor{white}%
@@ -270,6 +281,8 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
     Rows bound the number of prototiles; $n$ means an arbitrary finite input set.
     "R" (green) denotes decidability and "co-RE-c" (red) denotes co-RE-completeness.
     Blue highlights our new 2D one-tile result (@thm:undecidability).
+    In 2D, \polygonmark{} marks results for general polygons.
+    The other 2D entries are for polyominoes.
     Results marked "$^*$" work even when every prototile is connected
     (unmarked results allow disconnected tiles).
     Arrows point to adjacent entries that imply the stated result,
@@ -278,24 +291,23 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
 
 \begin{samepage}
 \hypersetup{hidelinks}
+\setlist[itemize]{leftmargin=1.6em,topsep=2pt,itemsep=2pt,parsep=0pt}
 : theorem @=thm:undecidability
-  Tiling $\Z^2$ with a single nonempty finite (possibly disconnected) prototile
-  (subset of $\Z^2$) using lattice translations and quarter-turns (optionally
-  with lattice reflections) is co-RE-complete,[^lean-complete] and hence
-  undecidable.[^lean-undecidable]
-  %
-  Tiling $\R^2$ with a single nonempty finite (possibly disconnected) polyomino
-  using all real translations together with any set of rotations and/or
-  reflections containing all quarter-turns (in particular, all translations and
-  rotations, with or without reflections) is co-RE-complete,[^real-complete]
-  and hence undecidable.
-  %
-  More generally, tiling $\R^2$ using any set of Euclidean motions containing
-  all compositions of lattice translations and quarter-turns is
-  co-RE-hard,[^lean-real-hard] and hence undecidable.[^lean-real-undecidable]
-  %
+  The input is a single nonempty finite (possibly disconnected) polyomino $F$.
+
+  * Tiling $\Z^2$ with $F$ by lattice translations and quarter-turns
+    (with or without lattice reflections) is co-RE-complete,[^lean-complete]
+    and hence undecidable.[^lean-undecidable]
+  * Tiling $\R^2$ with $F$ using all real translations together with any set
+    of rotations and/or reflections containing all quarter-turns (in particular,
+    all translations and rotations, with or without reflections) is
+    co-RE-complete,[^real-complete] and hence undecidable.
+  * More generally, tiling $\R^2$ with $F$ using any set of Euclidean motions
+    containing all compositions of lattice translations and quarter-turns is
+    co-RE-hard,[^lean-real-hard] and hence undecidable.[^lean-real-undecidable]
+
   In all cases, the prototile can be taken to be centrally
-  symmetric[^lean-central] (and disconnected).
+  symmetric.[^lean-central]
   [^lean-complete]:
     \leanlogo{} theorem \leanthm{lattice}{tiling_coRE_complete}. See @sec:lean-lattice.
   [^lean-undecidable]:
@@ -341,11 +353,12 @@ we replace each lattice point of the resulting prototile by a polyomino
 with four keys that force a common grid and handedness even under arbitrary
 Euclidean motions.  See @sec:overview for details.
 
-We apply our reduction to a periodic preplacement of $\tromH$ trominoes
-admitting a completion but no ***fully periodic*** one (invariant under
-two linearly independent translations) \cite[Corollary~5.8]{Trominoes}.
-A fully periodic tiling by the resulting polyomino would give a fully
-periodic completion.
+If every tileable prototile produced by our lattice reduction admitted a
+***fully periodic*** tiling (invariant under two linearly independent
+translations), we could decide tileability by searching in parallel for
+a tiling of a finite torus and an uncoverable finite box.
+The four-key replacement preserves tileability and takes fully periodic
+Euclidean tilings back to fully periodic lattice tilings (@lem:keys).
 
 : corollary @=cor:aperiodic
   \hypersetup{hidelinks}
@@ -538,6 +551,8 @@ symmetric polyomino tiles $\R^2$ is co-RE-hard (`LeanWang.CoREHard`, from
 
 \leanquote[hypertarget=lean-real]{real_tiling_coRE_hard, real_tiling_undecidable}
 
+% Keep the last line of this paragraph with the Lean statements.
+\enlargethispage{\baselineskip}
 This proves the co-RE-hardness and undecidability assertions of
 @thm:undecidability for $\R^2$.  The arguments for co-RE membership
 when the set of motions is closed under arbitrary translations
