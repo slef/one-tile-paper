@@ -570,7 +570,7 @@ the reduction.
 ## Encoding the Preplacement @=sec:coloring
 
 Let $H=\{(-1,0),(0,0),(1,0)\}$ and $V=\{(0,-1),(0,0),(0,1)\}$.
-We call translates of $dH$ and $dV$ ***bars of spacing $d$***.
+For a positive integer $d$, we call translates of $dH$ and $dV$ ***bars of spacing $d$***.
 A bar is ***monochromatic*** if its three cells have the same color.
 
 : lemma @=lem:coloring
@@ -590,18 +590,18 @@ A bar is ***monochromatic*** if its three cells have the same color.
     form of the spacing argument.
 
 : proof
-  Any completion gives a monochromatic tiling.  Conversely, replace all
-  the black bars of a monochromatic tiling by the preplaced bars, leaving
-  the white bars unchanged.
+  Any completion gives a monochromatic tiling.  Conversely, the black bars of
+  a monochromatic tiling cover the exact set of black cells, so replacing them
+  by the preplaced bars (leaving the white bars unchanged) gives a completion.
 
   Now double both coordinates and shift each black point one unit to
   the right (@fig:parity).  Each monochromatic bar becomes a bar of
   spacing $2$.  Conversely, the three points of such a bar have the same
   first coordinate modulo $2$, so undoing the shifts and scaling gives a
   monochromatic bar.  For the periodic version, take common periods of
-  the tiling and the preplacement, scaling by $2$ when passing to $E_c$
-  and taking even periods before scaling back.  Two full-rank sublattices
-  of $\Z^2$ always have a full-rank intersection.
+  the tiling and the preplacement (two full-rank sublattices of $\Z^2$
+  always have a full-rank intersection), scaling by $2$ when passing to $E_c$
+  and doubling the periods if needed so they are even before scaling back.
 
 : figure[htbp]
   \centering
@@ -675,11 +675,13 @@ still holds because each preplaced bar is monochromatic.
 
 ## Simultaneous Tilings @=sec:simultaneous
 
-The idea is to replace each of the three points by a copy of the same
-finite set $S\subset\Z^2$ with $90^\circ$ rotational symmetry
-(@fig:replace-points).  We write $S+v=\{s+v:s\in S\}$ and use $\sqcup$
-for disjoint union.  At spacing $D$, the two orientations of the resulting
-prototile, up to translation, are
+To turn bars of spacing $D$ into a single prototile, we replace each of the
+three points of a bar by a copy of the same finite set $S\subset\Z^2$ with
+$90^\circ$ rotational symmetry (@fig:replace-points).
+We write $A+B=\{a+b:a\in A,\,b\in B\}$, use $A\oplus B$ when every sum has a
+unique representation, write $S+v=S+\{v\}$, and use $\sqcup$ for disjoint
+union.  At spacing $D$, the two orientations of the resulting prototile
+$DH\oplus S$, up to translation, are
 $$
   (S-(D,0))\sqcup S\sqcup(S+(D,0))
   \qquad\text{and}\qquad
@@ -740,11 +742,12 @@ and white columns force vertical bars, for example, while alternating
 black and white rows force horizontal bars.
 
 More generally, for each color $b$ of each coloring $c_i$, choose a
-point $a_{i,b}$, all distinct modulo a sufficiently large $d$.  Encode cell $z$ of coloring
+point $a_{i,b}\in\Z^2$, all distinct modulo $d\Z^2$ for a sufficiently large
+integer $d$.  Encode cell $z$ of coloring
 $c_i$ by the point $dz+a_{i,c_i(z)}$.  A bar of spacing $d$ stays in
-one residue class, so a bar tiling of the union gives a monochromatic
-bar tiling for each coloring, and conversely.  We call the copy of the
-grid carrying each coloring a ***plane***.
+one residue class modulo $d\Z^2$, so a bar tiling of the union gives a
+monochromatic bar tiling for each coloring, and conversely.  We call the copy
+of the grid carrying each coloring a ***plane***.
 
 We want one plane for the column numbers, another for the row numbers,
 and a third for the membership bits of the preplaced bars.  How can we
@@ -759,10 +762,10 @@ family $\calR$ of nonempty subsets of $G$, closed under quarter-turns,
 does there exist $E_0\subseteq G$ such that
 $$
  E_0\oplus T=G\quad\text{for every }T\in\calR,
- \qquad E=\pi^{-1}(E_0)\text{ can be tiled by bars of spacing }d?
+ \qquad\text{and}\qquad
+ E=\pi^{-1}(E_0)\text{ can be tiled by bars of spacing }d?
 $$
-We call each equation a ***test***.  Here $E_0\oplus T=G$ means that every
-$g\in G$ can be written uniquely as $e+t$ with $e\in E_0$ and $t\in T$.
+We call each equation $E_0\oplus T=G$ a ***test***.
 Although $E$ is periodic, its bar tiling need not be.
 \end{samepage}
 
@@ -807,11 +810,11 @@ Although $E$ is periodic, its bar tiling need not be.
 
 We adapt Yang and Shen's construction [[YangShen]] for two translational
 prototiles, which builds on OpenAI's cyclic tiling construction
-[[OpenAI2026]].  They can use different spacings for the horizontal
-and vertical bars.  We need a quarter-turn to interchange the bars and
-preserve $S$ up to translation.  Thus we need a common spacing $d$,
-and $E_0$ must pass each test and all its quarter-turns, even for an
-asymmetric preplacement.
+[[OpenAI2026]].  Because they have two prototiles, they can use different
+spacings for the horizontal and vertical bars.  With a single prototile, we
+need a quarter-turn to interchange the bars and preserve $S$ up to translation.
+Thus we need a common spacing $d$, and $E_0$ must pass each test and all its
+quarter-turns, even for an asymmetric preplacement.
 
 We prove @prop:simultaneous in the next two subsections.  First we
 describe the information we can transmit between planes.  Then we show
@@ -857,9 +860,10 @@ Ask the analogous questions about the rows, using another such prime $q$.
   instance with the following properties.[^constraints]
 
   * From any solution, after a possible quarter-turn, we can read column
-    and row labels $X,Y$ of period $N$, auxiliary labels $P,Q$ of periods
-    $p,q$ taking every value modulo $p,q$, respectively, and monochromatic
-    bar tilings of the pair planes and the common plane.  For each question above, every marked column
+    and row labels $X(x),Y(y)$ of period $N$, auxiliary column and row labels
+    $P(x),Q(y)$ of periods $p,q$ taking every value in $\Z/p\Z$ and $\Z/q\Z$,
+    respectively, and monochromatic bar tilings of the pair planes and the
+    common plane.  For each question above, every marked column
     belongs to a triple of consecutive marked columns, and likewise for
     rows.  If the bar tiling of $E$ is fully periodic, so is the tiling
     read on the common plane.
@@ -904,8 +908,8 @@ along each column.
 More generally, we can encode variables taking values in finite sets
 and impose arbitrary relations among their values at a cell.  The idea
 is to introduce a separate input coordinate for each possible value of
-a variable.  A coordinate is ***active*** if varying it can change an
-output.  We make two copies of the variable, require at least one active
+a variable.  A coordinate is ***active*** if varying it can change the
+output $f$.  We make two copies of the variable, require at least one active
 coordinate in each copy, and forbid simultaneous activity of coordinates
 representing different values in the two copies.  Thus each copy has
 exactly one active coordinate and the two copies agree on the value.
@@ -919,7 +923,7 @@ plane.  To copy a bit from one plane to another, we enforce an implication
 in each direction.  Each implication travels along a path of auxiliary
 planes.  We require activity somewhere along a line of auxiliary inputs,
 but allow it only at the source if its bit is $0$ or at the destination
-if its bit is $1$.  This rules out exactly the combination $1,0$.
+if its bit is $1$.  This rules out exactly the combination $(1,0)$.
 In the forward direction the intermediate planes carry just the bit being
 copied, so they can reuse the bar tiling at either endpoint.[^copybit]
 
@@ -946,20 +950,22 @@ specifying in advance which way the tiling is oriented.
 \paragraph{Runs of columns.}
 For each question about columns, we copy the bit indicating whether a
 column is marked to a separate plane.  Suppose the marked columns
-include a maximal run of length one or two.  No horizontal bar can intersect such a run, as it would
-cover both marked and unmarked cells.  Thus each column of the run must
-be tiled by vertical bars, so all cuts between consecutive bars are
-congruent modulo~$3$.
+include a maximal run of length one or two.  No horizontal bar can intersect
+such a run, because it would cover both marked and unmarked cells.  Thus each
+column of the run must be tiled by vertical bars, so all cuts between
+consecutive bars are congruent modulo~$3$.
 
 For each marked column the auxiliary tests give a plane with this
 same marking and an additional color that varies along the column
 with period $q$.  The trick is to use two auxiliary coordinates, each
 required to be active somewhere along the column, but forbidden to be
 active at the same row.  The first coordinate can affect the output
-at one row and cannot affect it at another.  Thus for some fixed
-choice of inputs the outputs at these rows differ.  Wherever the
-color changes there must be a cut between bars, and another cut $q$
-cells higher, contradicting $3\nmid q$.
+at one row and cannot affect it at another, so for some fixed choice of
+inputs the outputs at these two rows differ; in particular, the color is not
+constant along the column.  Wherever the color changes there must be a cut
+between vertical bars, and by $q$-periodicity another cut $q$ cells higher,
+contradicting $3\nmid q$ because all cuts in the column are congruent
+modulo~$3$.
 
 Conversely, when the marked columns split into consecutive triples,
 we can make the additional colors agree across each triple and tile
@@ -1005,20 +1011,22 @@ determine the order of the columns, up to translation and reversal.
     \leanstep{Requests}{Circuit.canonical}.
 
 \paragraph{Proof.}
-As $P$ has period $p$ and takes every value, it is a permutation modulo
+Because $P$ has period $p$ and takes every value, it is a permutation modulo
 $p$.  For each $h$ modulo $p$, exactly three columns per period are
 marked by the first question, so they must be consecutive (cyclically).
 Increasing $h$ by one slides the triple one step to the left or right,
-as the two triples have exactly two columns in common.  The direction
-cannot change, as this would repeat a triple.  Thus $P$ numbers the
-columns consecutively in one direction or the other.
+because the two triples share exactly two columns.  The direction
+cannot reverse, because that would repeat the previous triple (impossible for
+$p\ge7$).  Thus $P$ numbers the columns consecutively in one direction or the
+other.
 
 Consider a block of three columns labeled $0,1,2$ by $P$, read in this
 direction.  Only columns in such blocks can be marked by the second
-question, and successive blocks are separated by unmarked columns.
-Thus a block is either entirely marked or entirely unmarked.  Taking
-$t$ to be the $X$-value at $P=0$ forces the three $X$-values to be
-$t,t+1,t+2$.  As $p$ and $N$ are coprime, every column modulo $N$
+question, and successive blocks are separated by at least $p-3\ge4$ unmarked
+columns.  Thus a block is either entirely marked or entirely unmarked.
+Choosing $t$ to be the $X$-value at the $P=0$ column of a block marks that
+column, hence the entire block, forcing its three $X$-values to be
+$t,t+1,t+2$.  Because $p$ and $N$ are coprime, every column modulo $N$
 occurs at the start of such a block.  This proves the formula for $X$.
 Conversely, with the usual numbering the first question selects one
 triple per period and the second selects whole blocks.  $\square$
@@ -1033,16 +1041,16 @@ $$
 Thus the common plane has exactly the coloring of @lem:coloring with
 one bit per preplaced bar, up to translating and possibly reflecting
 the grid.  Undo this change of coordinates and keep the bars of color
-zero.  They complete the preplacement.  If the common plane was tiled
-fully periodically, taking common periods with $N\Z^2$ preserves full
-periodicity.[^decode]
+zero (the white bars).  They complete the preplacement.  If the common plane
+was tiled fully periodically, taking common periods with $N\Z^2$ preserves
+full periodicity.[^decode]
 
 Conversely, given a completion, use the usual numbering.  The completion
 tiles the common plane.  On the pair plane for a horizontal bar, partition
-each row into horizontal bars.  Indeed, the three selected columns and
-the other $N-3$ columns each split into triples, and the row bit is
-constant along the row.  The vertical case is symmetric.  We now have
-all the tilings required by @lem:constraints.  $\square$
+each row into horizontal bars: the three selected consecutive columns and,
+because $3\mid N$, the remaining $N-3$ columns per period each split into
+triples, and the row bit is constant along the row.  The vertical case is
+symmetric.  We now have all the tilings required by @lem:constraints.  $\square$
 
 [^decode]:
   \leanlogo{} See \leanstep{Circuit}{Circuit.Labels.decode} for recovering
@@ -1061,7 +1069,7 @@ all the tilings required by @lem:constraints.  $\square$
     \leanlogo{} See \leanstep{ReductionMap}{Numerical.output_comp},
     \leanstep{ReductionMap}{Numerical.output_correct}, and
     \leanstep{ReductionMap}{Numerical.output_shape} for computability,
-    tilability, and symmetry.  See \leanstep{Periodic}{Periodic.packed}
+    tileability, and symmetry.  See \leanstep{Periodic}{Periodic.packed}
     for the periodic case.
 
 \paragraph{Proof sketch.}
@@ -1072,14 +1080,14 @@ of $S$ places a copy of every test at once.
 
 First we convert each equation $E_0\oplus T=G$ into three tiling
 equations in $\Z^2$.  Choose a representative of each element of $T$
-in $\Z^2$, forming a set $L$, and require $E\oplus L=\Z^2$.  For each
+in $\Z^2$, forming a lift $L\subset\Z^2$, and require $E\oplus L=\Z^2$.  For each
 of two basis vectors $b$ of $\ker\pi=M\Z^2$, also require the equation
 obtained by moving just one point $v$ of $L$ to $v+b$.  As in the example of
 moving a point of a test, the remaining translates of $E$ are the same
 in both tilings, so $E+v=E+v+b$.  Thus $E$ is periodic under $\ker\pi$,
 and the equations reduce modulo $\ker\pi$ to the desired equations in $G$.
 
-Let $L_1,\ldots,L_k$ be all the resulting prototiles and their
+Let $L_1,\ldots,L_k$ be all the resulting lifts and their
 quarter-turns.  We may include the latter precisely because $\calR$
 is closed under quarter-turns.  To test all $k$ equations at once, scale by a large
 even integer $m$ and use different residue classes modulo $m$ for
@@ -1089,11 +1097,10 @@ $D=md$ and construct
 $$
   S=\bigcup_{i=1}^k(mL_i+W_i),\qquad F=S\oplus mdH.
 $$
-Here $A+B$ denotes the set of pairwise sums, and $\oplus$ indicates
-that each sum has a unique representation.
 We choose the $W_i$ to rotate about $(\tfrac12,\tfrac12)$ as the $L_i$
 rotate about the origin.  Thus $S$ has quarter-turn symmetry and $F$
-has half-turn symmetry.  Choosing the representatives within each lift
+has half-turn symmetry, both about $(\tfrac12,\tfrac12)$.
+Choosing the representatives within each lift $L_i$
 sufficiently far apart makes the three copies of $S$ in $F$ disjoint.
 To ensure disconnectedness, before taking quarter-turns translate all
 lifts far into the first quadrant by the same vector in $M\Z^2$.
@@ -1116,11 +1123,12 @@ such sets by exhaustive search.
 
 For each $i$, replacing every copy of
 $W_i$ by an $m\times m$ square at the same translation gives a packing
-in which squares meeting along an edge must line up.  As the $W_i$
+in which squares meeting along an edge must line up.  Because the $W_i$
 have total size $m^2$, a counting argument shows that these $k$ packings
 have arbitrarily large common regions without gaps.  Taking a limit of
-translates gives a tiling in which each packing covers the whole plane.
-All $k$ grids agree up to translation by multiples of $m$, as each
+translates centered on these gap-free regions gives a tiling in which each
+packing covers the whole plane.
+All $k$ grids agree up to translation by multiples of $m$, because each
 copy of $S$ contains a translate of every $W_i$ by a multiple of $m$.
 We can now reverse the construction, obtaining the required $E$ and
 its bar tiling.
@@ -1135,7 +1143,7 @@ limit and read off a fully periodic bar tiling directly.  $\square$
 : lemma[Four-key replacement] @=lem:keys
   Given a finite nonempty $F\subset\Z^2$, we can compute a finite set
   $P(F)\subset\Z^2$ such that the following are equivalent for any set
-  $\mathcal M$ of Euclidean motions containing all lattice rigid motions.[^keys]
+  $\mathcal M$ of Euclidean motions containing all real lattice rigid motions.[^keys]
   1. $F$ tiles $\Z^2$ by lattice rigid motions.
   2. $P(F)$ tiles $\Z^2$ by lattice isometries.
   3. The solid body of $P(F)$ tiles $\R^2$ by motions in $\mathcal M$.
@@ -1155,9 +1163,10 @@ $T$ is the polyomino in @fig:chiral-gadget.  We obtain $T$ from a
 $30\times30$ square by cutting out four keys, rotated successively by
 $90^\circ$, and translating each to the opposite side.  Thus $T$ tiles
 the plane by translations in $30\Z^2$ and has quarter-turn symmetry.
-Thus replacing each lattice point of a tiling by $F$ gives a lattice
-tiling by $P(F)$ using only lattice rigid motions.  Taking the solid
-bodies gives a tiling of $\R^2$ by the same motions.
+Consequently, replacing each point of a tiling by $F$ with a copy of $T$
+gives a tiling of $\Z^2$ by $P(F)$ using only lattice rigid motions, and
+taking the solid bodies gives a tiling of $\R^2$ by the corresponding real
+lattice rigid motions.
 
 : figure[!htbp]
   \centering
@@ -1223,8 +1232,9 @@ bodies gives a tiling of $\R^2$ by the same motions.
 Conversely, given any tiling by $P(F)$, decompose each tile into copies
 of $T$ and fix the position and orientation of one copy.  How can we
 fill one of its recesses?  The neck is just one unit wide, so a unit
-square sufficiently far inside the neck must line up with it.  This
-square blocks access to the rest of the recess.  As each copy of $T$
+square sufficiently far inside the neck must line up with it (any rotated
+unit square is strictly wider than $1$).  This
+square blocks access to the rest of the recess.  Because each copy of $T$
 is connected and too large to fit inside the recess, the same copy must
 fill the entire chamber beyond the square.  The neck meets the $4\times3$
 chamber at one corner, so a reflected key cannot fit.  Thus the four
@@ -1234,26 +1244,27 @@ and quarter-turns of $F$.
 
 The half-turn symmetry of $T$ preserves central symmetry, and the four
 groups of points in @lem:combine can be spaced arbitrarily far apart,
-so they remain disconnected.
+so replacing each point by $30e+T$ keeps $P(F)$ disconnected.
 
 In the recovered grid each placed copy has the form $30A+T$ for a copy
-$A$ of $F$.  Comparing leftmost and bottommost coordinates shows that
-any period is $30w$ for some $w\in\Z^2$.  It takes $30A+T$ to
-$30(A+w)+T$.  As the grid translates of $T$ have disjoint interiors,
-this union determines $A+w$.  Thus $w$ is a period of the recovered
-tiling, and two independent periods remain independent.  $\square$
+$A$ of $F$.  Because every copy of $T$ sits on the same $30\Z^2$ grid,
+any translation period of the tiling must be $30w$ for some $w\in\Z^2$,
+which maps $30A+T$ to $30(A+w)+T$.  Because the grid translates of $T$ have
+disjoint interiors, this union determines $A+w$.  Thus $w$ is a period of the
+recovered tiling, and two independent periods remain independent.  $\square$
 
 ## Putting the Reduction Together
 
 \paragraph{Proof of @thm:undecidability.}
 By @prop:simultaneous and @lem:combine we can compute a centrally
 symmetric $F$ that tiles $\Z^2$ by lattice rigid motions if and only
-if the preplacement can be completed.  Here are the two steps in Lean.
-The notation $A\le_0 B$ denotes computable many-one reducibility,
+if the preplacement can be completed.  Here are the two steps in Lean:
+the notation $A\le_0 B$ denotes computable many-one reducibility,
 and `.trans` composes reductions.  The first proof passes through
 the constraints of @sec:tests to reach simultaneous tiling
-(`Numerical.Problem`).  The second reduces this problem to lattice
-tiling without reflections (`Tiles`).[^composition]
+(`Numerical.Problem`).  The second reduces simultaneous tiling to lattice
+tiling without reflections (here `Tiles` denotes tiling $\Z^2$ via lattice
+rigid motions).[^composition]
 
 [^composition]:
   \leanlogo{} In order, the reductions are \leanstep{CircuitReduction}{Circuit.reduction},
@@ -1263,9 +1274,10 @@ tiling without reflections (`Tiles`).[^composition]
 \leanquote[file=OneTile/MaskReduction.lean,proof=true]{source_reduction,source_tiles}
 
 By @lem:keys the same reduction works with reflections on the lattice
-and with any allowed motion set in the plane.  Thus @thm:completion
-gives co-RE-hardness throughout.  By @sec:intro we have co-RE-completeness
-on the lattice and in the plane when all translations are allowed.  $\square$
+and with any set of Euclidean motions containing all real lattice rigid
+motions.  Thus @thm:completion gives co-RE-hardness throughout, and @sec:intro
+gives co-RE-completeness on the lattice and in the plane whenever all
+translations are allowed.  $\square$
 
 \paragraph{Proof of @cor:aperiodic.}
 Start with a periodic preplacement admitting a completion but no fully
@@ -1279,7 +1291,8 @@ fully periodic completion (@prop:simultaneous), a contradiction.  $\square$
 Lean proves the lattice version of @cor:aperiodic by a slightly different
 argument.  If every tileable $F$ produced by @lem:combine admitted a
 fully periodic tiling, we could recognize yes instances by enumerating
-finite period tables.  We can already recognize no instances, contradicting
+finite period tables.  Because we can already recognize no instances by
+compactness, this would make the problem decidable, contradicting
 undecidability.[^obstruction]
 
 [^obstruction]:
