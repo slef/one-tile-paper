@@ -63,15 +63,15 @@ def latticeRigidMotions : Set (Point → Point) :=
 def latticeIsometries : Set (Point → Point) :=
   latticeRigidMotions ∪ {mirror ∘ f | f ∈ latticeRigidMotions}
 
-/-- A lattice tiling of `ℤ²` by `P` is a set `T` of placed tiles, each
+/-- A tiling of `ℤ²` by `P` is a set `T` of placed tiles, each
 represented by a map `t : Point → Point`, such that every point `z ∈ ℤ²`
 belongs to the placed copy `t(P)` for a unique `t ∈ T`. -/
-def IsLatticeTiling (P : Prototile) (T : Set (Point → Point)) : Prop :=
+def IsTiling (P : Prototile) (T : Set (Point → Point)) : Prop :=
   ∀ z : Point, ∃! t ∈ T, ∃ p ∈ P, t p = z
 
 /-- `P` tiles `ℤ²` using motions from `motions`. -/
 def Tiles (P : Prototile) (motions : Set (Point → Point)) : Prop :=
-  ∃ T ⊆ motions, IsLatticeTiling P T
+  ∃ T ⊆ motions, IsTiling P T
 
 /-- **Main theorem.** Deciding whether a single prototile tiles `ℤ²` by
 translations and quarter-turns (with or without lattice reflections) is
@@ -128,7 +128,7 @@ quarter-turns, yet admits no fully periodic tiling even when lattice
 reflections are allowed. -/
 theorem aperiodic_tile :
     ∃ P : Prototile, CentrallySymmetric P ∧ Tiles P latticeRigidMotions ∧
-      ∀ T ⊆ latticeIsometries, IsLatticeTiling P T → ¬ FullyPeriodic T :=
+      ∀ T ⊆ latticeIsometries, IsTiling P T → ¬ FullyPeriodic T :=
   AbstractBridge.aperiodic_tile
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/

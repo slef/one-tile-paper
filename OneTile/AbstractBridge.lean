@@ -37,11 +37,11 @@ def AbsLatticeRigidMotions : Set (AbsPoint → AbsPoint) :=
 def AbsLatticeIsometries : Set (AbsPoint → AbsPoint) :=
   AbsLatticeRigidMotions ∪ {AbsMirror ∘ f | f ∈ AbsLatticeRigidMotions}
 
-def AbsIsLatticeTiling (P : AbsPrototile) (T : Set (AbsPoint → AbsPoint)) : Prop :=
+def AbsIsTiling (P : AbsPrototile) (T : Set (AbsPoint → AbsPoint)) : Prop :=
   ∀ z : AbsPoint, ∃! f ∈ T, ∃ p ∈ P, f p = z
 
 def AbsTiles (P : AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
-  ∃ T ⊆ motions, AbsIsLatticeTiling P T
+  ∃ T ⊆ motions, AbsIsTiling P T
 
 def AbsFullyPeriodic (T : Set (AbsPoint → AbsPoint)) : Prop :=
   ∃ u v, (∀ f, (· + u) ∘ f ∈ T ↔ f ∈ T) ∧
@@ -486,7 +486,7 @@ private theorem period_zsmul {P : Set FourKey.Pose} {u : Cell}
     rw [← hu, he, ih]
 
 private theorem recover_independent {s : Shape} {T : Set (AbsPoint → AbsPoint)}
-    (hTsub : T ⊆ AbsLatticeIsometries) (hT : AbsIsLatticeTiling (FourKey.replace s) T)
+    (hTsub : T ⊆ AbsLatticeIsometries) (hT : AbsIsTiling (FourKey.replace s) T)
     (h : AbsFullyPeriodic T) :
     Periodic.Independent s := by
   obtain ⟨u, v, huT, hvT, hli⟩ := h
@@ -636,7 +636,7 @@ private theorem recover_independent {s : Shape} {T : Set (AbsPoint → AbsPoint)
 
 theorem aperiodic_tile :
     ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeRigidMotions ∧
-      ∀ T ⊆ AbsLatticeIsometries, AbsIsLatticeTiling P T → ¬ AbsFullyPeriodic T := by
+      ∀ T ⊆ AbsLatticeIsometries, AbsIsTiling P T → ¬ AbsFullyPeriodic T := by
   obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
   refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
     (tiles_quarterTurns_iff _).mp ((FourKey.proper s).mp htiles),

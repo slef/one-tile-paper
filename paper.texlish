@@ -949,14 +949,14 @@ then $f$).
 
 \leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
-A ***lattice tiling*** of $\Z^2$ by prototile $P$ is a set $T$ of placed tiles,
+A ***tiling*** of $\Z^2$ by prototile $P$ is a set $T$ of placed tiles,
 each represented by a map $t \in T$, such that each point $z \in \Z^2$ belongs
 to the placed copy $t(P)$ for a unique $t \in T$ (i.e., there is a unique
 $t \in T$ for which $t(p)=z$ for some $p \in P$).
-$P$ ***tiles*** $\Z^2$ via a set of allowed motions if there is a lattice
-tiling $T$ using only those motions.
+$P$ ***tiles*** $\Z^2$ via a set of allowed motions if there is a tiling $T$
+using only those motions.
 
-\leanquote: IsLatticeTiling, Tiles
+\leanquote: IsTiling, Tiles
 
 ## Main Theorems for \texorpdfstring{$\Z^2$}{Z\texttwosuperior} @=sec:lean-lattice
 
@@ -1001,16 +1001,19 @@ integer vectors, by clearing denominators).
 
 \leanquote: FullyPeriodic
 
-For a centrally symmetric prototile, two distinct motions can place the
-same copy.  Could the copies repeat periodically even though the motions
-do not?  Yes, but we can always choose the motions periodically too.
-Just choose a motion for one copy in each orbit under the two periods,
-and translate this choice throughout the orbit.  This is well defined
-because no nonzero translation fixes a nonempty finite set.
+Because a centrally symmetric prototile can be placed in the same position by
+two distinct motions (differing by a half-turn about its center of symmetry),
+the placed copies $\{t(P) : t \in T\}$ could repeat periodically even if the
+set of motions $T$ does not.  Picking one motion per orbit of copies under the
+two periods and translating it throughout the orbit produces a fully periodic
+$T$ (well defined because no nonzero translation fixes a nonempty finite set),
+so ruling out fully periodic $T$ rules out geometrically periodic tilings as
+well.
 
-Observe that the lattice version of @cor:aperiodic involves *both* sets of
-motions.  Our centrally symmetric prototile tiles without reflections,
-yet admits no fully periodic tiling even with reflections.
+The lattice version of @cor:aperiodic combines *both* motion sets: our
+centrally symmetric prototile tiles via lattice rigid motions (without
+reflections), yet admits no fully periodic tiling even via lattice isometries
+(with reflections).
 
 \leanquote[hypertarget=lean-periodic]{aperiodic_tile}
 
