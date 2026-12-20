@@ -374,7 +374,7 @@ tile can force aperiodicity by its shape alone.
 Smith, Myers, Kaplan, and Goodman-Strauss [[Hat]] later discovered the
 *hat*, the first simple polygon known to be an *aperiodic monotile*.
 Every tiling by hats requires reflections.  The same authors went on to
-discover the *Spectre* [[Spectre]], an aperiodic monotile that tiles
+discover *Spectres* [[Spectre]], a family of aperiodic monotiles that tile
 the plane without reflections.
 To our knowledge, @cor:aperiodic gives the first example of a
 (disconnected) *polyomino* that tiles the plane but admits no fully
@@ -564,25 +564,32 @@ when the set of motions is closed under arbitrary translations
 \begingroup
 \hypersetup{hidelinks}
 
-We prove @thm:undecidability via three computable reductions (@fig:overview).
-We start from ***periodic tromino completion*** (@sec:completion): given a periodic
-preplacement of nonoverlapping $\tromH$ trominoes in $\Z^2$, decide whether
-the remaining cells can be tiled by $\tromH$ trominoes.
-First, we reduce this problem to ***simultaneous tiling*** on an $M\times M$ torus
-(@sec:simultaneous): we construct a family of "test" tiles such that, if a single
-set of translation vectors tiles the torus separately with each test tile, then
-that set must encode the preplacement; completing the preplacement then
-corresponds to tiling the periodic extension of those translation vectors in
-$\Z^2$ by scaled trominoes.
-Second, we pack the test tiles and the scaled tromino into a single centrally
-symmetric (disconnected) prototile for $\Z^2$ that tiles by lattice
-translations and quarter-turns if and only if the simultaneous tiling instance
-has a solution (@sec:combine).
-Third, we replace each lattice point of this prototile by a chiral
-$30\times30$ polyomino whose interlocking "keys" lock all tiles onto a common
-grid with the same chirality, lifting the reduction from lattice rigid motions
-on $\Z^2$ to arbitrary Euclidean motions (including continuous rotations and
-reflections) on $\R^2$ (@sec:euclidean).
+We prove @thm:undecidability via three computable reductions, as summarized in
+@fig:overview:
+0. We start from ***periodic tromino completion*** (@sec:completion), proved
+   co-RE-complete in \cite[Theorem~5.7]{Trominoes}: given a periodic
+   preplacement of nonoverlapping $\tromH$ trominoes in $\Z^2$, decide whether
+   the remaining cells can be tiled by $\tromH$ trominoes.
+1. We reduce this problem to ***simultaneous tiling*** on an $M\times M$ torus
+   (@sec:simultaneous): we construct a family of "test" tiles such that, if a
+   single set of translation vectors tiles the torus separately with each test
+   tile, then that set must encode the preplacement; completing the
+   preplacement then corresponds to tiling the periodic extension of those
+   translation vectors in $\Z^2$ by scaled trominoes.
+2. We pack the test tiles and the scaled tromino into a single centrally
+   symmetric (disconnected) prototile for $\Z^2$ that tiles by lattice
+   translations and quarter-turns if and only if the simultaneous tiling
+   instance has a solution (@sec:combine).
+3. We replace each lattice point of this prototile by a chiral $30\times30$
+   polyomino whose interlocking "keys" lock all tiles onto a common grid with
+   the same chirality, lifting the reduction from lattice rigid motions on
+   $\Z^2$ to arbitrary Euclidean motions (including continuous rotations and
+   reflections) on $\R^2$ (@sec:euclidean).
+
+Each reduction preserves solvability in both directions and preserves full
+periodicity in the reverse direction, yielding @cor:aperiodic when applied to a
+periodic preplacement that admits a completion but no fully periodic completion
+\cite[Corollary~5.8]{Trominoes}.
 
 : figure[!htbp]
   \centering
@@ -596,7 +603,7 @@ reflections) on $\R^2$ (@sec:euclidean).
       }
     \end{scope}
     % The two domino tests with the same translations.
-    \foreach \s/\angle/\flip/\col in {3.53/0/1/figpurple,4.87/90/-1/figgreen} {
+    \foreach \s/\angle/\flip/\col in {3.32/0/1/figpurple,4.66/90/-1/figgreen} {
       \begin{scope}[shift={(\s,0)},x=0.28cm,y=0.28cm]
         \draw[black!25,thin] (-2,-2) grid[step=0.28cm] (2,2);
         \begin{scope}
@@ -614,7 +621,7 @@ reflections) on $\R^2$ (@sec:euclidean).
       \end{scope}
     }
     % Three copies of the X pentomino.
-    \foreach \x in {7.80,8.75,9.70} {
+    \foreach \x in {7.765,8.715,9.665} {
       \begin{scope}[shift={(\x,0)},x=0.23cm,y=0.23cm]
         \draw[draw=figpurple,fill=figpurple!22,semithick]
           (-0.5,-1.5) -- (0.5,-1.5) -- (0.5,-0.5) -- (1.5,-0.5)
@@ -624,7 +631,7 @@ reflections) on $\R^2$ (@sec:euclidean).
       \end{scope}
     }
     % Detail of the polyomino replacing one lattice point.
-    \begin{scope}[shift={(13,0)},x=0.035cm,y=0.035cm]
+    \begin{scope}[shift={(13.015,0)},x=0.035cm,y=0.035cm]
       \fill[figpurple!22] (-15,-15) rectangle (15,15);
       \foreach \a in {0,90,180,270} {
         \begin{scope}[rotate=\a]
@@ -637,35 +644,23 @@ reflections) on $\R^2$ (@sec:euclidean).
         \end{scope}
       }
     \end{scope}
-    \draw[->,semithick] (0.85,0) -- node[above] {\S\ref{sec:simultaneous}} (2.65,0);
-    \draw[->,semithick] (5.66,0) -- node[above] {\S\ref{sec:combine}} (7.21,0);
-    \draw[->,semithick] (10.3,0) -- node[above] {\S\ref{sec:euclidean}} (11.94,0);
+    \draw[->,semithick] (0.81,0) -- node[above,font=\footnotesize] {@lem:simultaneous} (2.51,0);
+    \draw[->,semithick] (5.47,0) -- node[above,font=\footnotesize] {@lem:combine} (7.17,0);
+    \draw[->,semithick] (10.26,0) -- node[above,font=\footnotesize] {@lem:keys} (11.96,0);
     \node[align=center] at (0,-1.17) {Periodic tromino\\completion (\S\ref{sec:completion})};
-    \node[align=center] at (4.2,-1.17) {Simultaneous\\tiling};
-    \node[align=center] at (8.75,-1.17) {One prototile\\for $\Z^2$};
-    \node[align=center] at (13,-1.17) {One polyomino\\for $\R^2$ (detail)};
+    \node[align=center] at (3.99,-1.17) {Simultaneous\\tiling (\S\ref{sec:simultaneous})};
+    \node[align=center] at (8.715,-1.17) {One prototile\\for $\Z^2$ (\S\ref{sec:combine})};
+    \node[align=center] at (13.015,-1.17) {One polyomino for $\R^2$\\(detail, \S\ref{sec:euclidean})};
   \caption: Overview of the three computable reductions from periodic tromino
     completion (@sec:completion) to monotiling $\R^2$ under arbitrary Euclidean
     motions (@sec:euclidean).
   @=fig:overview
 
-The resulting polyomino tiles $\R^2$ (and its underlying lattice prototile
-tiles $\Z^2$) if and only if the input preplacement can be completed.
-Because periodic tromino completion is co-RE-complete
-\cite[Theorem~5.7]{Trominoes}, this yields co-RE-hardness
-in all cases of @thm:undecidability, while @sec:intro gives the co-RE
-membership results.
-For @cor:aperiodic, each reduction also preserves full periodicity in the
-reverse direction: any fully periodic tiling of the output pulls back to a
-fully periodic completion of the input.  Applying the reductions to a periodic
-preplacement that admits a completion but no fully periodic completion
-\cite[Corollary~5.8]{Trominoes} therefore yields the desired aperiodic
-monotile.
-
 ## Periodic Tromino Completion @=sec:completion
 
-By a ***tromino*** we mean the $1\times3$ rectangle $\tromH$, in either
-orientation.  In the ***tromino completion*** problem,
+In this paper, we use ***tromino*** (short for *straight tromino*) to mean the
+$1\times3$ rectangle $\tromH$, in either orientation.  In the ***tromino
+completion*** problem,
 we are given a collection of nonoverlapping preplaced trominoes in $\Z^2$ and
 wish to determine whether the remaining cells can be tiled by trominoes.
 
