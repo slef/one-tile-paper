@@ -895,14 +895,14 @@ spacing $d$.
     \leanlogo{} See \leanstep{MaskReduction}{Mask.source_reduction} for the
     reduction and \leanstep{Layers}{Layer.periodic_read} for the periodicity assertion.
 
-Color the preplaced cells black and the remaining cells white.  Using the
-preplaced trominoes on the black cells and the added trominoes on the white
+To give some intuition for how the proof works, we color the preplaced
+cells black and the remaining cells white.  Using the preplaced
+trominoes on the black cells and the added trominoes on the white
 cells, any completion gives a tiling of $\Z^2$ by ***monochromatic***
 trominoes (each covering three cells of the same color).  Conversely, given
 any monochromatic tromino tiling, replacing its black trominoes by the
-preplaced ones yields a completion.
-
-To encode this coloring $c$ by a set $E_c$ of points, we double both
+preplaced ones yields a completion.  To encode this coloring $c$ by a
+set $E_c$ of points, we double both
 coordinates and shift each black point one unit to the right (@fig:shift).
 Thus a white cell $(x,y)$ contributes $(2x,2y)$ to $E_c$, and a black
 cell $(x,y)$ contributes $(2x+1,2y)$.  Each monochromatic tromino becomes
@@ -962,18 +962,9 @@ undoing the shift and scaling gives a monochromatic tromino.
     lower left and a black cell a solid dot at the lower right.
   @=fig:shift
 
-In @fig:shift we specified the set $E_c$ to be tiled.  In simultaneous
-tiling, $E$ is part of the solution, and the tests cannot in general
-force this particular set.  We give each preplaced tromino in one period
-its own color and repeat these colors periodically.  As before, a
-monochromatic tiling exists if and only if we can tile the remaining
-white cells.  The advantage is that each nonwhite color now occupies a
-single rectangle per period.  For example, the horizontal tromino in the
-first box of @fig:parity lies where the top row meets the first three
-columns.  We use a larger spacing $d$ to encode the row and column of
-each cell within a period so that the tests can check its color.
-
-We adapt the construction of Yang and Shen [[YangShen]], which builds
+The actual proof uses many more colors to force the positions of the
+preplaced trominoes and adapts the construction of Yang and Shen
+[[YangShen]], which builds
 on OpenAI's cyclic tiling encoding [[OpenAI2026]] (also used to prove
 that tiling 3D space by translates of a single polycube is undecidable
 [[DemaineLangerman2026]]).
