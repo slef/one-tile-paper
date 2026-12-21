@@ -815,7 +815,7 @@ translates $A+b$ for $b\in B$, or $a+B$ for $a\in A$, are pairwise disjoint).
 We write the two orientations of a tromino as
 $\tromH=\{(-1,0),(0,0),(1,0)\}$ and $\tromV=\{(0,-1),(0,0),(0,1)\}$.
 A ***spaced tromino*** is a translate of $d\,\tromH$ or $d\,\tromV$
-in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
+in $\Z^2$ for a positive integer spacing $d$ (@fig:spacing).
 
 : figure[!htbp]
   \centering
@@ -855,25 +855,27 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
   1. for each $T\in\calT$, $E_0$ passes the ***test*** $E_0\oplus T=(\Z/M\Z)^2$,
      i.e., the translates $T+e$ for $e\in E_0$ tile $(\Z/M\Z)^2$; and
   2. the periodic extension $E=\{z\in\Z^2:z\bmod M\in E_0\}$ can be
-     tiled (not necessarily periodically) by trominoes of spacing $d$.[^simultaneous-def]
+     tiled (not necessarily periodically) by translates of $d\,\tromH$ and
+     $d\,\tromV$.[^simultaneous-def]
   [^simultaneous-def]:
-    \leanlogo{} \leanstep{ReductionMap}{Numerical.Problem} requires a nonempty
-    family of nonempty test tiles.  See \leanstep{Effective}{Numerical.Feasible}
-    for the two conditions on $E_0$.
+    \leanlogo{} \leanstep{ReductionMap}{Numerical.Problem} additionally requires
+    a nonempty family of nonempty test tiles.  See
+    \leanstep{Effective}{Numerical.Feasible} for the two conditions on $E_0$.
 
-@fig:simultaneous introduces a running example, where $M=4$, $d=2$,
-$T_1=\{(0,0),(1,0)\}$, $T_2=\{(0,0),(0,1)\}$, and $\calT=\{\pm T_1,\pm T_2\}$.
-Color the torus as a checkerboard and let $E_0$ consist of the eight
+@fig:simultaneous introduces a running example with $M=4$, $d=2$, and four
+domino tests $\calT=\{\pm T_1,\pm T_2\}$, where $T_1=\{(0,0),(1,0)\}$ is
+horizontal and $T_2=\{(0,0),(0,1)\}$ is vertical.
+Color the $4\times4$ torus as a checkerboard and let $E_0$ consist of the eight
 black squares.  Pairing each black square with its right neighbor gives a tiling
 by $T_1$, and pairing it with its upper neighbor gives a tiling by $T_2$.
 Because $-T_i$ is a translate of $T_i$, $E_0$ passes all four tests.
 In fact, the tests determine $E_0$ up to translation: the test for
 $T_1$ requires every pair of horizontally adjacent squares to contain
 exactly one point of $E_0$, and $T_2$ imposes the same condition vertically.
-To tile $E$ by trominoes of spacing $2$, consider the points of $E$ in
+To tile $E$ by $2\,\tromH$ and $2\,\tromV$, consider the points of $E$ in
 $\{0,\ldots,5\}^2$: the nine points with both coordinates even form
-three horizontal spaced trominoes, and the nine with both coordinates odd form
-three vertical spaced trominoes; translating these six trominoes by $6\Z^2$
+three copies of $2\,\tromH$, and the nine with both coordinates odd form
+three copies of $2\,\tromV$; translating these six trominoes by $6\Z^2$
 tiles $E$.
 
 : figure[!htbp]
@@ -949,8 +951,8 @@ In general, because $(\Z/M\Z)^2$ is finite, we can enumerate all subsets
 $E_0\subseteq(\Z/M\Z)^2$
 that pass every test in $\calT$.  The difficulty is Condition~2: by
 @thm:completion and the following reduction, it is undecidable whether any
-of the resulting periodic extensions $E$ can be tiled by trominoes of
-spacing $d$.
+of the resulting periodic extensions $E$ can be tiled by $d\,\tromH$ and
+$d\,\tromV$.
 
 : lemma[Encoding the preplacement] @=lem:simultaneous
   Given a periodic preplacement of trominoes, we can compute an instance of
@@ -959,21 +961,20 @@ spacing $d$.
   % A solution with a fully periodic tiling of $E$ yields a fully periodic
   % completion.
   [^simultaneous]:
-    \leanlogo{} See \leanstep{MaskReduction}{Mask.source_reduction}.
+    \leanlogo{} \leanstep{MaskReduction}{Mask.source_reduction}.
     % For the periodicity assertion, see \leanstep{Layers}{Layer.periodic_read}.
 
-To see the main idea on a simplified version of the encoding, consider the
-preplacement example from @fig:parity (@fig:shift).  To turn a tromino
+@fig:shift illustrates the main idea via a simplified encoding of the
+periodic preplacement from @fig:parity.  To turn a tromino
 completion into a spaced-tromino tiling, color the preplaced cells black and
-the remaining cells white; using the preplaced trominoes on the black cells
-and the added trominoes on the white cells, any completion gives a tiling of
+the remaining cells white; then any completion is a tiling of
 $\Z^2$ by ***monochromatic*** trominoes (each covering three cells of the same
 color).  We encode this 2-coloring $c$ as a periodic point set $E_c\subseteq\Z^2$ by
-doubling both coordinates and using the parity of the first coordinate to
-record the color: a white cell $(x,y)$ contributes $(2x,2y)$ (even first
+doubling both coordinates and using the parity of the $x$ coordinate to
+record the color: a white cell $(x,y)$ contributes $(2x,2y)$ (even $x$
 coordinate) to $E_c$, and a black cell $(x,y)$ contributes $(2x+1,2y)$ (odd
-first coordinate).  Each monochromatic tromino then becomes a tromino of
-spacing $2$ in $E_c$.
+$x$ coordinate).  Each monochromatic tromino then becomes a copy of
+$2\,\tromH$ or $2\,\tromV$ in $E_c$.
 
 : figure[!htbp]
   \centering
@@ -1031,41 +1032,40 @@ spacing $2$ in $E_c$.
   @=fig:shift
 
 To recover a tromino completion from a spaced-tromino tiling of this fixed set
-$E_c$, observe that the three points of any tromino of spacing $2$ have the
-same coordinate parities (the same residues modulo $2$), so undoing the shift
+$E_c$, observe that the three points of any copy of $2\,\tromH$ or $2\,\tromV$
+have the same coordinate parities, so undoing the shift
 and scaling recovers a monochromatic tromino tiling; replacing its black
 trominoes by the preplacement yields a completion.
 
-In the general reduction, however, $E$ is part of the solution rather than fixed
-in advance, so the main challenge in recovering a completion is ensuring that
-any $E_0$ passing the translation-invariant tests in $\calT$ encodes the
+In the general reduction, however, we do not know $E_0$; it is part of the
+simultaneous-tiling solution we are looking for.  Instead, we need to ensure
+that any $E_0$ passing the translation-invariant tests in $\calT$ encodes the
 preplacement.
-For this, the full reduction uses a much larger spacing $d$ and many additional
+To achieve this, the full reduction uses a much larger spacing $d$ and many additional
 colors---encoded by residue classes modulo $d$ rather than just parity---to
 record coordinates and pin down the preplaced trominoes.
 Specifically, we adapt the construction of Yang and Shen [[YangShen]], which
 builds on OpenAI's cyclic tiling encoding [[OpenAI2026]] (also used to prove
-that tiling 3D space by translates of a single polycube is undecidable
-[[DemaineLangerman2026]]).
+undecidability of 3D translational monotiling [[DemaineLangerman2026]]).
 
-Yang and Shen use two translational prototiles, with separate cyclic factors
-($\Z/p\Z$ for $x$ and $\Z/q\Z$ for $y$) and different spacings for horizontal
-and vertical trominoes (so a horizontal step advances only $x$, and a vertical
-step advances only~$y$).
+Yang and Shen use two translational prototiles, with different tromino spacings
+and a rectangular torus $\Z/M_x\Z\times\Z/M_y\Z$.
 Reducing to a single prototile with quarter-turns poses two main obstacles:
-(1)~a quarter-turn maps one spaced tromino to the other, forcing the *same* spacing
-$d$ in both directions, and (2)~packing the tests into one symmetric tile requires
+(1)~a quarter-turn swaps horizontal and vertical spaced trominoes, forcing the
+*same* spacing $d$ in both directions and a square torus $(\Z/M\Z)^2$; and
+(2)~packing the tests into one symmetric tile requires
 $\calT$ to be closed under quarter-turns even though the preplacement and
 coordinate constraints are directional.
-We overcome the first obstacle on a square torus $(\Z/M\Z)^2$ using 2D factors
-in which horizontal and vertical steps of the same length $d$ advance
-independent $x$- and $y$-counters while shifting an unused perpendicular
-counter.
-We overcome the second obstacle with a nonconstant "frame" variable that selects an
-orientation: each directional test is guarded so that it applies only in a
-direction along which the frame varies, allowing the frame to be constant in
-the perpendicular direction so that the $90^\circ$-rotated tests are
-automatically satisfied.
+We overcome the first obstacle via the Chinese Remainder Theorem, splitting
+$(\Z/M\Z)^2$ into independent 2D tori including $(\Z/p\Z)^2$ and $(\Z/q\Z)^2$
+for coprime divisors $p,q$ of $M$, and tracking $x$ along the horizontal
+coordinate of $(\Z/p\Z)^2$ and $y$ along the vertical coordinate of
+$(\Z/q\Z)^2$, while ignoring the other coordinate of each torus.
+We overcome the second obstacle with a nonconstant "frame" variable (in another
+2D torus $(\Z/r\Z)^2$ for a coprime divisor $r$ of $M$) that selects an orientation: each directional test is guarded so that
+it applies only when the frame varies along a designated direction, while the
+intended solution keeps the frame constant in the perpendicular direction
+so that the $90^\circ$-rotated tests are automatically satisfied.
 
 ## Combining the Tests into One Prototile @=sec:combine
 
@@ -1077,10 +1077,10 @@ automatically satisfied.
   % A fully periodic tiling by $F$ yields a solution with a fully periodic
   % tiling of $E$.
   [^combine]:
-    \leanlogo{} See \leanstep{ReductionMap}{Numerical.output_comp},
+    \leanlogo{} \leanstep{ReductionMap}{Numerical.output_comp},
     \leanstep{ReductionMap}{Numerical.output_correct}, and
-    \leanstep{ReductionMap}{Numerical.output_shape} for computability,
-    tileability, and symmetry.
+    \leanstep{ReductionMap}{Numerical.output_shape} give computability,
+    tileability, and symmetry, respectively.
     % See \leanstep{Periodic}{Periodic.packed} for the periodic case.
 
 To illustrate the construction on our running example from
@@ -1203,7 +1203,7 @@ quarter-turn symmetry.
   \caption: (a) Packing the four dominoes of @fig:simultaneous into an octomino $S$.
     Each arrow joins a pair of the same color.  (b) The dotted blocks
     correspond to black squares.  (c) Three copies of $S$ form $F$.
-    Each $2\,\tromH$ in (d) has the same color as the
+    Each $2\,\tromH$ or $2\,\tromV$ in (d) has the same color as the
     corresponding copy of $F$ in (e).
   @=fig:replace-points
 
@@ -1218,12 +1218,11 @@ Similarly, because $E_0$ passes the tests for $T_2$, $-T_1$, and $-T_2$, the
 other three colored pairs cover the other three corners of every block exactly
 once; hence $2E\oplus S$ tiles $\Z^2$.
 
-Finally, each horizontal tromino of
-spacing $2$ in the tiling of $E$ (@fig:simultaneous) groups three copies of $S$
-spaced $4$ apart into a copy of the single prototile $F=4\,\tromH\oplus S$
-(@fig:replace-points(c)), while each vertical tromino groups three
-copies of $S$ into a quarter-turn of $F$.
-The tiling of $E$ by $2\,\tromH$ (@fig:replace-points(d)) then
+Finally, each $2\,\tromH$ in the tiling of $E$ (@fig:simultaneous) groups three
+copies of $S$ spaced $4$ apart into a copy of the single prototile
+$F=4\,\tromH\oplus S$ (@fig:replace-points(c)), while each $2\,\tromV$ groups
+three copies of $S$ into a quarter-turn of $F$.
+The tiling of $E$ by $2\,\tromH$ and $2\,\tromV$ (@fig:replace-points(d)) then
 corresponds to a tiling of $\Z^2$ by $F$ (@fig:replace-points(e)).
 
 More generally, for an arbitrary simultaneous tiling instance, we unroll the
@@ -1237,9 +1236,9 @@ their union $S$ has quarter-turn symmetry (possible because $\calT$ is closed
 under quarter-turns), with the representatives spread far enough apart that
 the three copies of $S$ spaced $md$ apart are disjoint and $F$ is disconnected.
 Just as in the running example, any solution $E_0$ with periodic extension $E$
-yields a tiling $mE\oplus S$ of $\Z^2$, and the trominoes of spacing $d$ in $E$
-group these copies of $S$ into translates and quarter-turns of the single
-centrally symmetric prototile
+yields a tiling $mE\oplus S$ of $\Z^2$, and the $d\,\tromH$ and $d\,\tromV$
+tiles in $E$ group these copies of $S$ into translates and quarter-turns of the
+single centrally symmetric prototile
 $$
  F=md\,\tromH\oplus S=(S-(md,0))\sqcup S\sqcup(S+(md,0)),
 $$
