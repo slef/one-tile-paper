@@ -1149,7 +1149,7 @@ an octomino $S$ with quarter-turn symmetry (@fig:replace-points(a)).
     \end{scope}
     \node[below=3pt] at (0,-1.86) {(a)\enspace $S$};
     \node[below=3pt] at (4.64,-1.86) {(b)\enspace $2E\oplus S$};
-    \node[below=3pt] at (10.2,-1.86) {(c)\enspace $F=4\,\tromH\oplus S$};
+    \node[below=3pt] at (10.2,-1.86) {(c)\enspace $F=(4\,\tromH)\oplus S$};
   \par\medskip
   : tikzpicture[x=0.39cm,y=0.39cm,>=Latex,font=\small]
     % Warm pastels for horizontal triples, cool pastels for vertical triples.
@@ -1212,27 +1212,28 @@ extension $E$) into a tiling of $\Z^2$ by a single prototile $F$, first
 place a copy of $S$ at each point of $2E$ (@fig:replace-points(b)).  Because
 all shifts in $2E$ are even in both coordinates, the four tests stay segregated
 by parity: looking only at the lower-left cell of each $2\times2$ block
-recovers a horizontal domino $T_1$ at each point of $E$, so the purple pairs
+recovers the purple horizontal domino $T_1$ at each point of $E$, so the purple pairs
 cover those cells exactly once because $E_0$ passes the test for $T_1$.
 Similarly, because $E_0$ passes the tests for $T_2$, $-T_1$, and $-T_2$, the
 other three colored pairs cover the other three corners of every block exactly
 once; hence $2E\oplus S$ tiles $\Z^2$.  Finally, define
-$F=4\,\tromH\oplus S$ (@fig:replace-points(c)): each $2\,\tromH$ in the tiling
+$F=(4\,\tromH)\oplus S$ (@fig:replace-points(c)): each $2\,\tromH$ in the tiling
 of $E$ (@fig:replace-points(d)) groups three copies of $S$ spaced $4$ apart
 into a copy of $F$, while each $2\,\tromV$ groups three copies of $S$ into a
 quarter-turn of $F$.  Thus the tiling of $E$ by $2\,\tromH$ and $2\,\tromV$
 yields a tiling of $\Z^2$ by $F$ (@fig:replace-points(e)).
 
-More generally, for an arbitrary simultaneous tiling instance, we unroll the
-$M\times M$ torus onto $\Z^2$ by choosing one representative in $\Z^2$ for each
-point of each test tile $T\in\calT$ (plus shifted variants described below).  Generalizing the four parity classes ($2\times2$ blocks) of our running
-example, we choose a large even integer $m$ and partition the $m^2$ residue
-classes of $\Z^2/m\Z^2$ among all these lifted test tiles and their
-quarter-turns.  In each class, we place a copy of its assigned tile scaled by
-$m$, arranged so that
-their union $S$ has quarter-turn symmetry (possible because $\calT$ is closed
-under quarter-turns), with the representatives spread far enough apart that
-the three copies of $S$ spaced $md$ apart are disjoint and $F$ is disconnected.
+More generally, for an arbitrary simultaneous tiling instance, we convert each
+test tile $T\in\calT$ on the $M\times M$ torus into a $\Z^2$ test tile by
+choosing one representative in $\Z^2$ for each point of $T$ (plus shifted
+variants described below).  Generalizing the four parity classes ($2\times2$
+blocks) of our running example, we choose a large even integer $m$ and
+partition the $m^2$ residue classes of $\Z^2/m\Z^2$ among all these $\Z^2$
+test tiles and their quarter-turns.  In each class, we place a copy of its
+assigned tile scaled by $m$, arranged so that their union $S$ has quarter-turn
+symmetry (possible because $\calT$ is closed under quarter-turns), with the
+representatives within each $\Z^2$ test tile separated by more than $2d$ so
+that three copies of $S$ spaced $md$ apart are disjoint.
 As in the running example, any solution $E_0$ with periodic extension $E$
 yields a tiling $mE\oplus S$ of $\Z^2$, and the $d\,\tromH$ and $d\,\tromV$
 tiles in $E$ group these $S$ tiles into translated and quarter-turned copies of
@@ -1243,21 +1244,22 @@ by lattice rigid motions of $F$, two challenges arise that did not appear in
 our running example:
 1. **Grid alignment:** Using a single residue class per test does not prevent
    copies of $F$ from shifting off the $m\Z^2$ grid.  We therefore assign
-   *several* residue classes to each lifted test tile so that $S$ satisfies a
+   *several* residue classes to each $\Z^2$ test tile so that $S$ satisfies a
    local overlap condition (proved to exist probabilistically and found by
    exhaustive search).  This forces
    arbitrarily large regions of any tiling by $F$ to align on a common $m\Z^2$
    grid; passing to a limit
    % (or directly, when the tiling is fully periodic)
    yields an $m\Z^2$-aligned tiling, from which we
-   read off a translation set $E\subseteq\Z^2$ tiled by spaced trominoes and
-   passing every lifted test tile.
+   read off a translation set $E\subseteq\Z^2$ passing every $\Z^2$ test tile
+   and tiled by $d\,\tromH$ and $d\,\tromV$.
 2. **$M$-periodicity:** Whereas the four domino tests of our running example
-   automatically forced $E$ to be periodic, general lifted test tiles on $\Z^2$
+   automatically forced $E$ to be periodic, general $\Z^2$ test tiles
    need not force $E$ to repeat every $M$ rows and columns.  We therefore also
-   include two variants of each lifted tile with a single point $v$ shifted to
-   $v+(M,0)$ or $v+(0,M)$.  Because the remaining points cover the same cells
-   in all three variants, the uncovered cells must match:
+   include two variants of each $\Z^2$ test tile with a single point $v$
+   shifted to $v+(M,0)$ or $v+(0,M)$.  Because the unshifted points of the
+   $\Z^2$ test tile cover the same cells in all three variants, the cells left
+   for the shifted point must match:
    $E+v=E+v+(M,0)=E+v+(0,M)$, forcing $E$ to be $M$-periodic (and defining
    $E_0=E\bmod M$).
 
@@ -1284,8 +1286,8 @@ our running example:
     for periodicity.
 
 We adapt the 3D key-and-recess construction of Demaine and Langerman
-[[DemaineLangerman2026]] by replacing each point
-$e\in F$ by $30e+T$, where $T$ is the chiral four-key tile in
+[[DemaineLangerman2026]] by setting $P=30F\oplus T$ (replacing each point
+$e\in F$ by $30e+T$), where $T$ is the chiral four-key tile in
 @fig:chiral-gadget.  Because $T$ has quarter-turn symmetry and tiles $\Z^2$ by
 translations in $30\Z^2$, this replacement converts any tiling of $\Z^2$ by
 $F$ via lattice rigid motions into a tiling by $P$ on $\Z^2$ and, by taking
@@ -1336,16 +1338,18 @@ solid bodies, on $\R^2$.
   @=fig:chiral-gadget
 
 To recover a tiling of $\Z^2$ by $F$ from any tiling of $\R^2$ by the solid
-body of $P$ under arbitrary Euclidean motions, we use that the asymmetric
-keys and recesses of $T$ can match only without reflection, locking all copies
+body of $P$ under arbitrary Euclidean motions, we use that each asymmetric
+recess of $T$ can be filled only by an unreflected key of an adjacent copy,
+locking all copies
 of $T$ onto a common rotated and translated $30\Z^2$ grid with the same
 chirality.  Undoing this single global
 isometry and scaling the grid down by $30$ recovers a tiling of $\Z^2$ by $F$
 via lattice rigid motions.  In these grid coordinates, any nonzero period
 of the original tiling becomes a nonzero integer period $v$ of the tiling by $F$.
 
-On the cylinder $\Z^2/\Z v$, translate a band wider than twice the diameter
-of $F$ by successive multiples of a lattice vector $w$ independent of $v$.
+On the cylinder $\Z^2/\Z v$, translate a band parallel to $v$ wider than twice
+the diameter of $F$ by successive multiples of a lattice vector $w$ independent
+of $v$.
 The band has finitely many lattice points, each covered in finitely many
 possible ways, so two disjoint bands have identical patterns of tiles.
 Repeating the strip between their midlines gives a tiling of $\Z^2$ with
