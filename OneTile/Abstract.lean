@@ -138,26 +138,26 @@ theorem aperiodic_tile :
 /-! ### Tiling `ℝ²` by Euclidean motions -/
 
 /-- A point of Euclidean `ℝ²`: two real coordinates with the usual Euclidean
-norm. Coordinates are written `q 0` and `q 1`. -/
+norm. Coordinates are written `q i` for `i : Fin 2` (i.e., `q 0` and `q 1`). -/
 abbrev RealPoint := EuclideanSpace ℝ (Fin 2)
+
+/-- Embed a lattice point `(x, y) ∈ ℤ²` into `ℝ²`. -/
+def toReal : Point → RealPoint := fun (x, y) => !₂[x, y]
 
 /-- The solid body of a prototile: the union of the unit squares
 `[p.1, p.1 + 1] × [p.2, p.2 + 1]` for `p ∈ P`. -/
 def Solid (P : Prototile) : Set RealPoint :=
-  {q | ∃ p ∈ P, (p.1 : ℝ) ≤ q 0 ∧ q 0 ≤ p.1 + 1 ∧ (p.2 : ℝ) ≤ q 1 ∧ q 1 ≤ p.2 + 1}
+  {q | ∃ p ∈ P, ∀ i, toReal p i ≤ q i ∧ q i ≤ toReal p i + 1}
 
 /-- A Euclidean motion: an affine isometry of `ℝ²`, including arbitrary real
 rotations and translations and optionally a reflection. The notation
 `RealPoint ≃ᵃⁱ[ℝ] RealPoint` means Mathlib's `AffineIsometryEquiv` over `ℝ`. -/
 abbrev Motion := RealPoint ≃ᵃⁱ[ℝ] RealPoint
 
-/-- The inclusion of the integer lattice in the Euclidean plane. -/
-def embed : Point → RealPoint := fun (x, y) => !₂[x, y]
-
 /-- Real lattice rigid motions: Euclidean motions that agree on `ℤ²` with a
 lattice rigid motion. -/
 def realLatticeRigidMotions : Set Motion :=
-  {f | ∃ g ∈ latticeRigidMotions, ∀ p, f (embed p) = embed (g p)}
+  {f | ∃ g ∈ latticeRigidMotions, ∀ p, f (toReal p) = toReal (g p)}
 
 /-- All placements (tiles, as subsets of `ℝ²`) of `Solid P` via `motions`. -/
 def RealPlacements (P : Prototile) (motions : Set Motion) : Set (Set RealPoint) :=
@@ -177,10 +177,10 @@ tiles by `v` preserves `𝒯`. -/
 def IsRealPeriod (𝒯 : Set (Set RealPoint)) (v : RealPoint) : Prop :=
   ∀ T, T ∈ 𝒯 ↔ {p + v | p ∈ T} ∈ 𝒯
 
-/-- A set of Euclidean motions is translation-invariant if composing any motion
-in the set with any real translation stays in the set. -/
+/-- A set of Euclidean motions is translation-invariant if it is closed under
+any real translation (adding any `v : RealPoint`). -/
 def TranslationInvariant (motions : Set Motion) : Prop :=
-  ∀ f ∈ motions, ∀ v : RealPoint, ∀ g : Motion, (∀ p, g p = f p + v) → g ∈ motions
+  ∀ f ∈ motions, ∀ v : RealPoint, ∃ g ∈ motions, ∀ p, g p = f p + v
 
 /-- **Theorem.** For any translation-invariant set of Euclidean motions
 containing all compositions of integer translations and quarter-turns (in
@@ -208,7 +208,7 @@ particular, this covers arbitrary translations and rotations
 (`{f | f.linear.det = 1}`) as well as all Euclidean motions (`Set.univ`).
 Because `CentrallySymmetric` is decidable (and `[]` never tiles), co-RE-hardness
 also follows for unrestricted prototiles. -/
-theorem real_tiling_coRE_hard (motions : Set Motion)
+theorem central_real_tiling_coRE_hard (motions : Set Motion)
     (hm : realLatticeRigidMotions ⊆ motions) :
     LeanWang.CoREHard fun P : Prototile =>
       CentrallySymmetric P ∧ RealTiles P motions :=
@@ -218,7 +218,7 @@ theorem real_tiling_coRE_hard (motions : Set Motion)
 tiles `ℝ²` for any set of Euclidean motions containing all compositions of
 integer translations and quarter-turns (and hence likewise for unrestricted
 prototiles). -/
-theorem real_tiling_undecidable (motions : Set Motion)
+theorem central_real_tiling_undecidable (motions : Set Motion)
     (hm : realLatticeRigidMotions ⊆ motions) :
     ¬ ComputablePred fun P : Prototile =>
       CentrallySymmetric P ∧ RealTiles P motions :=

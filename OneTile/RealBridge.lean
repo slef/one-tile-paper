@@ -23,8 +23,10 @@ abbrev AbsPoint := ℤ × ℤ
 abbrev AbsPrototile := List AbsPoint
 abbrev AbsRealPoint := EuclideanSpace ℝ (Fin 2)
 
+def AbsToReal : AbsPoint → AbsRealPoint := fun (x, y) => !₂[x, y]
+
 def AbsSolid (P : AbsPrototile) : Set AbsRealPoint :=
-  {p | ∃ q ∈ P, (q.1 : ℝ) ≤ p 0 ∧ p 0 ≤ q.1 + 1 ∧ (q.2 : ℝ) ≤ p 1 ∧ p 1 ≤ q.2 + 1}
+  {q | ∃ p ∈ P, ∀ i, AbsToReal p i ≤ q i ∧ q i ≤ AbsToReal p i + 1}
 
 abbrev AbsMotion := AbsRealPoint ≃ᵃⁱ[ℝ] AbsRealPoint
 
@@ -44,7 +46,7 @@ def AbsRealFullyPeriodic (T : Set (Set AbsRealPoint)) : Prop :=
   ∃ u v, LinearIndependent ℝ ![u, v] ∧ AbsIsRealPeriod T u ∧ AbsIsRealPeriod T v
 
 def AbsTranslationInvariant (motions : Set AbsMotion) : Prop :=
-  ∀ f ∈ motions, ∀ v : AbsRealPoint, ∀ g : AbsMotion, (∀ x, g x = f x + v) → g ∈ motions
+  ∀ f ∈ motions, ∀ v : AbsRealPoint, ∃ g ∈ motions, ∀ p, g p = f p + v
 
 def AbsCentrallySymmetric (P : AbsPrototile) : Prop :=
   ∃ c : AbsPoint, ∀ p : AbsPoint, c - p ∈ P ↔ p ∈ P
@@ -54,10 +56,8 @@ def AbsQuarterTurn : AbsPoint → AbsPoint := fun (x, y) => (-y, x)
 def AbsLatticeRigidMotions : Set (AbsPoint → AbsPoint) :=
   {(t + ·) ∘ AbsQuarterTurn^[k] | (t : AbsPoint) (k : ℕ)}
 
-def AbsEmbed : AbsPoint → AbsRealPoint := fun (x, y) => !₂[x, y]
-
 def AbsRealLatticeRigidMotions : Set AbsMotion :=
-  {f | ∃ g ∈ AbsLatticeRigidMotions, ∀ p, f (AbsEmbed p) = AbsEmbed (g p)}
+  {f | ∃ g ∈ AbsLatticeRigidMotions, ∀ p, f (AbsToReal p) = AbsToReal (g p)}
 
 noncomputable section
 
@@ -168,17 +168,22 @@ theorem conjFrame_rigid (f : AbsMotion) : FourKey.Rigid (conjFrame f) := by
 theorem solid_iff (P : Shape) (x : AbsRealPoint) :
     x ∈ AbsSolid P ↔ toPlane (x - half) ∈ FourKey.solid P := by
   constructor
-  · rintro ⟨p, hp, h0l, h0u, h1l, h1u⟩
-    refine ⟨p, hp, ?_, ?_⟩
-    · change |(x 0 - (1 : ℝ) / 2) - (p.1 : ℝ)| ≤ 1 / 2
+  · rintro ⟨⟨a, b⟩, hp, h⟩
+    have h0 : (a : ℝ) ≤ x 0 ∧ x 0 ≤ a + 1 := h 0
+    have h1 : (b : ℝ) ≤ x 1 ∧ x 1 ≤ b + 1 := h 1
+    refine ⟨(a, b), hp, ?_, ?_⟩
+    · change |(x 0 - (1 : ℝ) / 2) - (a : ℝ)| ≤ 1 / 2
       rw [abs_le]; constructor <;> linarith
-    · change |(x 1 - (1 : ℝ) / 2) - (p.2 : ℝ)| ≤ 1 / 2
+    · change |(x 1 - (1 : ℝ) / 2) - (b : ℝ)| ≤ 1 / 2
       rw [abs_le]; constructor <;> linarith
-  · rintro ⟨p, hp, h0, h1⟩
-    change |(x 0 - (1 : ℝ) / 2) - (p.1 : ℝ)| ≤ 1 / 2 at h0
-    change |(x 1 - (1 : ℝ) / 2) - (p.2 : ℝ)| ≤ 1 / 2 at h1
+  · rintro ⟨⟨a, b⟩, hp, h0, h1⟩
+    change |(x 0 - (1 : ℝ) / 2) - (a : ℝ)| ≤ 1 / 2 at h0
+    change |(x 1 - (1 : ℝ) / 2) - (b : ℝ)| ≤ 1 / 2 at h1
     rw [abs_le] at h0 h1
-    exact ⟨p, hp, by linarith, by linarith, by linarith, by linarith⟩
+    refine ⟨(a, b), hp, fun i => ?_⟩
+    fin_cases i
+    · change (a : ℝ) ≤ x 0 ∧ x 0 ≤ a + 1; constructor <;> linarith
+    · change (b : ℝ) ≤ x 1 ∧ x 1 ≤ b + 1; constructor <;> linarith
 
 theorem conjFrame_image (f : AbsMotion) (P : Shape) (x : AbsRealPoint) :
     x ∈ f '' AbsSolid P ↔ toPlane (x - half) ∈ conjFrame f '' FourKey.solid P := by
@@ -308,15 +313,12 @@ theorem realTiles_coRE {motions : Set AbsMotion} (ht : AbsTranslationInvariant m
     intro M hM x y
     rcases hM with ⟨f, hf, hfeq⟩
     let v : AbsRealPoint := ofPlane (x, y)
-    let g : AbsMotion := f.trans (AffineIsometryEquiv.constVAdd ℝ AbsRealPoint v)
-    have hg : g ∈ motions := ht f hf v g fun p => by
-      change v + f p = f p + v
-      exact add_comm _ _
+    obtain ⟨g, hg, hgp⟩ := ht f hf v
     refine ⟨g, hg, Homeomorph.ext fun z => ?_⟩
-    rw [conjFrame_apply]
-    change toPlane ((v + f (ofPlane z + half)) - half) =
+    rw [conjFrame_apply, hgp]
+    change toPlane ((f (ofPlane z + half) + v) - half) =
       ((FourKey.shiftMotion x y).comp M).act z
-    have hv : (v + f (ofPlane z + half)) - half = (f (ofPlane z + half) - half) + v := by abel
+    have hv : (f (ofPlane z + half) + v) - half = (f (ofPlane z + half) - half) + v := by abel
     rw [hv, toPlane_add, toPlane_ofPlane]
     have hfz : toPlane (f (ofPlane z + half) - half) = M.act z := by
       have := congrArg (fun k : FourKey.Frame => k z) hfeq
@@ -754,7 +756,7 @@ private theorem latticeMotion_mem (k : Fin 4) (t : Cell) :
   refine ⟨rotMap k t, mem_quarterTurns.mpr ⟨_, _, rfl⟩, fun ⟨x, y⟩ => ?_⟩
   rw [latticeMotion_apply]
   ext i
-  fin_cases k <;> fin_cases i <;> simp [AbsEmbed, ofPlane, quarterLinear, rotMap, turns, J]
+  fin_cases k <;> fin_cases i <;> simp [AbsToReal, ofPlane, quarterLinear, rotMap, turns, J]
 
 theorem admitsGrid_of_subset {motions : Set AbsMotion}
     (hm : AbsRealLatticeRigidMotions ⊆ motions) :

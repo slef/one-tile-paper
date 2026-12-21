@@ -152,8 +152,8 @@
     \leanstep{Abstract}{central_tiling_undecidable},
     \leanstep{Abstract}{real_tiling_coRE_complete},
     \leanstep{Abstract}{central_real_tiling_coRE_complete},
-    \leanstep{Abstract}{real_tiling_coRE_hard}, and
-    \leanstep{Abstract}{real_tiling_undecidable} in `OneTile/Abstract.lean`.
+    \leanstep{Abstract}{central_real_tiling_coRE_hard}, and
+    \leanstep{Abstract}{central_real_tiling_undecidable} in `OneTile/Abstract.lean`.
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected finite subset

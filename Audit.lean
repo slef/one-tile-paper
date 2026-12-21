@@ -292,9 +292,9 @@ run_cmd do
 #check OneTile.Abstract.real_tiling_coRE_complete
 #print axioms OneTile.Abstract.central_real_tiling_coRE_complete
 #check OneTile.Abstract.central_real_tiling_coRE_complete
-#print axioms OneTile.Abstract.real_tiling_coRE_hard
-#check OneTile.Abstract.real_tiling_coRE_hard
-#print axioms OneTile.Abstract.real_tiling_undecidable
-#check OneTile.Abstract.real_tiling_undecidable
+#print axioms OneTile.Abstract.central_real_tiling_coRE_hard
+#check OneTile.Abstract.central_real_tiling_coRE_hard
+#print axioms OneTile.Abstract.central_real_tiling_undecidable
+#check OneTile.Abstract.central_real_tiling_undecidable
 #print axioms OneTile.Abstract.real_aperiodic_tile
 #check OneTile.Abstract.real_aperiodic_tile

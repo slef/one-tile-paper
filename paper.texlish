@@ -332,7 +332,7 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
      all real translations together with any set of rotations and/or reflections
      containing all quarter-turns (in particular, all translations and
      rotations, with or without reflections) is co-RE-complete,[^real-complete]
-     and hence undecidable.
+     and hence undecidable.[^lean-real-undecidable]
   3. More generally, tiling $\R^2$ with a single finite (possibly disconnected)
      polyomino using any set of Euclidean motions containing all compositions of
      lattice translations and quarter-turns is co-RE-hard,[^lean-real-hard] and
@@ -346,15 +346,15 @@ disconnected prototiles by a recent result of Yang and Shen [[YangShen]].
   [^real-complete]:
     \leanlogo{} theorem \leanthm{real}{real_tiling_coRE_complete}. See @sec:lean-real.
   [^lean-real-hard]:
-    \leanlogo{} theorem \leanthm{real}{real_tiling_coRE_hard}. See @sec:lean-real.
+    \leanlogo{} theorem \leanthm{real}{central_real_tiling_coRE_hard}. See @sec:lean-real.
   [^lean-real-undecidable]:
-    \leanlogo{} theorem \leanthm{real}{real_tiling_undecidable}. See @sec:lean-real.
+    \leanlogo{} theorem \leanthm{real}{central_real_tiling_undecidable}. See @sec:lean-real.
   [^lean-central]:
     \leanlogo{} theorems \leanthm{central}{central_tiling_coRE_complete} and
     \leanthm{central}{central_tiling_undecidable} for $\Z^2$ (@sec:lean-central),
     and \leanthm{real}{central_real_tiling_coRE_complete},
-    \leanthm{real}{real_tiling_coRE_hard}, and
-    \leanthm{real}{real_tiling_undecidable} for $\R^2$ (@sec:lean-real).
+    \leanthm{real}{central_real_tiling_coRE_hard}, and
+    \leanthm{real}{central_real_tiling_undecidable} for $\R^2$ (@sec:lean-real).
 
 ***Co-RE*** is the complexity class of decision problems whose "no" instances
 can be recognized in finite time by an algorithm (Turing machine).
@@ -367,7 +367,8 @@ every co-RE-hard problem is undecidable.
 
 For lattice motions in $\Z^2$, co-RE membership of tiling follows by compactness
 (searching for an uncoverable finite box).
-For any translation-invariant set of Euclidean motions in $\R^2$, co-RE
+For any translation-invariant set of Euclidean motions in $\R^2$ (closed under
+all real translations), co-RE
 membership follows via a finite union of lattice compactness checks: every
 polyomino tiling induces a tiling of $\R^2$ by unit squares, so (after a single
 global rotation) all tiles are axis-aligned and decompose into parallel
@@ -534,7 +535,7 @@ rejecting empty or asymmetric inputs.
 
 A vector $v \in \Z^2$ is a ***period*** of a tiling $\calT$ of $\Z^2$ if
 translating every tile $T$ by $v$ (into $\{p + v : p \in T\}$)
-preserves $\calT$.
+preserves~$\calT$.
 
 \leanquote: IsPeriod
 
@@ -551,58 +552,57 @@ The ***solid body*** of a prototile $P$ (its polyomino in $\R^2$) is the union
 of the closed unit squares $p+[0,1]^2$ for $p \in P$.  In particular,
 if $P$ is centrally symmetric about $c/2$, then its solid body is centrally
 symmetric about $(c+(1,1))/2$.
-We use Mathlib's `EuclideanSpace` for $\R^2$, writing `q 0` and `q 1` for
-the two coordinates of a point $q \in \R^2$.
+We use Mathlib's `EuclideanSpace` for $\R^2$, writing `q i` for coordinate
+$i \in \{0,1\}$ of a point $q \in \R^2$, and `toReal` for the inclusion
+of $\Z^2$ in $\R^2$ (where `!`$_2$`[...]` constructs a Euclidean vector equipped
+with the $\ell_2$ norm).
 
-\leanquote: RealPoint, Solid
+\leanquote: RealPoint, toReal, Solid
 
 A ***Euclidean motion*** is an affine isometry from $\R^2$ onto itself
 (Mathlib's `AffineIsometryEquiv`; in the notation below, $\simeq$ denotes a
 bijection, the superscripts mean affine and isometric, and $[\R]$ specifies real
 scalars).  An affine map is determined by the images of $(0,0)$, $(1,0)$, and
 $(0,1)$, so it suffices to specify its action on $\Z^2$.  A ***real lattice
-rigid motion*** is a Euclidean motion that agrees on $\Z^2$ with a lattice rigid
-motion.  In Lean, `embed` denotes the inclusion of $\Z^2$ in $\R^2$, where
-`!`$_2$`[...]` constructs a Euclidean vector equipped with the $\ell_2$ norm.
+rigid motion*** is a Euclidean motion extending a $\Z^2$ lattice rigid motion.
 
-\leanquote: Motion, embed, realLatticeRigidMotions
+\leanquote: Motion, realLatticeRigidMotions
 
-The following definitions of `RealPlacements`, `IsRealTiling`, and `RealTiles`
-directly parallel the $\Z^2$ definitions in @sec:lean-tiling-z2, replacing
-lattice points with `Solid P` and requiring unique coverage *almost everywhere*
-with respect to Lebesgue measure (so copies may share edges and vertices).
+The following definitions of placements, tilings, and periodicity directly
+parallel the $\Z^2$ definitions in @sec:lean-tiling-z2 and @sec:lean-periodic,
+replacing $P$ with `Solid P` and requiring unique coverage of $\R^2$ *almost
+everywhere* with respect to Lebesgue measure (so copies may share edges and
+vertices).
 In Lean, $\forall^{\mathrm{m}} p\,\partial\,\texttt{MeasureTheory.volume}$
 quantifies over almost every $p$ with respect to Lebesgue measure.
 
-\leanquote: RealPlacements, IsRealTiling, RealTiles
+\leanquote: RealPlacements, IsRealTiling, RealTiles, IsRealPeriod
 
-Almost-everywhere coverage implies coverage of the entire plane.
-First, the copies have disjoint interiors, because any overlap of interiors
-would have positive area.
-Only finitely many copies can meet any bounded disk, because they all
-have the same positive area and fit in the disk enlarged by the diameter
-of the polyomino.  Thus their union is closed, being a locally finite
-union of closed sets.  Any uncovered point would have an entire uncovered
-neighborhood, of positive area.
+% Almost-everywhere coverage implies coverage of the entire plane.
+% First, the copies have disjoint interiors, because any overlap of interiors
+% would have positive area.
+% Only finitely many copies can meet any bounded disk, because they all
+% have the same positive area and fit in the disk enlarged by the diameter
+% of the polyomino.  Thus their union is closed, being a locally finite
+% union of closed sets.  Any uncovered point would have an entire uncovered
+% neighborhood, of positive area.
 
-Similarly, `IsRealPeriod` repeats `IsPeriod` from @sec:lean-periodic over
-$\R^2$.  Finally, a set of Euclidean motions is ***translation-invariant*** if
-composing any motion in the set with any real translation stays in the set.
+Finally, a set of Euclidean motions is ***translation-invariant*** if it is
+closed under any real translation (adding any $v \in \R^2$).
 
-\leanquote: IsRealPeriod, TranslationInvariant
+\leanquote: TranslationInvariant
 
 ## Main Theorems for \texorpdfstring{$\R^2$}{R\texttwosuperior} @=sec:lean-real
 
-Here we can fix *any* set of Euclidean motions containing all real lattice
-rigid motions (compositions of lattice translations and quarter-turns).
-In particular, we can allow arbitrary translations and rotations, with or
-without reflections.  For each such choice, deciding whether a centrally
-symmetric polyomino tiles $\R^2$ is co-RE-hard (`LeanWang.CoREHard`, from
-`lean-wang`) and hence undecidable; whenever the motion set is also
-translation-invariant, tileability is co-RE-complete (both with and without the
-central-symmetry restriction).
+For *any* fixed set of Euclidean motions containing all real lattice rigid
+motions (in particular, arbitrary translations and rotations, with or without
+reflections), deciding whether a centrally symmetric polyomino tiles $\R^2$ is
+co-RE-hard (`LeanWang.CoREHard`, from `lean-wang`) and hence undecidable.
+Whenever the motion set is also translation-invariant (closed under all real
+translations), tileability is
+co-RE-complete (both with and without the central-symmetry restriction).
 
-\leanquote[hypertarget=lean-real]{real_tiling_coRE_complete, central_real_tiling_coRE_complete, real_tiling_coRE_hard, real_tiling_undecidable}
+\leanquote[hypertarget=lean-real]{real_tiling_coRE_complete, central_real_tiling_coRE_complete, central_real_tiling_coRE_hard, central_real_tiling_undecidable}
 
 Finally, the full version of @cor:aperiodic gives a single centrally symmetric
 prototile that tiles both $\Z^2$ and $\R^2$ by lattice translations and
@@ -611,8 +611,8 @@ arbitrary Euclidean motions (including reflections).
 
 \leanquote[hypertarget=lean-real-periodic]{real_aperiodic_tile}
 
-Together with \crefrange{sec:lean-lattice}{sec:lean-periodic}, this completes the Lean~4
-formalization of @thm:undecidability and @cor:aperiodic.
+% Together with \crefrange{sec:lean-lattice}{sec:lean-periodic}, this completes the Lean~4
+% formalization of @thm:undecidability and @cor:aperiodic.
 
 # Proof Overview @=sec:overview
 
@@ -1364,7 +1364,8 @@ The band has finitely many lattice points, each covered in finitely many
 possible ways, so two disjoint bands have identical patterns of tiles.
 Repeating the strip between their midlines gives a tiling of $\Z^2$ with
 periods $v$ and a nonzero multiple of $w$
-(cf.\ \cite[Theorem~3.7.1]{GrunbaumShephard}).
+(analogous to \cite[Theorem~3.7.1]{GrunbaumShephard}, which assumes normal
+and thus connected tiles).
 
 # Hybrid Human/AI Paper @=sec:ai
 
