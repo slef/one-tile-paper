@@ -387,12 +387,18 @@ we replace each lattice point of the resulting prototile by a polyomino
 with four keys that force a common grid and handedness even under arbitrary
 Euclidean motions.  See @sec:overview for details.
 
-If every tileable prototile admitted a ***periodic*** tiling (invariant
-under a nonzero translation), we could decide tileability by searching in
-parallel for a tiling of a finite torus and an uncoverable finite box.
-By @thm:undecidability, there is no such algorithm, even for the centrally
-symmetric prototiles produced by our reduction (where reflections and other
-Euclidean motions never help, by @lem:keys), so we obtain:
+.# Aperiodicity.
+An ***aperiodic monotile*** is a single prototile that tiles the plane yet
+admits no ***periodic*** tiling (invariant under at least one nonzero
+translation).
+Socolar and Taylor [[SocolarTaylor]] gave the first disconnected aperiodic
+monotile.
+Smith, Myers, Kaplan, and Goodman-Strauss discovered the first simple-polygon
+aperiodic monotile (the hat) [[Hat]], which requires reflections,
+and a family of connected aperiodic monotiles (Spectres) [[Spectre]]
+that tile the plane without reflections.
+Our construction yields the first example of a
+(disconnected) *polyomino* aperiodic monotile:
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected polyomino that is an
@@ -404,18 +410,17 @@ Euclidean motions never help, by @lem:keys), so we obtain:
     (@sec:lean-periodic) and theorem \leanthm{real-periodic}{real_aperiodic_tile}
     for $\Z^2$ and $\R^2$ (@sec:lean-real).
 
-An ***aperiodic monotile*** is a single prototile that tiles the plane yet
-admits no periodic tiling (not even invariant under a single nonzero
-translation).
-Socolar and Taylor [[SocolarTaylor]] gave the first disconnected aperiodic
-monotile.
-Smith, Myers, Kaplan, and Goodman-Strauss discovered the first simple-polygon
-aperiodic monotile (the hat [[Hat]], which requires reflections),
-and a family of connected aperiodic monotiles that tile the plane without
-reflections (Spectres [[Spectre]]).
-To our knowledge, @cor:aperiodic gives the first example of a
-(disconnected) *polyomino* aperiodic monotile.
+: proof[Proof sketch]
+  By @lem:keys, for the centrally symmetric prototiles produced by our
+  reduction, reflections and other Euclidean motions never help, and any
+  periodic tiling (even under arbitrary Euclidean motions) yields a tiling of
+  a finite integer torus (cf.\ \cite[Theorem~3.7.1]{GrunbaumShephard}).
+  Thus, if every tileable prototile produced by our
+  reduction admitted a periodic tiling, we could decide tileability of these
+  prototiles by searching in parallel for a tiling of a finite torus and an
+  uncoverable finite box, contradicting @thm:undecidability.
 
+.# Open problems.
 The main remaining open problem for one prototile in 2D is whether
 undecidability still holds when the single polyomino is required to be
 *connected* (and likewise for 2 connected polyominoes,
