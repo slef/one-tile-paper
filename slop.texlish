@@ -2801,7 +2801,7 @@ more than $120m\ge 240$ units.
   an uncoverable finite box $[-R,R]^2\cap\Z^2$), the union over
   $H\in\mathcal{H}(S)$ is a finite union of co-RE problems, hence lies in co-RE.
 
-: lemma[Single period implies full periodicity on $\Z^2$] @=lem:cylinder-pigeonhole
+: lemma[{Single period implies full periodicity on $\Z^2$; cf.\ \cite[Theorem~3.7.1]{GrunbaumShephard}}] @=lem:cylinder-pigeonhole
   Let $\mathcal{T}$ be a tiling of $\Z^2$ whose tiles are translates of
   finitely many finite subsets of $\Z^2$ (for example, placements of a finite
   prototile under lattice rigid motions or lattice isometries).  If

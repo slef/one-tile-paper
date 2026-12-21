@@ -1358,7 +1358,8 @@ of $F$ by successive multiples of a lattice vector $w$ independent of $v$.
 The band has finitely many lattice points, each covered in finitely many
 possible ways, so two disjoint bands have identical patterns of tiles.
 Repeating the strip between their midlines gives a tiling of $\Z^2$ with
-periods $v$ and a nonzero multiple of $w$.
+periods $v$ and a nonzero multiple of $w$
+(cf.\ \cite[Theorem~3.7.1]{GrunbaumShephard}).
 
 # Hybrid Human/AI Paper @=sec:ai
 
