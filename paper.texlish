@@ -169,8 +169,7 @@
   The prototile can be taken to be centrally symmetric.
   The same construction yields a single centrally symmetric disconnected
   polyomino that tiles $\R^2$ by translations and quarter-turns, yet admits no
-  periodic tiling (not even invariant under a single nonzero translation) even
-  under arbitrary Euclidean motions (including reflections).
+  periodic tiling even under arbitrary Euclidean motions (including reflections).
   Our results contrast sharply with translational monotiling in $\Z^2$ or
   $\R^2$, which is decidable and always admits a periodic tiling whenever a
   tiling exists.
@@ -388,19 +387,12 @@ we replace each lattice point of the resulting prototile by a polyomino
 with four keys that force a common grid and handedness even under arbitrary
 Euclidean motions.  See @sec:overview for details.
 
-A tiling of $\Z^2$ or $\R^2$ is ***periodic*** if it is invariant under at
-least one nonzero translation, and an ***aperiodic monotile*** is a single
-prototile that tiles the plane yet admits no periodic tiling.
-On a lattice (and hence for the prototiles produced by our reduction, whose
-Euclidean tilings snap onto a lattice by @lem:keys), any tiling with one
-nonzero period can be spliced via the pigeonhole principle on a cylinder into
-a tiling of a finite torus (with two linearly independent periods).
-Thus, if every tileable prototile admitted a periodic tiling, we could decide
-tileability by searching in parallel for a tiling of a finite torus and an
-uncoverable finite box.  By @thm:undecidability, there is no such algorithm,
-even for the centrally symmetric prototiles produced by our reduction (where
-reflections and other Euclidean motions never help, by @lem:keys), so we
-obtain:
+If every tileable prototile admitted a ***periodic*** tiling (invariant
+under a nonzero translation), we could decide tileability by searching in
+parallel for a tiling of a finite torus and an uncoverable finite box.
+By @thm:undecidability, there is no such algorithm, even for the centrally
+symmetric prototiles produced by our reduction (where reflections and other
+Euclidean motions never help, by @lem:keys), so we obtain:
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected polyomino that is an
@@ -412,6 +404,9 @@ obtain:
     (@sec:lean-periodic) and theorem \leanthm{real-periodic}{real_aperiodic_tile}
     for $\Z^2$ and $\R^2$ (@sec:lean-real).
 
+An ***aperiodic monotile*** is a single prototile that tiles the plane yet
+admits no periodic tiling (not even invariant under a single nonzero
+translation).
 Socolar and Taylor [[SocolarTaylor]] gave the first disconnected aperiodic
 monotile.
 Smith, Myers, Kaplan, and Goodman-Strauss discovered the first simple-polygon
@@ -1273,10 +1268,15 @@ our running example:
   3. The solid body of $P(F)$ tiles $\R^2$ by motions in $\mathcal M$.
 
   The replacement preserves central symmetry.
+  A periodic tiling in (2) or (3) yields a tiling in (1) with two linearly
+  independent periods.
   [^keys]:
     \leanlogo{} \leanstep{KeyReduction}{FourKey.correct} and
     \leanstep{Euclidean}{FourKey.euclidean} give the two equivalences.
-    See \leanstep{FourKey}{FourKey.central} for symmetry.
+    See \leanstep{FourKey}{FourKey.central} for symmetry and
+    \leanstep{RealPeriodicity}{FourKey.recover_single_period_dense} and
+    \leanstep{RealPeriodicity}{FourKey.double_period_of_single_period}
+    for periodicity.
 
 We adapt our 3D construction [[DemaineLangerman2026]] by replacing each point
 $e\in F$ by $30e+T$, where $T$ is the chiral four-key tile in
@@ -1350,8 +1350,15 @@ keys and recesses of $T$ can match only without reflection, locking all copies
 of $T$ onto a common rotated and translated $30\Z^2$ grid with the same
 chirality.  Undoing this single global
 isometry and scaling the grid down by $30$ recovers a tiling of $\Z^2$ by $F$
-via lattice rigid motions.
-% (and scales any translation periods down by $30$).
+via lattice rigid motions.  In these grid coordinates, any nonzero period
+of the original tiling becomes a nonzero integer period $v$ of the tiling by $F$.
+
+On the cylinder $\Z^2/\Z v$, translate a band wider than twice the diameter
+of $F$ by successive multiples of a lattice vector $w$ independent of $v$.
+The band has finitely many lattice points, each covered in finitely many
+possible ways, so two disjoint bands have identical patterns of tiles.
+Repeating the strip between their midlines gives a tiling of $\Z^2$ with
+periods $v$ and a nonzero multiple of $w$.
 
 # Hybrid Human/AI Paper @=sec:ai
 
