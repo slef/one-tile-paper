@@ -24,7 +24,7 @@ abbrev AbsPrototile := List AbsPoint
 abbrev AbsRealPoint := EuclideanSpace ℝ (Fin 2)
 
 def AbsSolid (P : AbsPrototile) : Set AbsRealPoint :=
-  {x | ∃ p ∈ P, (p.1 : ℝ) ≤ x 0 ∧ x 0 ≤ p.1 + 1 ∧ (p.2 : ℝ) ≤ x 1 ∧ x 1 ≤ p.2 + 1}
+  {p | ∃ q ∈ P, (q.1 : ℝ) ≤ p 0 ∧ p 0 ≤ q.1 + 1 ∧ (q.2 : ℝ) ≤ p 1 ∧ p 1 ≤ q.2 + 1}
 
 abbrev AbsMotion := AbsRealPoint ≃ᵃⁱ[ℝ] AbsRealPoint
 
@@ -54,7 +54,7 @@ def AbsQuarterTurn : AbsPoint → AbsPoint := fun (x, y) => (-y, x)
 def AbsLatticeRigidMotions : Set (AbsPoint → AbsPoint) :=
   {(t + ·) ∘ AbsQuarterTurn^[k] | (t : AbsPoint) (k : ℕ)}
 
-def AbsEmbed (p : AbsPoint) : AbsRealPoint := !₂[p.1, p.2]
+def AbsEmbed : AbsPoint → AbsRealPoint := fun (x, y) => !₂[x, y]
 
 def AbsRealLatticeRigidMotions : Set AbsMotion :=
   {f | ∃ g ∈ AbsLatticeRigidMotions, ∀ p, f (AbsEmbed p) = AbsEmbed (g p)}
@@ -747,7 +747,7 @@ private theorem latticeMotion_apply (k : Fin 4) (t : Cell) (x : AbsRealPoint) :
 
 private theorem latticeMotion_mem (k : Fin 4) (t : Cell) :
     latticeMotion k t ∈ AbsRealLatticeRigidMotions := by
-  refine ⟨rotMap k t, mem_quarterTurns.mpr ⟨_, _, rfl⟩, fun p => ?_⟩
+  refine ⟨rotMap k t, mem_quarterTurns.mpr ⟨_, _, rfl⟩, fun ⟨x, y⟩ => ?_⟩
   rw [latticeMotion_apply]
   ext i
   fin_cases k <;> fin_cases i <;> simp [AbsEmbed, ofPlane, quarterLinear, rotMap, turns, J]

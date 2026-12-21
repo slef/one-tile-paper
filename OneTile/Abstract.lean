@@ -71,14 +71,14 @@ def latticeIsometries : Set (Point → Point) :=
 def Placements (P : Prototile) (motions : Set (Point → Point)) : Set (Set Point) :=
   {{f p | p ∈ P} | f ∈ motions}
 
-/-- A tiling of `ℤ²` is a set `T` of tiles that partition `ℤ²`: every point
-`z ∈ ℤ²` belongs to a unique tile `A ∈ T`. -/
-def IsTiling (T : Set (Set Point)) : Prop :=
-  ∀ z : Point, ∃! A ∈ T, z ∈ A
+/-- A tiling of `ℤ²` is a set `𝒯` of tiles that partition `ℤ²`: every point
+`z ∈ ℤ²` belongs to a unique tile `T ∈ 𝒯`. -/
+def IsTiling (𝒯 : Set (Set Point)) : Prop :=
+  ∀ z : Point, ∃! T ∈ 𝒯, z ∈ T
 
 /-- Prototile `P` tiles `ℤ²` using motions from `motions`. -/
 def Tiles (P : Prototile) (motions : Set (Point → Point)) : Prop :=
-  ∃ T ⊆ Placements P motions, IsTiling T
+  ∃ 𝒯 ⊆ Placements P motions, IsTiling 𝒯
 
 /-- **Main theorem.** Deciding whether a single prototile tiles `ℤ²` by
 translations and quarter-turns (with or without lattice reflections) is
@@ -104,15 +104,15 @@ point `(c.1 / 2, c.2 / 2)` (a lattice point, edge midpoint, or square center). -
 def CentrallySymmetric (P : Prototile) : Prop :=
   ∃ c : Point, ∀ p : Point, c - p ∈ P ↔ p ∈ P
 
-/-- `u ∈ ℤ²` is a translational period of a tiling `T` if translating tiles by
-`u` preserves `T`. -/
-def IsPeriod (T : Set (Set Point)) (u : Point) : Prop :=
-  ∀ A, A ∈ T ↔ {p + u | p ∈ A} ∈ T
+/-- `v ∈ ℤ²` is a translational period of a tiling `𝒯` if translating tiles by
+`v` preserves `𝒯`. -/
+def IsPeriod (𝒯 : Set (Set Point)) (v : Point) : Prop :=
+  ∀ T, T ∈ 𝒯 ↔ {p + v | p ∈ T} ∈ 𝒯
 
-/-- A tiling `T` of `ℤ²` is fully periodic if it has two linearly independent
+/-- A tiling `𝒯` of `ℤ²` is fully periodic if it has two linearly independent
 periods `u, v ∈ ℤ²`. -/
-def FullyPeriodic (T : Set (Set Point)) : Prop :=
-  ∃ u v, LinearIndependent ℤ ![u, v] ∧ IsPeriod T u ∧ IsPeriod T v
+def FullyPeriodic (𝒯 : Set (Set Point)) : Prop :=
+  ∃ u v, LinearIndependent ℤ ![u, v] ∧ IsPeriod 𝒯 u ∧ IsPeriod 𝒯 v
 
 /-- **Theorem.** The same co-RE-completeness holds even when restricted to
 centrally symmetric prototiles. -/
@@ -136,19 +136,19 @@ quarter-turns, yet admits no fully periodic tiling even when lattice
 reflections are allowed. -/
 theorem aperiodic_tile :
     ∃ P : Prototile, CentrallySymmetric P ∧ Tiles P latticeRigidMotions ∧
-      ∀ T ⊆ Placements P latticeIsometries, IsTiling T → ¬ FullyPeriodic T :=
+      ∀ 𝒯 ⊆ Placements P latticeIsometries, IsTiling 𝒯 → ¬ FullyPeriodic 𝒯 :=
   AbstractBridge.aperiodic_tile
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/
 
 /-- A point of Euclidean `ℝ²`: two real coordinates with the usual Euclidean
-norm. Coordinates are written `x 0` and `x 1`. -/
+norm. Coordinates are written `q 0` and `q 1`. -/
 abbrev RealPoint := EuclideanSpace ℝ (Fin 2)
 
 /-- The solid body of a prototile: the union of the unit squares
 `[p.1, p.1 + 1] × [p.2, p.2 + 1]` for `p ∈ P`. -/
 def Solid (P : Prototile) : Set RealPoint :=
-  {x | ∃ p ∈ P, (p.1 : ℝ) ≤ x 0 ∧ x 0 ≤ p.1 + 1 ∧ (p.2 : ℝ) ≤ x 1 ∧ x 1 ≤ p.2 + 1}
+  {q | ∃ p ∈ P, (p.1 : ℝ) ≤ q 0 ∧ q 0 ≤ p.1 + 1 ∧ (p.2 : ℝ) ≤ q 1 ∧ q 1 ≤ p.2 + 1}
 
 /-- A Euclidean motion: an affine isometry of `ℝ²`, including arbitrary real
 rotations and translations and optionally a reflection. The notation
@@ -156,7 +156,7 @@ rotations and translations and optionally a reflection. The notation
 abbrev Motion := RealPoint ≃ᵃⁱ[ℝ] RealPoint
 
 /-- The inclusion of the integer lattice in the Euclidean plane. -/
-def embed (p : Point) : RealPoint := !₂[p.1, p.2]
+def embed : Point → RealPoint := fun (x, y) => !₂[x, y]
 
 /-- Real lattice rigid motions: Euclidean motions that agree on `ℤ²` with a
 lattice rigid motion. -/
@@ -165,31 +165,31 @@ def realLatticeRigidMotions : Set Motion :=
 
 /-- All placements (tiles, as subsets of `ℝ²`) of `Solid P` via `motions`. -/
 def RealPlacements (P : Prototile) (motions : Set Motion) : Set (Set RealPoint) :=
-  {{f x | x ∈ Solid P} | f ∈ motions}
+  {{f p | p ∈ Solid P} | f ∈ motions}
 
-/-- A tiling of `ℝ²` is a set `T` of tiles such that Lebesgue-almost every
-point `x ∈ ℝ²` belongs to a unique tile `A ∈ T`. -/
-def IsRealTiling (T : Set (Set RealPoint)) : Prop :=
-  ∀ᵐ x ∂MeasureTheory.volume, ∃! A ∈ T, x ∈ A
+/-- A tiling of `ℝ²` is a set `𝒯` of tiles such that Lebesgue-almost every
+point `p ∈ ℝ²` belongs to a unique tile `T ∈ 𝒯`. -/
+def IsRealTiling (𝒯 : Set (Set RealPoint)) : Prop :=
+  ∀ᵐ p ∂MeasureTheory.volume, ∃! T ∈ 𝒯, p ∈ T
 
 /-- The solid body of `P` tiles `ℝ²` using motions from `motions`. -/
 def RealTiles (P : Prototile) (motions : Set Motion) : Prop :=
-  ∃ T ⊆ RealPlacements P motions, IsRealTiling T
+  ∃ 𝒯 ⊆ RealPlacements P motions, IsRealTiling 𝒯
 
-/-- `u ∈ ℝ²` is a translational period of a real tiling `T` if translating
-tiles by `u` preserves `T`. -/
-def IsRealPeriod (T : Set (Set RealPoint)) (u : RealPoint) : Prop :=
-  ∀ A, A ∈ T ↔ {x + u | x ∈ A} ∈ T
+/-- `v ∈ ℝ²` is a translational period of a real tiling `𝒯` if translating
+tiles by `v` preserves `𝒯`. -/
+def IsRealPeriod (𝒯 : Set (Set RealPoint)) (v : RealPoint) : Prop :=
+  ∀ T, T ∈ 𝒯 ↔ {p + v | p ∈ T} ∈ 𝒯
 
-/-- A real tiling `T` of `ℝ²` is fully periodic if it has two `ℝ`-linearly
+/-- A real tiling `𝒯` of `ℝ²` is fully periodic if it has two `ℝ`-linearly
 independent periods `u, v ∈ ℝ²`. -/
-def RealFullyPeriodic (T : Set (Set RealPoint)) : Prop :=
-  ∃ u v, LinearIndependent ℝ ![u, v] ∧ IsRealPeriod T u ∧ IsRealPeriod T v
+def RealFullyPeriodic (𝒯 : Set (Set RealPoint)) : Prop :=
+  ∃ u v, LinearIndependent ℝ ![u, v] ∧ IsRealPeriod 𝒯 u ∧ IsRealPeriod 𝒯 v
 
 /-- A set of Euclidean motions is translation-invariant if composing any motion
 in the set with any real translation stays in the set. -/
 def TranslationInvariant (motions : Set Motion) : Prop :=
-  ∀ f ∈ motions, ∀ v : RealPoint, ∀ g : Motion, (∀ x, g x = f x + v) → g ∈ motions
+  ∀ f ∈ motions, ∀ v : RealPoint, ∀ g : Motion, (∀ p, g p = f p + v) → g ∈ motions
 
 /-- **Theorem.** For any translation-invariant set of Euclidean motions
 containing all compositions of integer translations and quarter-turns (in
@@ -241,8 +241,8 @@ theorem real_aperiodic_tile :
     ∃ P : Prototile, CentrallySymmetric P ∧
       Tiles P latticeRigidMotions ∧
       RealTiles P realLatticeRigidMotions ∧
-      (∀ T ⊆ Placements P latticeIsometries, IsTiling T → ¬ FullyPeriodic T) ∧
-      (∀ T ⊆ RealPlacements P Set.univ, IsRealTiling T → ¬ RealFullyPeriodic T) :=
+      (∀ 𝒯 ⊆ Placements P latticeIsometries, IsTiling 𝒯 → ¬ FullyPeriodic 𝒯) ∧
+      (∀ 𝒯 ⊆ RealPlacements P Set.univ, IsRealTiling 𝒯 → ¬ RealFullyPeriodic 𝒯) :=
   AbstractBridge.real_aperiodic_tile
 
 end OneTile.Abstract

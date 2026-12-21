@@ -132,6 +132,7 @@
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
   sourceurl=https://github.com/slef/one-tile-paper/blob/\leanrev/,
   logo=lean,aboveskip=0pt,belowskip=0pt}
+\leanquoteaddunicode{𝒯}{\mathcal{T}}
 \newcommand{\leanlogo}{\thinspace\raisebox{-0.15ex}{\includegraphics[height=1.5ex]{leanquote-logo.pdf}}}
 \newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{docblue!80!black}{\leanquoteref{#2}}}}
 \newcommand{\leanstep}[2]{\textcolor{docblue!80!black}{\leanquoteref[file=OneTile/#1.lean]{#2}}}
@@ -482,12 +483,12 @@ then $f$).
 
 \leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
-Representing a ***tile*** as a subset $A \subseteq \Z^2$, the
+Representing a ***tile*** as a subset $T \subseteq \Z^2$, the
 ***placements*** of a prototile $P$ under a set of allowed motions are the
 tiles $f(P) = \{f(p) : p \in P\}$ for allowed motions $f$.
-A ***tiling*** of $\Z^2$ is a set $T$ of tiles that partition $\Z^2$, i.e.,
-each point $z \in \Z^2$ belongs to a unique $A \in T$.
-Prototile $P$ ***tiles*** $\Z^2$ if there is a tiling $T$ whose tiles
+A ***tiling*** of $\Z^2$ is a set $\calT$ of tiles that partition $\Z^2$, i.e.,
+each point $z \in \Z^2$ belongs to a unique $T \in \calT$.
+Prototile $P$ ***tiles*** $\Z^2$ if there is a tiling $\calT$ whose tiles
 are all placements of $P$.
 
 \leanquote: Placements, IsTiling, Tiles
@@ -526,10 +527,10 @@ rejecting empty or asymmetric inputs.
 
 ## Periodicity @=sec:lean-periodic
 
-A vector $u \in \Z^2$ is a ***period*** of a tiling $T$ of $\Z^2$ if
-translating every tile $A$ by $u$ (replacing $A$ by $\{p + u : p \in A\}$)
-preserves $T$.
-A tiling $T$ is ***fully periodic*** if it has two linearly independent periods
+A vector $v \in \Z^2$ is a ***period*** of a tiling $\calT$ of $\Z^2$ if
+translating every tile $T$ by $v$ (into $\{p + v : p \in T\}$)
+preserves $\calT$.
+A tiling $\calT$ is ***fully periodic*** if it has two linearly independent periods
 $u,v \in \Z^2$.
 In Lean, `![u, v]` constructs a tuple, and `LinearIndependent` tests linear
 independence over $\Z$ (equivalent to linear independence over $\R$ for
@@ -548,10 +549,10 @@ reflections), yet admits no fully periodic tiling even via lattice isometries
 
 The ***solid body*** of a prototile $P$ (its polyomino in $\R^2$) is the union
 of the closed unit squares $p+[0,1]^2$ for $p \in P$.  In particular,
-if $P$ is centrally symmetric about $c/2$, its solid body is centrally
+if $P$ is centrally symmetric about $c/2$, then its solid body is centrally
 symmetric about $(c+(1,1))/2$.
-We use Mathlib's `EuclideanSpace` for $\R^2$, writing `x 0` and `x 1` for
-the two coordinates of $x$.
+We use Mathlib's `EuclideanSpace` for $\R^2$, writing `q 0` and `q 1` for
+the two coordinates of a point $q \in \R^2$.
 
 \leanquote: RealPoint, Solid
 
@@ -570,8 +571,8 @@ The following definitions of `RealPlacements`, `IsRealTiling`, and `RealTiles`
 directly parallel the $\Z^2$ definitions in @sec:lean-tiling-z2, replacing
 lattice points with `Solid P` and requiring unique coverage *almost everywhere*
 with respect to Lebesgue measure (so copies may share edges and vertices).
-In Lean, $\forall^{\mathrm{m}} x\,\partial\,\texttt{MeasureTheory.volume}$
-quantifies over almost every $x$ with respect to Lebesgue measure.
+In Lean, $\forall^{\mathrm{m}} p\,\partial\,\texttt{MeasureTheory.volume}$
+quantifies over almost every $p$ with respect to Lebesgue measure.
 
 \leanquote: RealPlacements, IsRealTiling, RealTiles
 
