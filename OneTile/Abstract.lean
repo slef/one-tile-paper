@@ -67,16 +67,16 @@ def latticeRigidMotions : Set (Point → Point) :=
 def latticeIsometries : Set (Point → Point) :=
   latticeRigidMotions ∪ {mirror ∘ f | f ∈ latticeRigidMotions}
 
-/-- All placements of `P` obtainable via motions in `motions`. -/
+/-- All placements (tiles, as subsets of `ℤ²`) of `P` via motions in `motions`. -/
 def Placements (P : Prototile) (motions : Set (Point → Point)) : Set (Set Point) :=
   {{f p | p ∈ P} | f ∈ motions}
 
-/-- A tiling of `ℤ²` is a set `T` of tiles (subsets of `ℤ²`) that partition
-`ℤ²`: every point `z ∈ ℤ²` belongs to a unique tile `A ∈ T`. -/
+/-- A tiling of `ℤ²` is a set `T` of tiles that partition `ℤ²`: every point
+`z ∈ ℤ²` belongs to a unique tile `A ∈ T`. -/
 def IsTiling (T : Set (Set Point)) : Prop :=
   ∀ z : Point, ∃! A ∈ T, z ∈ A
 
-/-- `P` tiles `ℤ²` using motions from `motions`. -/
+/-- Prototile `P` tiles `ℤ²` using motions from `motions`. -/
 def Tiles (P : Prototile) (motions : Set (Point → Point)) : Prop :=
   ∃ T ⊆ Placements P motions, IsTiling T
 
@@ -163,12 +163,12 @@ lattice rigid motion. -/
 def realLatticeRigidMotions : Set Motion :=
   {f | ∃ g ∈ latticeRigidMotions, ∀ p, f (embed p) = embed (g p)}
 
-/-- All placements of `Solid P` obtainable via motions in `motions`. -/
+/-- All placements (tiles, as subsets of `ℝ²`) of `Solid P` via `motions`. -/
 def RealPlacements (P : Prototile) (motions : Set Motion) : Set (Set RealPoint) :=
   {{f x | x ∈ Solid P} | f ∈ motions}
 
-/-- A tiling of `ℝ²` is a set `T` of tiles (subsets of `ℝ²`) such that
-Lebesgue-almost every point `x ∈ ℝ²` belongs to a unique tile `A ∈ T`. -/
+/-- A tiling of `ℝ²` is a set `T` of tiles such that Lebesgue-almost every
+point `x ∈ ℝ²` belongs to a unique tile `A ∈ T`. -/
 def IsRealTiling (T : Set (Set RealPoint)) : Prop :=
   ∀ᵐ x ∂MeasureTheory.volume, ∃! A ∈ T, x ∈ A
 

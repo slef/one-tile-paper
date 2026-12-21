@@ -128,8 +128,9 @@
     \draw[fill=figpurple!30,draw=figpurple!65!black,line width=0.45pt,line join=round]
       (0,0.28) -- (0.32,1.35) -- (1.43,1.05) -- (1,0.58)
       -- (1.28,0) -- (0.48,0.12) -- cycle;}}
+\providecommand{\leanrev}{main} % set to a commit hash when arXiving
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
-  sourceurl=https://github.com/slef/one-tile-paper/blob/main/,
+  sourceurl=https://github.com/slef/one-tile-paper/blob/\leanrev/,
   logo=lean,aboveskip=0pt,belowskip=0pt}
 \newcommand{\leanlogo}{\thinspace\raisebox{-0.15ex}{\includegraphics[height=1.5ex]{leanquote-logo.pdf}}}
 \newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{docblue!80!black}{\leanquoteref{#2}}}}
@@ -179,7 +180,7 @@
   results, historical context, proof ideas, and formal theorem statements.
   We have formalized and verified the undecidability proof in Lean~4 (@sec:lean).
   See @sec:ai for details of our approach, and
-  [the repository](https://github.com/slef/one-tile-paper)
+  [the repository](https://github.com/slef/one-tile-paper) [[OneTileRepo]]
   for the complete Lean code and the companion *AI half*
   ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf),
   source [`slop.texlish`](https://github.com/slef/one-tile-paper/blob/main/slop.texlish))
@@ -421,25 +422,38 @@ or for 2--4 connected polyominoes with translations alone).
 
 # Formal Verification in Lean @=sec:lean
 
-Before describing the reduction in @sec:overview, we give the precise
-statements proved in Lean~4 (full source in
-[the repository](https://github.com/slef/one-tile-paper)).  To check what
-Lean has proved, it suffices to read the definitions and theorem statements
-in [`OneTile/Abstract.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/Abstract.lean).
-We use [leanquote](https://github.com/slef/leanquote)
-to typeset them directly from this file.  Each of the seven proofs
-(omitted below) applies a theorem in
-[`OneTile/AbstractBridge.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/AbstractBridge.lean)
-relating these definitions to those used in the reduction.
-
-In particular, none of the statements depend on how we formalized the
-tromino tiling problem.  They use Mathlib's definitions of computability,
-Euclidean space, isometries, and Lebesgue measure, and the definitions of
-co-RE-hardness and co-RE-completeness in `LeanWang.CoRE`.
-Lean checks the proofs, and
+Instead of giving a traditional proof in prose, we prove @thm:undecidability
+and @cor:aperiodic via a computer-checkable formalization in the Lean~4 proof
+assistant (full source in
+[the repository](https://github.com/slef/one-tile-paper) [[OneTileRepo]]).
+The proof is long and technical, so the key point is that a reader does not
+need to read the proof---or even most of the definitions---to trust the
+results: Lean verifies that all proofs are valid, and
 [`Audit.lean`](https://github.com/slef/one-tile-paper/blob/main/Audit.lean)
-checks that they use only
-the three standard axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+checks that they contain no `sorry` and rely only on Lean's three standard
+axioms (`propext`, `Classical.choice`, and `Quot.sound`).
+
+To trust the results, however, we still need to verify that our formal
+statements accurately express the mathematical claims of this paper.
+To make this easy, we isolate all needed definitions and theorem statements in
+a single self-contained file,
+[`OneTile/Abstract.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/Abstract.lean),
+and walk through them below, typeset directly from that file using
+[leanquote](https://github.com/slef/leanquote) [[leanquote]].
+Each of the ten proofs (omitted below) simply invokes a theorem in
+[`OneTile/AbstractBridge.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/AbstractBridge.lean),
+which connects these concise statements to the full reduction and need not be
+checked by a human.
+We present these formal statements first and then give a high-level overview of
+the reduction in @sec:overview.
+[`Audit.lean`](https://github.com/slef/one-tile-paper/blob/main/Audit.lean)
+also confirms that none of the public definitions or theorem statements depend
+on how we formalized the reduction or periodic tromino completion: aside from
+[`OneTile/AbstractBridge.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/AbstractBridge.lean),
+[`OneTile/Abstract.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/Abstract.lean)
+imports only standard Mathlib modules (computability, Euclidean space, affine
+isometries, and Lebesgue measure) together with the definitions of
+co-RE-hardness and co-RE-completeness in `LeanWang.CoRE` [[LeanWang]]:
 
 \leanquote[imports]{}
 
@@ -468,12 +482,12 @@ then $f$).
 
 \leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
-A ***tiling*** of $\Z^2$ is a set $T$ of tiles (subsets $A \subseteq \Z^2$)
-that partition $\Z^2$, i.e., each point $z \in \Z^2$ belongs to a unique
-$A \in T$.
-Given a prototile $P$ and a set of allowed motions, the ***placements*** of $P$
-are the sets $f(P) = \{f(p) : p \in P\}$ for allowed motions $f$.
-$P$ ***tiles*** $\Z^2$ via those motions if there is a tiling $T$ whose tiles
+Representing a ***tile*** as a subset $A \subseteq \Z^2$, the
+***placements*** of a prototile $P$ under a set of allowed motions are the
+tiles $f(P) = \{f(p) : p \in P\}$ for allowed motions $f$.
+A ***tiling*** of $\Z^2$ is a set $T$ of tiles that partition $\Z^2$, i.e.,
+each point $z \in \Z^2$ belongs to a unique $A \in T$.
+Prototile $P$ ***tiles*** $\Z^2$ if there is a tiling $T$ whose tiles
 are all placements of $P$.
 
 \leanquote: Placements, IsTiling, Tiles
@@ -1295,7 +1309,7 @@ an explanation of the problem and its history (@sec:intro),
 the precise formalization of the theorem statements (@sec:lean),
 and the main intuition behind the reduction (@sec:overview).
 The rigor of the proof comes from the Lean~4 formalization (in
-[the repository](https://github.com/slef/one-tile-paper)) rather than
+[the repository](https://github.com/slef/one-tile-paper) [[OneTileRepo]]) rather than
 from the text.
 
 The companion *AI half* ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf),
