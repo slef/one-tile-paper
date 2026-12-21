@@ -1384,8 +1384,8 @@ and for providing an inspiring atmosphere.
 We used [Texlish](https://texlish.org/) [[Texlish]] to typeset this paper
 and [leanquote](https://github.com/slef/leanquote) [[leanquote]] to include
 the Lean statements directly from the source files.
+We used the LLMs GPT 6.3 Astra and Gemini Neon.
 \leanquotetrademark
-% TODO: List LLM models used.
 
 \AddToHook:
   - cmd/thebibliography/after
