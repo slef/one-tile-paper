@@ -68,7 +68,7 @@
 \newcommand{\F}{\mathbb F}
 \newcommand{\calT}{\mathcal T}
 \newcommand{\one}{\mathbf 1}
-\providecommand{\leanrev}{main} % set to a commit hash when arXiving
+\providecommand{\leanrev}{66d546be38187d93dcf249a60e308701e4da8eff} % pinned to main commit for arXiv
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
   sourceurl=https://github.com/slef/one-tile-paper/blob/\leanrev/,
   logo=lean,aboveskip=0pt,belowskip=0pt}

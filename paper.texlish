@@ -129,7 +129,7 @@
     \draw[fill=figpurple!30,draw=figpurple!65!black,line width=0.45pt,line join=round]
       (0,0.28) -- (0.32,1.35) -- (1.43,1.05) -- (1,0.58)
       -- (1.28,0) -- (0.48,0.12) -- cycle;}}
-\providecommand{\leanrev}{main} % set to a commit hash when arXiving
+\providecommand{\leanrev}{66d546be38187d93dcf249a60e308701e4da8eff} % pinned to main commit for arXiv
 \leanquotesetup{file=OneTile/Abstract.lean,proof=false,breakable=false,
   sourceurl=https://github.com/slef/one-tile-paper/blob/\leanrev/,
   logo=lean,aboveskip=0pt,belowskip=0pt}
