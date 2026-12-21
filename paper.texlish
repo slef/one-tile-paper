@@ -382,11 +382,11 @@ we replace each lattice point of the resulting prototile by a polyomino
 with four keys that force a common grid and handedness even under arbitrary
 Euclidean motions.  See @sec:overview for details.
 
-If every tileable prototile admitted a ***fully periodic*** tiling
-(invariant under two linearly independent translations), we could decide
-tileability by searching in parallel for a tiling of a finite torus and
-an uncoverable finite box.  @thm:undecidability proves this is not the
-case.  Therefore we obtain:
+If every tileable prototile produced by our reduction admitted a ***fully
+periodic*** tiling (invariant under two linearly independent translations), we
+could decide tileability by searching in parallel for a tiling of a finite
+torus and an uncoverable finite box.  @thm:undecidability proves this is not
+the case.  Therefore we obtain:
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected polyomino that tiles
@@ -582,9 +582,9 @@ symmetric polyomino tiles $\R^2$ is co-RE-hard (`LeanWang.CoREHard`, from
 \enlargethispage{\baselineskip}
 This proves the co-RE-hardness and undecidability assertions of
 @thm:undecidability for $\R^2$.  The arguments for co-RE membership
-when the set of motions is closed under arbitrary translations
-(@sec:intro) and for the Euclidean version of @cor:aperiodic
-(@sec:overview) are outside the Lean formalization.
+when the set of motions is closed under arbitrary translations and for
+the Euclidean version of @cor:aperiodic (@sec:intro) are outside the
+Lean formalization.
 
 # Proof Overview @=sec:overview
 
@@ -610,10 +610,16 @@ We prove @thm:undecidability via three computable reductions, as summarized in
    $\Z^2$ to arbitrary Euclidean motions (including continuous rotations and
    reflections) on $\R^2$ (@sec:euclidean).
 
-Each reduction preserves solvability in both directions and preserves full
-periodicity in the reverse direction, yielding @cor:aperiodic when applied to a
-periodic preplacement that admits a completion but no fully periodic completion
-\cite[Corollary~5.8]{Trominoes}.
+Each reduction preserves solvability in both directions.
+% and preserves full periodicity in the reverse direction, yielding @cor:aperiodic
+% when applied to a periodic preplacement that admits a completion but no fully
+% periodic completion \cite[Corollary~5.8]{Trominoes}.
+
+In this section, we give the high-level intuition and illustrate the main ideas on
+simplified examples.  For full technical details and proofs, see the companion
+AI half ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf)) and
+the internal Lean~4 proof modules (linked in the footnotes below, beyond the
+public abstract statements of @sec:lean).
 
 : figure[!htbp]
   \centering
@@ -752,10 +758,10 @@ A completion need not have the same periods as the preplacement.
 For example, the preplacement in @fig:parity has period $4$ in each
 coordinate.  A completion with those periods would partition the $10$
 uncovered cells in each $4\times4$ period into triples, which is impossible
-because $10$ is not divisible by $3$.  The completion shown
-repeats every $12$ columns and $4$ rows.  Some periodic preplacements
-admit completions but no fully periodic completion
-\cite[Corollary~5.8]{Trominoes}.
+because $10$ is not divisible by $3$; the completion shown
+repeats every $12$ columns and $4$ rows.
+% Some periodic preplacements admit completions but no fully periodic completion
+% \cite[Corollary~5.8]{Trominoes}.
 
 ## Simultaneous Tiling @=sec:simultaneous
 
@@ -821,7 +827,7 @@ in $\Z^2$, where the positive integer $d$ is its ***spacing*** (@fig:spacing).
     family of nonempty test tiles.  See \leanstep{Effective}{Numerical.Feasible}
     for the two conditions on $E_0$.
 
-@fig:simultaneous shows an example, where $M=4$, $d=2$,
+@fig:simultaneous introduces a running example, where $M=4$, $d=2$,
 $T_1=\{(0,0),(1,0)\}$, $T_2=\{(0,0),(0,1)\}$, and $\calT=\{\pm T_1,\pm T_2\}$.
 Color the torus as a checkerboard and let $E_0$ consist of the eight
 black squares.  Pairing each black square with its right neighbor gives a tiling
@@ -905,7 +911,7 @@ tiles $E$.
     Each colored line joins three points of $E$ to form a spaced tromino.
   @=fig:simultaneous
 
-Because $(\Z/M\Z)^2$ is finite, we can in general enumerate all subsets
+In general, because $(\Z/M\Z)^2$ is finite, we can enumerate all subsets
 $E_0\subseteq(\Z/M\Z)^2$
 that pass every test in $\calT$.  The difficulty is Condition~2: by
 @thm:completion and the following reduction, it is undecidable whether any
@@ -915,26 +921,25 @@ spacing $d$.
 : lemma[Encoding the preplacement] @=lem:simultaneous
   Given a periodic preplacement of trominoes, we can compute an instance of
   simultaneous tiling that has a solution if and only if the preplacement
-  can be completed.  A solution with a fully periodic tiling of $E$ yields a
-  fully periodic completion.[^simultaneous]
+  can be completed.[^simultaneous]
+  % A solution with a fully periodic tiling of $E$ yields a fully periodic
+  % completion.
   [^simultaneous]:
-    \leanlogo{} See \leanstep{MaskReduction}{Mask.source_reduction} for the
-    reduction and \leanstep{Layers}{Layer.periodic_read} for the periodicity assertion.
+    \leanlogo{} See \leanstep{MaskReduction}{Mask.source_reduction}.
+    % For the periodicity assertion, see \leanstep{Layers}{Layer.periodic_read}.
 
-To give some intuition for how the proof works, we color the preplaced
-cells black and the remaining cells white.  Using the preplaced
-trominoes on the black cells and the added trominoes on the white
-cells, any completion gives a tiling of $\Z^2$ by ***monochromatic***
-trominoes (each covering three cells of the same color).  Conversely, given
-any monochromatic tromino tiling, replacing its black trominoes by the
-preplaced ones yields a completion.  To encode this coloring $c$ by a
-set $E_c$ of points, we double both
-coordinates and shift each black point one unit to the right (@fig:shift).
-Thus a white cell $(x,y)$ contributes $(2x,2y)$ to $E_c$, and a black
-cell $(x,y)$ contributes $(2x+1,2y)$.  Each monochromatic tromino becomes
-a tromino of spacing $2$.  Conversely, the three points of any tromino of
-spacing $2$ in $E_c$ have the same first coordinate modulo $2$, so
-undoing the shift and scaling gives a monochromatic tromino.
+To see the main idea on a simplified version of the encoding, consider the
+preplacement example from @fig:parity (@fig:shift).  To turn a tromino
+completion into a spaced-tromino tiling, color the preplaced cells black and
+the remaining cells white; using the preplaced trominoes on the black cells
+and the added trominoes on the white cells, any completion gives a tiling of
+$\Z^2$ by ***monochromatic*** trominoes (each covering three cells of the same
+color).  We encode this 2-coloring $c$ as a periodic point set $E_c\subseteq\Z^2$ by
+doubling both coordinates and using the parity of the first coordinate to
+record the color: a white cell $(x,y)$ contributes $(2x,2y)$ (even first
+coordinate) to $E_c$, and a black cell $(x,y)$ contributes $(2x+1,2y)$ (odd
+first coordinate).  Each monochromatic tromino then becomes a tromino of
+spacing $2$ in $E_c$.
 
 : figure[!htbp]
   \centering
@@ -988,16 +993,42 @@ undoing the shift and scaling gives a monochromatic tromino.
     lower left and a black cell a solid dot at the lower right.
   @=fig:shift
 
-The actual proof uses many more colors to force the positions of the
-preplaced trominoes and adapts the construction of Yang and Shen
-[[YangShen]], which builds
-on OpenAI's cyclic tiling encoding [[OpenAI2026]] (also used to prove
+To recover a tromino completion from a spaced-tromino tiling of this fixed set
+$E_c$, observe that the three points of any tromino of spacing $2$ have the
+same coordinate parities (the same residues modulo $2$), so undoing the shift
+and scaling recovers a monochromatic tromino tiling; replacing its black
+trominoes by the preplaced ones yields a completion.
+
+In the general reduction, however, $E$ is part of the solution rather than fixed
+in advance, so the main challenge in recovering a completion is ensuring that
+any $E_0$ passing the translation-invariant tests in $\calT$ encodes the
+preplacement.
+For this, the full reduction uses a much larger spacing $d$ and many additional
+colors---encoded by residue classes modulo $d$ rather than just parity---to
+record coordinates and pin down the preplaced trominoes.
+Specifically, we adapt the construction of Yang and Shen [[YangShen]], which
+builds on OpenAI's cyclic tiling encoding [[OpenAI2026]] (also used to prove
 that tiling 3D space by translates of a single polycube is undecidable
 [[DemaineLangerman2026]]).
-Yang and Shen use two translational prototiles, with different spacings for the
-horizontal and vertical trominoes.  To obtain a single prototile,
-we need the same spacing $d$ in both directions so that a quarter-turn
-takes one spaced tromino to the other.
+
+Yang and Shen use two translational prototiles, with separate cyclic factors
+($\Z/p\Z$ for $x$ and $\Z/q\Z$ for $y$) and different spacings for horizontal
+and vertical trominoes (so a horizontal step advances only $x$, and a vertical
+step advances only~$y$).
+Reducing to a single prototile with quarter-turns poses two main obstacles:
+(1)~a quarter-turn maps one spaced tromino to the other, forcing the *same* spacing
+$d$ in both directions, and (2)~packing the tests into one symmetric tile requires
+$\calT$ to be closed under quarter-turns even though the preplacement and
+coordinate constraints are directional.
+We overcome the first obstacle on a square torus $(\Z/M\Z)^2$ using 2D factors
+in which horizontal and vertical steps of the same length $d$ advance
+independent $x$- and $y$-counters while shifting an unused perpendicular
+counter.
+We overcome the second obstacle with a nonconstant "frame" variable that selects an
+orientation: each directional test is guarded so that it applies only in a
+direction along which the frame varies, allowing the frame to be constant in
+the perpendicular direction so that the $90^\circ$-rotated tests are
+automatically satisfied.
 
 ## Combining the Tests into One Prototile @=sec:combine
 
@@ -1005,23 +1036,26 @@ takes one spaced tromino to the other.
   Given an instance of simultaneous tiling, we can compute a nonempty
   finite centrally symmetric (disconnected) set $F\subset\Z^2$ that
   tiles $\Z^2$ by lattice rigid motions if and only if the instance
-  has a solution.  A fully periodic tiling by $F$ yields a solution
-  with a fully periodic tiling of $E$.[^combine]
+  has a solution.[^combine]
+  % A fully periodic tiling by $F$ yields a solution with a fully periodic
+  % tiling of $E$.
   [^combine]:
     \leanlogo{} See \leanstep{ReductionMap}{Numerical.output_comp},
     \leanstep{ReductionMap}{Numerical.output_correct}, and
     \leanstep{ReductionMap}{Numerical.output_shape} for computability,
-    tileability, and symmetry.  See \leanstep{Periodic}{Periodic.packed}
-    for the periodic case.
+    tileability, and symmetry.
+    % See \leanstep{Periodic}{Periodic.packed} for the periodic case.
 
-To perform the four domino tests of @fig:simultaneous simultaneously,
-we replace each square of the checkerboard by a $2\times2$ block and
-use a different corner for each test (@fig:replace-points).
-For $T_1$, we take the lower left cell of a block and the lower
-left cell of its right neighbor.  Rotating this pair
-about the center of the first block by $90^\circ$, $180^\circ$, and
-$270^\circ$ gives the pairs for $T_2$, $-T_1$, and $-T_2$, respectively.
-The union of the four pairs is an octomino $S$ with quarter-turn symmetry.
+To illustrate the construction on our running example from
+@fig:simultaneous, we perform all four domino tests simultaneously by replacing
+each cell of $\Z^2$ with a $2\times2$ block and dedicating each of the four
+parity classes (the four corners of the block, corresponding to coordinate
+parities modulo $2$) to a different test (@fig:replace-points).  For $T_1$, we take the
+lower-left cell of a block together with the lower-left cell of its right
+neighbor.  Rotating this pair about the center of the first block by
+$90^\circ$, $180^\circ$, and $270^\circ$ gives the pairs for $T_2$, $-T_1$, and
+$-T_2$, respectively.  The union of these four pairs is an octomino $S$ with
+quarter-turn symmetry.
 
 : figure[!htbp]
   \centering
@@ -1084,48 +1118,62 @@ The union of the four pairs is an octomino $S$ with quarter-turn symmetry.
     to black squares.  Three copies of $S$ form $F$.
   @=fig:replace-points
 
-Given a candidate $E_0$ with periodic extension $E$, place a copy of $S$
-at each point of $2E$.  Looking only at the lower left cell of each
-block, we recover the placement of a horizontal domino $T_1$ at each
-point of $E$.  Thus the purple pairs cover these cells exactly once if
-and only if $E_0$ passes the test for $T_1$.  The other three corners
-give the other three tests, all with the same translations because the
-four pairs move together.  Hence the copies of $S$ tile $\Z^2$ if and
-only if $E_0$ passes all four tests.
+In this example, to turn a solution $E_0\subseteq(\Z/4\Z)^2$ (with periodic
+extension $E$) into a tiling by a single prototile, place a copy of $S$ at
+each point of $2E$ (middle panel of @fig:replace-points).  Because all shifts
+in $2E$ are even in both coordinates, the four tests stay segregated by parity:
+looking only at the lower-left cell of each $2\times2$ block recovers a
+horizontal domino $T_1$ at each point of $E$, so the purple pairs cover those
+cells exactly once because $E_0$ passes the test for $T_1$.
+Similarly, because $E_0$ passes the tests for $T_2$, $-T_1$, and $-T_2$, the
+other three colored pairs cover the other three corners of every block exactly
+once; hence $2E\oplus S$ tiles $\Z^2$.  Finally, each horizontal tromino of
+spacing $2$ in the tiling of $E$ (@fig:simultaneous) groups three copies of $S$
+spaced $4$ apart into a copy of the single prototile $F=4\,\tromH\oplus S$
+(right panel of @fig:replace-points), while each vertical tromino groups three
+copies of $S$ into a quarter-turn of $F$.
 
-In the checkerboard tiling of @fig:simultaneous, each horizontal tromino
-of spacing $2$ groups three copies of $S$ spaced $4$ apart into a copy
-of $F$.  Each vertical tromino gives a quarter-turn of $F$.
-
-In general, we unroll the $M\times M$ torus onto $\Z^2$.  For each test
-tile $T$, we choose one representative in $\Z^2$ of each point of $T$.
-Then $E_0$ passes the test if and only if copies of the resulting tile
-placed at the points of $E$ tile $\Z^2$.  To force $E$ to repeat every
-$M$ rows and columns, we also test two variants in which we shift one
-point by $(M,0)$ or $(0,M)$.  Over all copies, this point covers a
-translate of $E$.  As the other points still cover the same cells,
-this translate of $E$ must be unchanged by either shift.
-
-We partition the $m^2$ residue classes modulo a large even integer $m$
-among these test tiles, assigning several classes to each tile.  In each
-class we place a copy of the assigned tile scaled by $m$, arranging the
-copies so that their union $S$ has quarter-turn symmetry.
-As in the example, the copies of $S$ at $mE$ tile $\Z^2$ if and only
-if the same set $E$ of translations works for every test tile.
-The trominoes of spacing $d$ in $E$ group these copies into translates and
-quarter-turns of
+More generally, for an arbitrary simultaneous tiling instance, we unroll the
+$M\times M$ torus onto $\Z^2$ by choosing one representative in $\Z^2$ for each
+point of each test tile $T\in\calT$ (plus shifted variants described below).  Generalizing the four parity classes ($2\times2$ blocks) of our running
+example, we choose a large even integer $m$ and partition the $m^2$ residue
+classes of $\Z^2/m\Z^2$ among all these lifted test tiles and their
+quarter-turns.  In
+each class we place a copy of its assigned tile scaled by $m$, arranged so that
+their union $S$ has quarter-turn symmetry (possible because $\calT$ is closed
+under quarter-turns), with the representatives spread far enough apart that
+the three copies of $S$ spaced $md$ apart are disjoint and $F$ is disconnected.
+Just as in the running example, any solution $E_0$ with periodic extension $E$
+yields a tiling $mE\oplus S$ of $\Z^2$, and the trominoes of spacing $d$ in $E$
+group these copies of $S$ into translates and quarter-turns of the single
+centrally symmetric prototile
 $$
  F=md\,\tromH\oplus S=(S-(md,0))\sqcup S\sqcup(S+(md,0)),
 $$
 where $\sqcup$ denotes disjoint union.
 
-Conversely, we choose the residue-class subsets assigned to the tests to
-satisfy a local overlap condition (proved to exist probabilistically and found
-by exhaustive search).  In any tiling of $\Z^2$ by lattice rigid motions of
-$F$, this overlap condition forces arbitrarily large regions to align on a
-common $m\Z^2$ grid; passing to a limit (or directly, when the tiling is fully
-periodic) yields a tiling aligned to $m\Z^2$, from which we read off $E_0$ and
-a spaced-tromino tiling of $E$.
+To extract a simultaneous-tiling solution from an *arbitrary* tiling of $\Z^2$
+by lattice rigid motions of $F$, two challenges arise that did not appear in
+our running example:
+1. **Grid alignment:** Using a single residue class per test does not prevent
+   copies of $F$ from shifting off the $m\Z^2$ grid.  We therefore assign
+   *several* residue classes to each lifted test tile so that $S$ satisfies a
+   local overlap condition (proved to exist probabilistically and found by
+   exhaustive search).  This forces
+   arbitrarily large regions of any tiling by $F$ to align on a common $m\Z^2$
+   grid; passing to a limit
+   % (or directly, when the tiling is fully periodic)
+   yields an $m\Z^2$-aligned tiling, from which we
+   read off a translation set $E\subseteq\Z^2$ tiled by spaced trominoes and
+   passing every lifted test tile.
+2. **$M$-periodicity:** Whereas the four domino tests of our running example
+   automatically forced $E$ to be periodic, general lifted test tiles on $\Z^2$
+   need not force $E$ to repeat every $M$ rows and columns.  We therefore also
+   include two variants of each lifted tile with a single point $v$ shifted to
+   $v+(M,0)$ or $v+(0,M)$.  Because the remaining points cover the same cells
+   in all three variants, the uncovered cells must match:
+   $E+v=E+v+(M,0)=E+v+(0,M)$, forcing $E$ to be $M$-periodic (and defining
+   $E_0=E\bmod M$).
 
 ## Tiling the Euclidean Plane @=sec:euclidean
 
@@ -1200,22 +1248,23 @@ solid bodies, on $\R^2$.
       (30,22) -- (38,22) -- (38,18) -- (35,18) -- (35,21) -- (30,21);
 
     % Subtle labels
-    \node[font=\normalsize, text=figpurple!85!black] at (15,15) {$B$};
     \node[font=\footnotesize, text=figorange!85!black, above=2pt] at (10,38)
-      {key $30n_0 + D_0$};
+      {key};
     \node[font=\footnotesize, text=figpurple!85!black, below=2pt] at (10,0)
-      {recess $D_0$};
-  \caption: The four-key tile $T$.  Translating the four white pieces
-    of the $30\times30$ square to the opposite sides gives the orange
-    keys.  Together with $B$ they form a fundamental domain for $30\Z^2$.
+      {recess};
+  \caption: The four-key tile $T$.  Translating the four white recesses
+    of the $30\times30$ square to the opposite sides gives the four orange
+    keys, forming a fundamental domain for $30\Z^2$.
   @=fig:chiral-gadget
 
-Conversely, in any tiling of $\R^2$ by the solid body of $P(F)$ under
-arbitrary Euclidean motions, the asymmetric keys and recesses of $T$ can match
-only without reflection, locking all copies of $T$ onto a common rotated and
-translated $30\Z^2$ grid with the same chirality.  Undoing this single global
+To recover a tiling of $\Z^2$ by $F$ from any tiling of $\R^2$ by the solid
+body of $P(F)$ under arbitrary Euclidean motions, we use that the asymmetric
+keys and recesses of $T$ can match only without reflection, locking all copies
+of $T$ onto a common rotated and translated $30\Z^2$ grid with the same
+chirality.  Undoing this single global
 isometry and scaling the grid down by $30$ recovers a tiling of $\Z^2$ by $F$
-via lattice rigid motions (and scales any translation periods down by $30$).
+via lattice rigid motions.
+% (and scales any translation periods down by $30$).
 
 # Hybrid Human/AI Paper @=sec:ai
 

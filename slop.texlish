@@ -142,14 +142,24 @@
   quarter-turns, i.e.,
   $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}\subseteq\mathcal{M}$, is
   co-RE-hard, and hence undecidable. In all cases the prototile can be taken
-  centrally symmetric (and disconnected).
+  centrally symmetric (and disconnected).[^lean-main]
+  [^lean-main]:
+    \leanlogo{} See \leanstep{Abstract}{tiling_coRE_complete},
+    \leanstep{Abstract}{tiling_undecidable},
+    \leanstep{Abstract}{central_tiling_coRE_complete},
+    \leanstep{Abstract}{central_tiling_undecidable},
+    \leanstep{Abstract}{real_tiling_coRE_hard}, and
+    \leanstep{Abstract}{real_tiling_undecidable} in `OneTile/Abstract.lean`.
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected finite subset
   $F\subset\Z^2$ that tiles $\Z^2$ (and whose polyomino $\Pi(F)$ tiles
   $\RR^2$) by lattice translates and quarter-turns, yet admits no fully
   periodic tiling of $\Z^2$ or $\RR^2$ even under arbitrary Euclidean motions
-  (including reflections).
+  (including reflections).[^lean-aperiodic]
+  [^lean-aperiodic]:
+    \leanlogo{} See \leanstep{Abstract}{aperiodic_tile} for the $\Z^2$ statement
+    (even with lattice reflections).
 
 Throughout, $J(x,y)=(-y,x)$ denotes the counterclockwise quarter-turn of $\Z^2$
 (or $\RR^2$), and a prototile need not be connected. In an abelian group $G$,
@@ -190,7 +200,11 @@ as summarized in @fig:overview:
 Each reduction preserves solvability in both directions and preserves full
 periodicity in the reverse direction, yielding @cor:aperiodic when applied to a
 periodic preplacement that admits a completion but no fully periodic completion
-\cite[Corollary~5.8]{Trominoes}.
+\cite[Corollary~5.8]{Trominoes}.  Alternatively, @cor:aperiodic also follows
+directly from undecidability (without using \cite[Corollary~5.8]{Trominoes} or
+tracking periods through the reductions), by a standard parallel search over
+finite-torus tilings and uncoverable finite boxes (see the end of
+@sec:euclidean).
 
 : figure[!htbp]
   \centering
@@ -787,126 +801,124 @@ We define the analogous markings for rows using another such prime $q$.
     columns, and \leanstep{MaskReduction}{Mask.reduction} for the
     passage from constraints to tests.
 
-\paragraph{Proof sketch.}
-In @sec:planes we constructed $E$ from given colorings.  To recover
-the colorings from $E$, we require that, for each plane $i$ and cell
-$z$, exactly one of the points $dz+a_{i,b}$ for $b\in C_i$ belongs to
-$E$.  The corresponding $b$ gives the color of $z$ on plane $i$.
+: proof[Proof sketch]
+  In @sec:planes we constructed $E$ from given colorings.  To recover
+  the colorings from $E$, we require that, for each plane $i$ and cell
+  $z$, exactly one of the points $dz+a_{i,b}$ for $b\in C_i$ belongs to
+  $E$.  The corresponding $b$ gives the color of $z$ on plane $i$.
 
-We use the Chinese Remainder Theorem to view $G$ as a product of squares
-$(\Z/k\Z)^2$ of pairwise coprime side lengths, including $N,p^2,q^2$.
-We choose the coordinates so that a step of length $d$ advances the
-cell by one in the corresponding direction and preserves its plane and
-color indices.  The first test requires one point in each translate of
-a product of intervals, generalizing the choice of one point per
-$2\times2$ block in the left panel of @fig:planes.  The sliding windows
-in @sec:windows let us read the labels modulo $p$ and $q$ from the
-high digits of the two position squares using the same spacing $d$.
+  We use the Chinese Remainder Theorem to view $G$ as a product of squares
+  $(\Z/k\Z)^2$ of pairwise coprime side lengths, including $N,p^2,q^2$.
+  We choose the coordinates so that a step of length $d$ advances the
+  cell by one in the corresponding direction and preserves its plane and
+  color indices.  The first test requires one point in each translate of
+  a product of intervals, generalizing the choice of one point per
+  $2\times2$ block in the left panel of @fig:planes.  The sliding windows
+  in @sec:windows let us read the labels modulo $p$ and $q$ from the
+  high digits of the two position squares using the same spacing $d$.
 
-\paragraph{Tests.}
-For example, suppose $G=A\times C$.  The test with tile
-$T=\{0\}\times C$ requires exactly one point of $E_0$ in each
-$\{u\}\times C$, so $E_0$ is the graph of a function $f:A\to C$.
-To force $f(u)=f(u-a)$ for all $u\in A$, we add a second test obtained
-by moving the point $(0,0)$ of $T$ to $(a,0)$.  For each $u\in A$,
-the unchanged points of $T$, translated by $E_0$, cover all
-of $\{u\}\times C$ except $(u,f(u))$.  The moved point $(a,0)$, translated by
-$(u-a,f(u-a))\in E_0$, covers $(u,f(u-a))$, so we obtain a tiling if and only
-if the desired equalities hold.  In particular, we can force a color to be
-constant along each column.
+  \paragraph{Tests.}
+  For example, suppose $G=A\times C$.  The test with tile
+  $T=\{0\}\times C$ requires exactly one point of $E_0$ in each
+  $\{u\}\times C$, so $E_0$ is the graph of a function $f:A\to C$.
+  To force $f(u)=f(u-a)$ for all $u\in A$, we add a second test obtained
+  by moving the point $(0,0)$ of $T$ to $(a,0)$.  For each $u\in A$,
+  the unchanged points of $T$, translated by $E_0$, cover all
+  of $\{u\}\times C$ except $(u,f(u))$.  The moved point $(a,0)$, translated by
+  $(u-a,f(u-a))\in E_0$, covers $(u,f(u-a))$, so we obtain a tiling if and only
+  if the desired equalities hold.  In particular, we can force a color to be
+  constant along each column.
 
-More generally, we can encode variables taking values in finite sets
-and impose arbitrary relations among their values at a cell.  The idea
-is to introduce a separate input coordinate for each possible value of
-a variable.  A coordinate is ***active*** if varying it can change the
-output $f$.  We make two copies of the variable, require at least one active
-coordinate in each copy, and forbid simultaneous activity of coordinates
-representing different values in the two copies.  Thus each copy has
-exactly one active coordinate and the two copies agree on the value.
-To implement, e.g., $z=x\land y$, we forbid each of the four incorrect
-triples of Boolean values.
+  More generally, we can encode variables taking values in finite sets
+  and impose arbitrary relations among their values at a cell.  The idea
+  is to introduce a separate input coordinate for each possible value of
+  a variable.  A coordinate is ***active*** if varying it can change the
+  output $f$.  We make two copies of the variable, require at least one active
+  coordinate in each copy, and forbid simultaneous activity of coordinates
+  representing different values in the two copies.  Thus each copy has
+  exactly one active coordinate and the two copies agree on the value.
+  To implement, e.g., $z=x\land y$, we forbid each of the four incorrect
+  triples of Boolean values.
 
-\paragraph{Copying a bit.}
-We need to copy $a_B$ from the column plane and $b_B$ from the row
-plane to the pair plane for $B$, and then copy $I_B$ to the common
-plane.  To copy a bit from one plane to another, we enforce an implication
-in each direction.  Each implication travels along a path of auxiliary
-planes.  We require activity somewhere along a line of auxiliary inputs,
-but allow it only at the source if its bit is $0$ or at the destination
-if its bit is $1$.  This rules out exactly the combination $(1,0)$
-(source bit $1$, destination bit $0$).
-In the forward direction the intermediate planes carry just the bit being
-copied, so they can reuse the tromino tiling at either endpoint.[^copybit]
+  \paragraph{Copying a bit.}
+  We need to copy $a_B$ from the column plane and $b_B$ from the row
+  plane to the pair plane for $B$, and then copy $I_B$ to the common
+  plane.  To copy a bit from one plane to another, we enforce an implication
+  in each direction.  Each implication travels along a path of auxiliary
+  planes.  We require activity somewhere along a line of auxiliary inputs,
+  but allow it only at the source if its bit is $0$ or at the destination
+  if its bit is $1$.  This rules out exactly the combination $(1,0)$
+  (source bit $1$, destination bit $0$).
+  In the forward direction the intermediate planes carry just the bit being
+  copied, so they can reuse the tromino tiling at either endpoint.[^copybit]
+  [^copybit]:
+    \leanlogo{} \leanstep{Routing}{Network.equal} and \leanstep{Routing}{Network.route}.
 
-[^copybit]:
-  \leanlogo{} \leanstep{Routing}{Network.equal} and \leanstep{Routing}{Network.route}.
+  The same idea forces $P$ to take every value.  For each $h$ modulo $p$,
+  we require an auxiliary coordinate to be active somewhere, but allow it
+  to be active only where $P=h$.  With the usual numbering we can make it
+  active at $h$ alone.  The colors on these planes depend only on the
+  column, so we can tile them by vertical trominoes.  We treat $Q$ symmetrically.
 
-The same idea forces $P$ to take every value.  For each $h$ modulo $p$,
-we require an auxiliary coordinate to be active somewhere, but allow it
-to be active only where $P=h$.  With the usual numbering we can make it
-active at $h$ alone.  The colors on these planes depend only on the
-column, so we can tile them by vertical trominoes.  We treat $Q$ symmetrically.
+  One complication is that the rotated version of a test forcing a color
+  to be constant along columns could also force it to be constant along
+  rows.  We introduce an auxiliary variable that must vary along at least
+  one of two directions interchanged by a quarter-turn.  We condition the
+  column constraint on variation along the first direction, so the rotated
+  constraint applies when there is variation along the second.  Given a
+  solution, we can rotate it to make the first constraint apply.  When
+  constructing a solution, we arrange for variation in just the first
+  direction.  Thus the tests can distinguish rows from columns without
+  specifying in advance which way the tiling is oriented.  We make this
+  choice of axes in @sec:calculus.  The activity tests themselves must
+  work in all four orientations (@sec:act), including when a quarter-turn
+  interchanges the two coordinates of a position square (@sec:posseed).
 
-One complication is that the rotated version of a test forcing a color
-to be constant along columns could also force it to be constant along
-rows.  We introduce an auxiliary variable that must vary along at least
-one of two directions interchanged by a quarter-turn.  We condition the
-column constraint on variation along the first direction, so the rotated
-constraint applies when there is variation along the second.  Given a
-solution, we can rotate it to make the first constraint apply.  When
-constructing a solution, we arrange for variation in just the first
-direction.  Thus the tests can distinguish rows from columns without
-specifying in advance which way the tiling is oriented.  We make this
-choice of axes in @sec:calculus.  The activity tests themselves must
-work in all four orientations (@sec:act), including when a quarter-turn
-interchanges the two coordinates of a position square (@sec:posseed).
+  \paragraph{Runs of columns.}
+  For each marking of the columns, we use a separate plane to record
+  which columns are marked.  Suppose the marked columns
+  include a maximal run of length one or two.  No horizontal tromino can intersect
+  such a run, because it would cover both marked and unmarked cells.  Thus each
+  column of the run must be tiled by vertical trominoes, so all cuts between
+  consecutive trominoes are congruent modulo~$3$.
 
-\paragraph{Runs of columns.}
-For each marking of the columns, we use a separate plane to record
-which columns are marked.  Suppose the marked columns
-include a maximal run of length one or two.  No horizontal tromino can intersect
-such a run, because it would cover both marked and unmarked cells.  Thus each
-column of the run must be tiled by vertical trominoes, so all cuts between
-consecutive trominoes are congruent modulo~$3$.
+  For each marked column the auxiliary tests give a plane with this
+  same marking and an additional color that varies along the column
+  with period $q$.  We use two auxiliary coordinates, each
+  required to be active somewhere along the column, but forbidden to be
+  active at the same row.  The first coordinate can affect the output
+  at one row and cannot affect it at another, so for some fixed choice of
+  inputs the outputs at these two rows differ.  Thus the color is not
+  constant along the column.  Wherever the color changes there must be a cut
+  between vertical trominoes, and by $q$-periodicity another cut $q$ cells higher,
+  contradicting $3\nmid q$ because all cuts in the column are congruent
+  modulo~$3$.
 
-For each marked column the auxiliary tests give a plane with this
-same marking and an additional color that varies along the column
-with period $q$.  We use two auxiliary coordinates, each
-required to be active somewhere along the column, but forbidden to be
-active at the same row.  The first coordinate can affect the output
-at one row and cannot affect it at another, so for some fixed choice of
-inputs the outputs at these two rows differ.  Thus the color is not
-constant along the column.  Wherever the color changes there must be a cut
-between vertical trominoes, and by $q$-periodicity another cut $q$ cells higher,
-contradicting $3\nmid q$ because all cuts in the column are congruent
-modulo~$3$.
+  Conversely, when the marked columns split into consecutive triples,
+  we can make the additional colors agree across each triple and tile
+  it horizontally.  The unmarked columns can be tiled vertically.
+  We will see in @sec:order that the usual numbering always gives such
+  triples.  The same construction with rows and columns interchanged
+  handles the row markings.
 
-Conversely, when the marked columns split into consecutive triples,
-we can make the additional colors agree across each triple and tile
-it horizontally.  The unmarked columns can be tiled vertically.
-We will see in @sec:order that the usual numbering always gives such
-triples.  The same construction with rows and columns interchanged
-handles the row markings.
-
-\paragraph{Computability.}
-In @sec:end we give an explicit choice of parameters for the tests.
-The Lean proof instead finds the tests by a finite certificate search.
-Because a tiling by spaced trominoes need not be periodic, we cannot assume that it has a
-finite description.  We therefore enumerate finite families of tests
-together with finite certificates of correctness.
-In the forward direction the certificate specifies how to tile each plane
-using the given tilings or one of the auxiliary tilings.  In the reverse
-direction there are only finitely many candidates $E_0$ passing the
-tests.  For each, the certificate tells us where to read the required
-colors, or exhibits a finite patch that cannot be covered by spaced trominoes.
-If no such tiling exists, such a patch exists by compactness.
-The construction guarantees that some certificate passes these finite
-checks, so the search terminates.[^certificate]  $\square$
-
-[^certificate]:
-  \leanlogo{} \leanstep{MaskEffective}{Mask.check_pr},
-  \leanstep{MaskTotal}{Mask.total}, and \leanstep{MaskProof}{Mask.sound}
-  give the check, existence, and correctness of a certificate.
+  \paragraph{Computability.}
+  In @sec:end we give an explicit choice of parameters for the tests.
+  The Lean proof instead finds the tests by a finite certificate search.
+  Because a tiling by spaced trominoes need not be periodic, we cannot assume that it has a
+  finite description.  We therefore enumerate finite families of tests
+  together with finite certificates of correctness.
+  In the forward direction the certificate specifies how to tile each plane
+  using the given tilings or one of the auxiliary tilings.  In the reverse
+  direction there are only finitely many candidates $E_0$ passing the
+  tests.  For each, the certificate tells us where to read the required
+  colors, or exhibits a finite patch that cannot be covered by spaced trominoes.
+  If no such tiling exists, such a patch exists by compactness.
+  The construction guarantees that some certificate passes these finite
+  checks, so the search terminates.[^certificate]
+  [^certificate]:
+    \leanlogo{} \leanstep{MaskEffective}{Mask.check_pr},
+    \leanstep{MaskTotal}{Mask.total}, and \leanstep{MaskProof}{Mask.sound}
+    give the check, existence, and correctness of a certificate.
 
 ### Forcing the Order of the Rows and Columns @=sec:order
 
@@ -926,54 +938,53 @@ determine the order of the columns, up to translation and reversal.
     \leanstep{Coordinates}{Coordinates.Axis.recover}, and
     \leanstep{Requests}{Circuit.canonical}.
 
-\paragraph{Proof.}
-Because $P$ has period $p$ and takes every value, it is a permutation modulo
-$p$.  For each $h$ modulo $p$, exactly three columns per period are
-marked by the first condition, so they must be consecutive (cyclically).
-Increasing $h$ by one slides the triple one step to the left or right,
-because the two triples share exactly two columns.  The direction
-cannot reverse, because that would repeat the previous triple (impossible for
-$p\ge7$).  Thus $P$ numbers the columns consecutively in one direction or the
-other.
+: proof
+  Because $P$ has period $p$ and takes every value, it is a permutation modulo
+  $p$.  For each $h$ modulo $p$, exactly three columns per period are
+  marked by the first condition, so they must be consecutive (cyclically).
+  Increasing $h$ by one slides the triple one step to the left or right,
+  because the two triples share exactly two columns.  The direction
+  cannot reverse, because that would repeat the previous triple (impossible for
+  $p\ge7$).  Thus $P$ numbers the columns consecutively in one direction or the
+  other.
 
-Consider a block of three columns labeled $0,1,2$ by $P$, read in this
-direction.  Only columns in such blocks can be marked by the second
-condition, and successive blocks are separated by at least $p-3\ge4$ unmarked
-columns.  Thus a block is either entirely marked or entirely unmarked.
-Choosing $t$ to be the $X$-value at the $P=0$ column of a block marks that
-column, hence the entire block, forcing its three $X$-values to be
-$t,t+1,t+2$.  Because $p$ and $N$ are coprime, every column modulo $N$
-occurs at the start of such a block.  This proves the formula for $X$.
-Conversely, with the usual numbering the first condition selects one
-triple per period and the second selects whole blocks.  $\square$
+  Consider a block of three columns labeled $0,1,2$ by $P$, read in this
+  direction.  Only columns in such blocks can be marked by the second
+  condition, and successive blocks are separated by at least $p-3\ge4$ unmarked
+  columns.  Thus a block is either entirely marked or entirely unmarked.
+  Choosing $t$ to be the $X$-value at the $P=0$ column of a block marks that
+  column, hence the entire block, forcing its three $X$-values to be
+  $t,t+1,t+2$.  Because $p$ and $N$ are coprime, every column modulo $N$
+  occurs at the start of such a block.  This proves the formula for $X$.
+  Conversely, with the usual numbering the first condition selects one
+  triple per period and the second selects whole blocks.
 
 ### Completing the First Reduction
 
-\paragraph{Proof of @lem:simultaneous.}
-Apply @lem:constraints.  In any solution, @lem:coordinates applied to
-columns and rows gives
-$$
-  X(x)=\epsilon_1 x+c_1,\qquad Y(y)=\epsilon_2 y+c_2\pmod N,
-  \qquad \epsilon_1,\epsilon_2\in\{-1,1\}.
-$$
-Thus the common plane has exactly the coloring of @lem:coloring with
-one bit per preplaced tromino, up to translating and possibly reflecting
-the grid.  Undo this change of coordinates and keep the trominoes of color
-zero (the white trominoes).  They complete the preplacement.  If the common plane
-was tiled fully periodically, taking common periods with $N\Z^2$ preserves
-full periodicity.[^decode]
+: proof[Proof of @lem:simultaneous]
+  Apply @lem:constraints.  In any solution, @lem:coordinates applied to
+  columns and rows gives
+  $$
+    X(x)=\epsilon_1 x+c_1,\qquad Y(y)=\epsilon_2 y+c_2\pmod N,
+    \qquad \epsilon_1,\epsilon_2\in\{-1,1\}.
+  $$
+  Thus the common plane has exactly the coloring of @lem:coloring with
+  one bit per preplaced tromino, up to translating and possibly reflecting
+  the grid.  Undo this change of coordinates and keep the trominoes of color
+  zero (the white trominoes).  They complete the preplacement.  If the common plane
+  was tiled fully periodically, taking common periods with $N\Z^2$ preserves
+  full periodicity.[^decode]
+  [^decode]:
+    \leanlogo{} See \leanstep{Circuit}{Circuit.Labels.decode} for recovering
+    the coloring, \leanstep{BarVertex}{BarVertex.tiling} for the pair
+    planes, and \leanstep{CircuitReduction}{Circuit.correct} for the equivalence.
 
-Conversely, given a completion, use the usual numbering.  The completion
-tiles the common plane.  On the pair plane for a horizontal tromino, partition
-each row into horizontal trominoes: the three selected consecutive columns and,
-because $3\mid N$, the remaining $N-3$ columns per period each split into
-triples, and the row bit is constant along the row.  The vertical case is
-symmetric.  We now have all the tilings required by @lem:constraints.  $\square$
-
-[^decode]:
-  \leanlogo{} See \leanstep{Circuit}{Circuit.Labels.decode} for recovering
-  the coloring, \leanstep{BarVertex}{BarVertex.tiling} for the pair
-  planes, and \leanstep{CircuitReduction}{Circuit.correct} for the equivalence.
+  Conversely, given a completion, use the usual numbering.  The completion
+  tiles the common plane.  On the pair plane for a horizontal tromino, partition
+  each row into horizontal trominoes: the three selected consecutive columns and,
+  because $3\mid N$, the remaining $N-3$ columns per period each split into
+  triples, and the row bit is constant along the row.  The vertical case is
+  symmetric.  We now have all the tilings required by @lem:constraints.
 
 ## Combining the Tests into One Prototile @=sec:combine
 
@@ -1224,7 +1235,15 @@ We seek a subset $E_0\subset G$ such that
   disconnected) and tiles $\Z^2$ by lattice translates and quarter-turns if and
   only if \eqref{eq:problem} has a solution. Moreover, any fully periodic
   tiling by translates and quarter-turns of $S\oplus mdH$ yields a solution of
-  \eqref{eq:problem} with a fully periodic bar partition.
+  \eqref{eq:problem} with a fully periodic bar partition.[^lean-combine]
+  [^lean-combine]:
+    \leanlogo{} See \leanstep{Combine}{Batch.combine} and
+    \leanstep{Periodic}{Periodic.combine} for the existence and periodic forms,
+    \leanstep{Representatives}{Orbit.exists_cover} for the equivariant
+    difference cover, and \leanstep{Search}{Certificate.search},
+    \leanstep{Emit}{Certificate.Good.correct}, and
+    \leanstep{Effective}{Numerical.correct} for the computable certificate
+    search.
 
 : proof
   First lift the quotient equations to simultaneous exact-cover equations on
@@ -1254,9 +1273,9 @@ We seek a subset $E_0\subset G$ such that
   For sets of bar centers $A,B\subset\Z^2$, define
   $e=\one_A*\one_{dH}+\one_B*\one_{dV}:\Z^2\to\Z_{\ge 0}$.
   We claim that the simultaneous equations
-  \begin{equation}\label{eq:lifted}
+  : equation
+    \label{eq:lifted}
     \one_{L_i}*e=1\qquad(\forall\,i\in I)
-  \end{equation}
   are equivalent to \eqref{eq:problem} with bar center sets $A,B$. Indeed,
   suppose \eqref{eq:lifted} holds. Since every $L_i$ is nonempty and $e\ge 0$,
   we must have $e(x)\in\{0,1\}$ for all $x\in\Z^2$, so $e=\one_E$ for a set
@@ -1276,12 +1295,12 @@ We seek a subset $E_0\subset G$ such that
   sets $W_i\subset\Z^2$ ($i\in I$) whose union $\bigsqcup_{i\in I} W_i$
   contains exactly one representative of every residue class in $\Z^2/m\Z^2$
   and satisfies
-  \begin{equation}\label{eq:Wi}
+  : equation
+    \label{eq:Wi}
     W_{Ji}=D(W_i),
     \qquad
     \bigl([-m,m]^2\cap\Z^2\bigr)\setminus m\Z^2\subset W_i-W_i
     \qquad(\forall\,i\in I).
-  \end{equation}
   To prove existence probabilistically, observe that $D(x,y)=(1-y,x)$ has
   $D^2(x,y)=(1-x,1-y)$ and $D^4=\mathrm{id}$, so $D$ acts freely on
   $(\Z/m\Z)^2$ whenever $m$ is even: any fixed point of $D$ or $D^2$ modulo $m$
@@ -1514,7 +1533,13 @@ $u-I_L$ of length $L$.
   arbitrarily. Conversely, if for every choice of auxiliary inputs there is a
   bar tiling of $\Z^2$ respecting the complete coset label (both low position
   residues and all auxiliary outputs), then $E$ admits a bar partition into
-  translates of $dH$ and $dV$.
+  translates of $dH$ and $dV$.[^lean-read]
+  [^lean-read]:
+    \leanlogo{} See \leanstep{Read}{Read.partition_iff},
+    \leanstep{Layers}{Layer.bar_iff}, and
+    \leanstep{Layers}{Layer.periodic_read}, with the eigenbasis and rotated
+    basic tests in \leanstep{Eigen}{Eigen.Data.basis} and
+    \leanstep{Stable}{Layers.position_stable}.
 
 : proof
   Fix the auxiliary inputs and the four window phases $b$. For each fixed
@@ -1545,7 +1570,7 @@ $u-I_L$ of length $L$.
 \paragraph{A useful observation about phases.}
 Suppose that for every choice of phases, a record's auxiliary output is
 independent of a given window index $h\in C_L$. Then that output is also
-independent of the corresponding phase $b$. Indeed, hold all other windows and
+independent of the corresponding phase $b$.[^lean-phase] Indeed, hold all other windows and
 inputs fixed, and consider the set $S_{\mathrm{occ}}\subset C_{L^2}$ of
 coordinates occupied by records along this coordinate. Every sliding window of
 length $L$ contains exactly one point of $S_{\mathrm{occ}}$. Comparing
@@ -1554,6 +1579,8 @@ membership in $S_{\mathrm{occ}}$ is periodic modulo $L$, so $S_{\mathrm{occ}}$
 is a single residue class modulo $L$. Any partition into windows of length $L$
 therefore selects the exact same $L$ points of $E_0$, and constancy on one
 partition already implies constancy on all phases.
+[^lean-phase]:
+  \leanlogo{} See \leanstep{Window}{Window.phase}.
 
 # Symbol calculus and an axis choice @=sec:calculus
 
@@ -1588,7 +1615,7 @@ require every channel output $c$ to depend only on $w$ and its own private
 digits $k$.
 
 \paragraph{Invariance.}
-To force an output $c$ to ignore a nonzero input shift $g$, take the union of:
+To force an output $c$ to ignore a nonzero input shift $g$,[^lean-inv] take the union of:
 (i) all offsets of $T_0$ with $\Delta c\ne 0$, and (ii) all offsets of $T_0$
 with $\Delta c=0$ shifted by $g$ (acting on windows and lifts as above). The
 two parts have disjoint $\Delta c$ values. At a fixed target, part (i) supplies
@@ -1599,6 +1626,8 @@ every window phase. Applying this along generators forces every $c$ to ignore
 all clocks and all other channels' private inputs. Because each group of
 ignored inputs here is closed under $J$, these unconditional invariance tests
 are rotation-compatible.
+[^lean-inv]:
+  \leanlogo{} See \leanstep{Channel}{Channel.invariance}.
 
 \paragraph{Exclusion.}
 A private digit of a channel is ***active*** (at fixed basic inputs $w$) if
@@ -1640,7 +1669,11 @@ unequal labels on distinct copies then forces every copy to have the same
 unique active label, called the variable's ***symbol***. By excluding tuples of
 labels across distinct variables (reading each variable from its own copy so no
 channel repeats in a cycle), we can impose arbitrary pointwise finite relations
-on ordinary symbols and forbid seed activity conditional on ordinary symbols.
+on ordinary symbols and forbid seed activity conditional on ordinary symbols.[^lean-excl]
+[^lean-excl]:
+  \leanlogo{} See \leanstep{Channel}{Channel.exclusion},
+  \leanstep{Forbidden}{Channel.projected_relation}, and
+  \leanstep{Symbol}{Symbol.singleton}.
 
 \paragraph{Choosing an axis (the frame guard).}
 To break $90^\circ$ symmetry cleanly, introduce a dedicated ***frame square***
@@ -1666,7 +1699,11 @@ rotates the low eigenbasis inputs by $J^{-1}$, and scales $c_F$ by invertible
 scalars in $C_a^\times\times C_b^\times$, preserving \eqref{eq:problem} because
 $\calT$ is closed under $J$ and the horizontal and vertical bar steps are equal.
 Hence, after rotating the solution by $J^{-1}$ if necessary, we may assume
-that $c_F$ is active along the line $f$.
+that $c_F$ is active along the line $f$.[^lean-frame]
+[^lean-frame]:
+  \leanlogo{} See \leanstep{Frame}{Frame.axis},
+  \leanstep{Frame}{Frame.exclusion}, and
+  \leanstep{Frame}{Frame.odd_inactive}.
 
 To enforce any directional exclusion cycle only in this chosen frame, we
 ***guard*** it by inserting the direction $f$ of $c_F$ into the exclusion
@@ -1781,9 +1818,9 @@ default conventions of @sec:calculus):
 2. *Auxiliary:* $\Delta v=\tau$ and $\Delta z_v=0$, with the high offset above
    $v$ free.
 3. *Position:* replace the position square's free windows by
-   \begin{equation}\label{eq:batch}
+   : equation
+     \label{eq:batch}
      \Delta U\in L\tau+I_L,\qquad \Delta W=[-\tau]_L,
-   \end{equation}
    where $[x]_L\in I_L=\{0,\ldots,L-1\}$ denotes the canonical representative
    of $x\bmod L$.
 
@@ -1797,7 +1834,13 @@ cardinality $|T_0|$.
   label is active for an ordinary channel). For a position seed, at every fixed
   value of the companion digit $k_2$ in the chosen frame, every line contains a
   point where $k_1$ is active at that fixed $k_2$ (that is, varying $k_1$ alone
-  while holding $k_2$ and all other inputs fixed changes $c$).
+  while holding $k_2$ and all other inputs fixed changes $c$).[^lean-force]
+  [^lean-force]:
+    \leanlogo{} See \leanstep{Activity}{Activity.obstruction} for the
+    parity-descent histogram obstruction, \leanstep{Clock}{Clock.activity} for
+    the sign-symmetric clock offsets, \leanstep{Ordinary}{Ordinary.live} and
+    \leanstep{OrdinaryTests}{Ordinary.decode} for ordinary channels, and
+    \leanstep{Window}{Window.active} for position seeds.
 
 : proof
   Fix window phases and all inputs outside the line (including $k_2$ in the
@@ -1867,8 +1910,13 @@ dummy invariances to apply @lem:force to position seeds.
 ## Realizing the tests @=sec:inverse
 
 We now describe the forward realization of the outputs and verify exact
-inversion of every activity test and all of its quarter-turns. Formulas below
+inversion of every activity test and all of its quarter-turns.[^lean-inverse] Formulas below
 specify the unrotated record graph being constructed.
+[^lean-inverse]:
+  \leanlogo{} See \leanstep{Slots}{Slots.shared},
+  \leanstep{Blocks}{Blocks.even_batch}, \leanstep{Blocks}{Blocks.odd_batch},
+  \leanstep{OrdinaryTests}{Ordinary.realize}, and
+  \leanstep{Seed}{Seed.disjoint}.
 
 Under any quarter-turn $J^m$, the clock component $s^a$ and output component
 $c^a$---which lie in opposite eigencoordinates of $(C_a)^2$---have their
@@ -1955,12 +2003,18 @@ $t$-line).
 For each position seed, we apply the line-seed rule of @sec:inverse to its
 first private digit $k_1$ (producing $c_1,\beta_1$) and, independently, the
 everywhere-active block rule to its second private digit $k_2$ (producing
-$c_2,\beta_2$), using the same clock $s$. Store $\beta_1,\beta_2$ in their
+$c_2,\beta_2$), using the same clock $s$.[^lean-posseed] Store $\beta_1,\beta_2$ in their
 separate high outputs (over $k_2$ and $k_1$ respectively) and set the channel
 output to
 $$
   c=c_1+c_2.
 $$
+[^lean-posseed]:
+  \leanlogo{} See \leanstep{Position}{Position.parallel_bijective},
+  \leanstep{Position}{Position.perpendicular_bijective},
+  \leanstep{PositionTests}{PositionSeed.PairData.tests_exact},
+  \leanstep{SharedPosition}{PositionSeed.left}, and
+  \leanstep{Patterns}{PositionSeed.patterns}.
 Note that both $c_1$ and $c_2$ ignore all clocks. In the position square
 $(C_{L^2})^2$, at active high index $v\in C_L$ and dummy high index
 $w'\in C_L$, store the unique record coordinates
@@ -2056,12 +2110,14 @@ private input produces different $c$-values (for instance, varying the active
 digit of one position changes its $c$-value while leaving the other constant).
 Because distinct copies use independent private digits, these choices are made
 simultaneously. @lem:read therefore supplies a bar tiling of $\Z^2$ respecting
-all ordinary symbols and all fixed seed outputs at once.
+all ordinary symbols and all fixed seed outputs at once.[^lean-sep]
+[^lean-sep]:
+  \leanlogo{} See \leanstep{Separation}{Symbol.simultaneous}.
 
 ## Addresses and comparisons
 
 Different tests require different respecting bar tilings, so we isolate them at
-distinct vertices of an address cube. To share a boolean bit across its
+distinct vertices of an address cube.[^lean-addr] To share a boolean bit across its
 occurrences at different vertices, identify local duplicates at each vertex;
 omit comparison cycles for any bit occurring at only one vertex, and for every
 bit occurring at two or more vertices, arrange its occurrences in a directed
@@ -2077,6 +2133,10 @@ $$
 Each internal vertex carries only the transmitted bit. Every edge of every path
 lies on its own distinct axis-parallel line (determined uniquely by its binary
 endpoints), and different paths have pairwise disjoint internal vertices.
+[^lean-addr]:
+  \leanlogo{} See \leanstep{Address}{Address.Links.transmit},
+  \leanstep{Comparison}{Address.Links.local_view},
+  \leanstep{Routing}{Network.equal}, and \leanstep{Routing}{Network.route}.
 
 Replace each binary axis by a fresh prime group $C_D$ ($D\equiv 1\pmod 4$),
 implemented by an eigenbasis auxiliary square $(C_{D^2})^2$ with low inputs
@@ -2123,13 +2183,17 @@ other's high offsets free.
 
 At two dedicated vertices, place ordinary coordinate pairs $(X(x),P(\xi))$ with
 values in $C_N\times C_p$ and $(Y(y),Q(\eta))$ with values in $C_N\times C_q$,
-respectively. Introduce two position seeds for $\xi$ and two position seeds for
+respectively.[^lean-coords] Introduce two position seeds for $\xi$ and two position seeds for
 $\eta$. By guarded invariance, require the two $\xi$-seed outputs $c$ to ignore
 $x$ and the two $\eta$-seed outputs $c$ to ignore $y$. Consequently, at fixed
 auxiliary inputs, the $\xi$-seed outputs along every row have period $p$, and
 the $\eta$-seed outputs along every column have period $q$. By default in the
 forward construction, take both
 position seeds active everywhere with $Z=v$.
+[^lean-coords]:
+  \leanlogo{} See \leanstep{Runs}{Runs.forced_horizontal},
+  \leanstep{Runs}{Runs.selected_triple}, \leanstep{Order}{Order.recover}, and
+  \leanstep{Coordinates}{Coordinates.Axis.recover}.
 
 \paragraph{Bijectivity of $P$ and $Q$.}
 For each $h\in C_p$, transmit the indicator bit $\mathbf{1}_{P(\xi)=h}$ to its
@@ -2239,7 +2303,11 @@ Reinserting the prescribed bars gives a valid completion of the instance. Every
 step preserves full periodicity: if the bar tiling at the common vertex is
 invariant under a full-rank period lattice $\Gamma\subset\Z^2$, then the
 decoded completion is invariant under the image of $\Gamma\cap N\Z^2$ under
-$\operatorname{diag}(\epsilon_1,\epsilon_2)$, which still has full rank.
+$\operatorname{diag}(\epsilon_1,\epsilon_2)$, which still has full rank.[^lean-rev]
+[^lean-rev]:
+  \leanlogo{} See \leanstep{Circuit}{Circuit.iff_valid},
+  \leanstep{RunCompiler}{Circuit.Layout.VertexTests.compile_full}, and
+  \leanstep{CircuitReduction}{Circuit.correct}.
 
 \paragraph{Forward implication (constructing $E_0$ and the bar partition).}
 Conversely, given a completion of the prescribed bar instance, set all
@@ -2279,34 +2347,41 @@ tiling of $\Z^2$ at every vertex:
 Each of these tilings respects the complete coset label, including both low
 position displacements in \eqref{eq:shear} and all private outputs. By the
 converse of @lem:read, $E=\pi^{-1}(E_0)$ admits a bar partition into translates
-of $dH$ and $dV$, proving \eqref{eq:problem}.
+of $dH$ and $dV$, proving \eqref{eq:problem}.[^lean-fwd]
+[^lean-fwd]:
+  \leanlogo{} See \leanstep{ForwardFinish}{Circuit.Layout.Forward.compile_circuit}.
 
-\paragraph{Effectivity and lattice conclusion.}
-All primes are chosen computably as follows, keeping all primes distinct and
-coprime to $N$, with every auxiliary prime congruent to $1\pmod 4$ (the
-position primes $p,q$ need no condition modulo $4$):
-1. Choose the small clock primes $a_1,a_2\ge 13$ for each position-seed pair
-   first, and then choose distinct primes $p,q>2a_1a_2$ with
-   $p,q\equiv 1\pmod{a_1a_2}$ (for their respective pairs). The finite set of
-   vertices and comparison links is now completely determined.
-2. For the frame square and each address axis square, choose the small clock
-   primes of its seeds and then choose a prime $D>2\prod a_j$ with
-   $D\equiv 1\pmod{4\prod a_j}$ (so $D\equiv 1\pmod 4$ and $a_j\mid D-1$).
-3. Choose the small clock primes $a\ge 13$ for all ordinary-channel copies,
-   then all remaining second clock primes $b>L$ (with $b\ge 13$) for each
-   channel's line length $L$, and finally all private digit primes $r>ab$.
+: proof[Effectivity and lattice conclusion]
+  All primes are chosen computably as follows, keeping all primes distinct and
+  coprime to $N$, with every auxiliary prime congruent to $1\pmod 4$ (the
+  position primes $p,q$ need no condition modulo $4$):
+  1. Choose the small clock primes $a_1,a_2\ge 13$ for each position-seed pair
+     first, and then choose distinct primes $p,q>2a_1a_2$ with
+     $p,q\equiv 1\pmod{a_1a_2}$ (for their respective pairs). The finite set of
+     vertices and comparison links is now completely determined.
+  2. For the frame square and each address axis square, choose the small clock
+     primes of its seeds and then choose a prime $D>2\prod a_j$ with
+     $D\equiv 1\pmod{4\prod a_j}$ (so $D\equiv 1\pmod 4$ and $a_j\mid D-1$).
+  3. Choose the small clock primes $a\ge 13$ for all ordinary-channel copies,
+     then all remaining second clock primes $b>L$ (with $b\ge 13$) for each
+     channel's line length $L$, and finally all private digit primes $r>ab$.
 
-Dirichlet's theorem on primes in arithmetic progressions guarantees that
-exhaustive search finds every prime in finite time. All finite relations and
-exclusion maps can be enumerated computably, so @lem:combine yields a
-computable many-one reduction from periodic straight-tromino completion to
-tiling $\Z^2$ by lattice translates and quarter-turns of a single centrally
-symmetric tile $F=S\oplus mdH$. Nonexistence of a tiling of $\Z^2$ is
-semidecidable by exhaustive search for an uncoverable finite box (allowing
-tiles to extend outside the box), by compactness. Applying the same reduction
-to a completable periodic preplacement with no fully periodic completion
-\cite[Corollary~5.8]{Trominoes} proves all lattice quarter-turn assertions of
-@thm:main and @cor:aperiodic. \hfill$\square$
+  Dirichlet's theorem on primes in arithmetic progressions guarantees that
+  exhaustive search finds every prime in finite time. All finite relations and
+  exclusion maps can be enumerated computably, so @lem:combine yields a
+  computable many-one reduction from periodic straight-tromino completion to
+  tiling $\Z^2$ by lattice translates and quarter-turns of a single centrally
+  symmetric tile $F=S\oplus mdH$. Nonexistence of a tiling of $\Z^2$ is
+  semidecidable by exhaustive search for an uncoverable finite box (allowing
+  tiles to extend outside the box), by compactness. Applying the same reduction
+  to a completable periodic preplacement with no fully periodic completion
+  \cite[Corollary~5.8]{Trominoes} proves all lattice quarter-turn assertions of
+  @thm:main and @cor:aperiodic.[^lean-eff]
+  [^lean-eff]:
+    \leanlogo{} See \leanstep{MaskReduction}{Mask.symmetric_reduction},
+    \leanstep{MaskReduction}{Mask.complete_of_source},
+    \leanstep{MaskReduction}{Mask.undecidable_of_source}, and
+    \leanstep{Hardness}{OneTile.source_hard}.
 
 # Allowing arbitrary Euclidean motions and reflections @=sec:euclidean
 
@@ -2348,12 +2423,11 @@ rectangular box, with $|D_0|=17$ and $|K_0|=16$. Rotating $D_0$ by powers of
 $J_{30}$ yields four recesses $D_i=J_{30}^i(D_0)$ ($i\in\{0,1,2,3\}$), with
 gates $g_i=J_{30}^i(g_0)$, chambers $K_i=J_{30}^i(K_0)=D_i\setminus\{g_i\}$, and
 inward unit normals $n_i=J^i(n_0)$:
-\begin{align*}
+: align*
   D_0&\subset[8,11]\times[0,7], & g_0&=(8,0), & n_0&=(0,1),\\
   D_1&\subset[22,29]\times[8,11], & g_1&=(29,8), & n_1&=(-1,0),\\
   D_2&\subset[18,21]\times[22,29], & g_2&=(21,29), & n_2&=(0,-1),\\
   D_3&\subset[0,7]\times[18,21], & g_3&=(0,21), & n_3&=(1,0).
-\end{align*}
 These four bounding boxes are pairwise disjoint. Define the ***body*** $B$ and
 the ***chiral four-key tile*** $T$ by
 $$
@@ -2377,7 +2451,10 @@ the four protruding keys lie in pairwise disjoint, nonadjacent bounding
 rectangles outside $Q_{30}$ (namely $[8,11]\times[30,37]$,
 $[-8,-1]\times[8,11]$, $[18,21]\times[-8,-1]$, and $[30,37]\times[18,21]$),
 each attaches to $B$ by a single edge through its translated gate, and $T$ is
-$4$-connected.
+$4$-connected.[^lean-fourkey]
+[^lean-fourkey]:
+  \leanlogo{} See \leanstep{FourKey}{FourKey.covers},
+  \leanstep{FourKey}{FourKey.lift}, and \leanstep{KeyCounts}{FourKey.counts}.
 
 ## Key recognition and chiral chamber rigidity
 
@@ -2387,7 +2464,11 @@ $4$-connected.
   $v=30 n_i+g_i$ for some $i\in\{0,1,2,3\}$ and that component is
   $30 n_i+K_i$. Moreover, if $s\in\Z^2$ and $R\in D_4$ satisfy
   $s+R(30 n_i+K_i)=K_j$, then $\det R=1$, $R=J^{j-i}$, and
-  $s+R(T)=-30 n_j+T$.
+  $s+R(T)=-30 n_j+T$.[^lean-keyrec]
+  [^lean-keyrec]:
+    \leanlogo{} Lean replaces the component classification by a kernel-checked
+    finite overlap test in \leanstep{Neck}{FourKey.checked} and
+    \leanstep{Neck}{FourKey.recognized}.
 
 : proof
   The body $B$ is covered by nine rectangles contained in $B$: the central
@@ -2438,7 +2519,10 @@ $4$-connected.
 : lemma @=lem:neck-alignment
   If an orthogonally rotated unit square fits inside a coordinate-aligned
   strip of width $1$, then its orthogonal matrix belongs to $D_4$ and its
-  center lies on the strip's centerline.
+  center lies on the strip's centerline.[^lean-neckalign]
+  [^lean-neckalign]:
+    \leanlogo{} See \leanstep{NeckMotion}{FourKey.Motion.rigidity} and
+    \leanstep{NeckAlignment}{FourKey.aligned}.
 
 : proof
   Let $r=(r_1,r_2)$ be the row of the orthogonal matrix $R$ corresponding to
@@ -2456,7 +2540,9 @@ $4$-connected.
   In any Euclidean tiling of $\RR^2$ by copies of $\Pi(T)$ containing the
   identity copy $\Pi(T)$, for every $j\in\{0,1,2,3\}$ there is a placed copy
   $A=s+R(\Pi(T))$ in the tiling with $A=-30 n_j+\Pi(T)$ and
-  $R\in\{I,J,J^2,J^3\}$ ($\det R=1$).
+  $R\in\{I,J,J^2,J^3\}$ ($\det R=1$).[^lean-localforce]
+  [^lean-localforce]:
+    \leanlogo{} See \leanstep{NeckHost}{FourKey.Motion.neighbor}.
 
 : proof
   By $J_{30}$-symmetry of $T$, it suffices to prove the case $j=0$ (recess
@@ -2526,7 +2612,10 @@ $4$-connected.
   reflections), there exists a single global Euclidean motion $r_0\in E(2)$
   such that the placed copies are exactly $\{r_0(30 z+\Pi(T)):z\in\Z^2\}$,
   and each placed copy's motion $f_z$ satisfies
-  $\operatorname{lin}(r_0^{-1}\circ f_z)\in\{I,J,J^2,J^3\}$.
+  $\operatorname{lin}(r_0^{-1}\circ f_z)\in\{I,J,J^2,J^3\}$.[^lean-rigidity]
+  [^lean-rigidity]:
+    \leanlogo{} See \leanstep{KeyGrid}{FourKey.grid} (lattice) and
+    \leanstep{RealGrid}{FourKey.Mosaic.grid} (Euclidean).
 
 : proof
   Pick any placed copy $f_0(\Pi(T))$ and set $r_0=f_0$. Applying $r_0^{-1}$
@@ -2563,7 +2652,12 @@ more than $120m\ge 240$ units.
   Then $F$ tiles $\Z^2$ by lattice translates and quarter-turns if and only if
   $\Pi(P(F))$ tiles $\RR^2$ using $\mathcal{M}$. Moreover, a fully periodic
   tiling of $\RR^2$ by $\Pi(P(F))$ using $\mathcal{M}$ yields a fully
-  periodic tiling of $\Z^2$ by lattice translates and quarter-turns of $F$.
+  periodic tiling of $\Z^2$ by lattice translates and quarter-turns of $F$.[^lean-eucred]
+  [^lean-eucred]:
+    \leanlogo{} See \leanstep{KeyReduction}{FourKey.correct} (lattice),
+    \leanstep{RealRecovery}{FourKey.recover_dense}, and
+    \leanstep{Euclidean}{FourKey.euclidean} (Euclidean existence; transfer of
+    real periods is outside the formalization).
 
 : proof
   If $\Z^2=\bigsqcup_\alpha(u_\alpha+J^{k_\alpha}(F))$ is a tiling by lattice
@@ -2633,7 +2727,10 @@ more than $120m\ge 240$ units.
   $\mathcal{M}_S$ if and only if there exists $H\in\mathcal{H}(S)$ such that $F$
   tiles $\Z^2$ using lattice translations and orientations in $H$. In
   particular, deciding whether $\Pi(F)$ tiles $\RR^2$ using $\mathcal{M}_S$ lies
-  in co-RE.
+  in co-RE.[^lean-gridsnap]
+  [^lean-gridsnap]:
+    \leanlogo{} Outside the Lean formalization (co-RE membership in Lean is
+    proved for lattice motions).
 
 : proof
   If $F$ tiles $\Z^2$ using lattice translations and orientations in
@@ -2695,21 +2792,47 @@ more than $120m\ge 240$ units.
   an uncoverable finite box $[-R,R]^2\cap\Z^2$), the union over
   $H\in\mathcal{H}(S)$ is a finite union of co-RE problems, hence lies in co-RE.
 
-\paragraph{Completing @thm:main and @cor:aperiodic.}
-Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
-\crefrange{sec:pack}{sec:end} yields a computable many-one reduction to tiling $\RR^2$ by
-$\Pi(P(F))$ for any set $\mathcal{M}$ of Euclidean motions containing
-$\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}$ (and, specializing
-$\mathcal{M}$ to lattice grid isometries, establishes the lattice reflection
-assertion in $\Z^2$), preserving central symmetry, disconnectedness, and
-nonexistence of fully periodic tilings (proving @cor:aperiodic). Combining this
-hardness with lattice compactness for $C_4\ltimes\Z^2$ and $D_4\ltimes\Z^2$ and
-with @lem:grid-snap for $\mathcal{M}_S$ ($C_4\subseteq S\subseteq O(2)$)
-(alternatively, for $SE(2)$ and $E(2)$, co-RE membership also follows from the
-general effective-compactness polynomial-constraint encoding of
-[[DemaineLangerman2026]]) completes the proofs of @thm:main and
-@cor:aperiodic.
-\hfill$\square$
+: proof[Completing @thm:main and @cor:aperiodic]
+  Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
+  \crefrange{sec:pack}{sec:end} yields a computable many-one reduction to tiling $\RR^2$ by
+  $\Pi(P(F))$ for any set $\mathcal{M}$ of Euclidean motions containing
+  $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}$ (and, specializing
+  $\mathcal{M}$ to lattice grid isometries, establishes the lattice reflection
+  assertion in $\Z^2$), preserving central symmetry, disconnectedness, and
+  nonexistence of fully periodic tilings (proving @cor:aperiodic). Combining this
+  hardness with lattice compactness for $C_4\ltimes\Z^2$ and $D_4\ltimes\Z^2$ and
+  with @lem:grid-snap for $\mathcal{M}_S$ ($C_4\subseteq S\subseteq O(2)$)
+  (alternatively, for $SE(2)$ and $E(2)$, co-RE membership also follows from the
+  general effective-compactness polynomial-constraint encoding of
+  [[DemaineLangerman2026]]) completes the proofs of @thm:main and
+  @cor:aperiodic.
+
+: proof[Alternative proof of @cor:aperiodic directly from undecidability]
+  We can also deduce @cor:aperiodic directly from the undecidability of
+  periodic tromino completion without invoking \cite[Corollary~5.8]{Trominoes} or
+  tracking periods backward through \crefrange{sec:pack}{sec:end}.  Given any
+  instance $I$ of periodic tromino completion, let $F(I)$ be the centrally
+  symmetric disconnected lattice prototile of \crefrange{sec:pack}{sec:end} and
+  $P(F(I))$ its four-key replacement.  By @thm:euclidean-reduction, any fully
+  periodic tiling of $\RR^2$ by $\Pi(P(F(I)))$ under arbitrary Euclidean motions
+  yields a fully periodic tiling of $\Z^2$ by lattice translates and
+  quarter-turns of $F(I)$, i.e., a tiling of a finite integer torus
+  $\Z^2/(\Z v_1+\Z v_2)$.  If every tileable $P(F(I))$ admitted a fully periodic
+  tiling of $\RR^2$ under arbitrary Euclidean motions, we could decide whether
+  $I$ has a completion by searching in parallel for (i) a tiling of a finite
+  integer torus by $F(I)$ using lattice translates and quarter-turns (which
+  certifies solvability) and (ii) an uncoverable finite box $[-R,R]^2\cap\Z^2$
+  for $F(I)$ under lattice translates and quarter-turns (which certifies
+  unsolvability by compactness).  Because periodic tromino completion is
+  undecidable, some instance $I$ must produce a centrally symmetric disconnected
+  polyomino $P(F(I))$ that tiles $\Z^2$ and $\RR^2$ by lattice translates and
+  quarter-turns, yet admits no fully periodic tiling of $\Z^2$ or $\RR^2$ even
+  under arbitrary Euclidean motions (including reflections).[^lean-psearch]
+  [^lean-psearch]:
+    \leanlogo{} The lattice version of this parallel-search proof is formalized
+    in \leanstep{PeriodTable}{Periodic.check_iff},
+    \leanstep{PeriodicSearch}{Periodic.doubly_re}, and
+    \leanstep{PeriodicSearch}{Periodic.central_of_circuit}.
 
 #* Scope of the finite checks
 
@@ -2736,7 +2859,7 @@ group nor the reverse implication, and do not constitute an independent
 verification of the full reduction.
 
 We use [leanquote](https://github.com/slef/leanquote) [[leanquote]] for the
-links to the Lean declarations in @sec:overview.  \leanquotetrademark
+links to the Lean declarations throughout the paper.  \leanquotetrademark
 
 \AddToHook:
   - cmd/thebibliography/after
