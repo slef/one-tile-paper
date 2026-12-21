@@ -135,8 +135,12 @@
   logo=lean,aboveskip=0pt,belowskip=0pt}
 \leanquoteaddunicode{𝒯}{\mathcal{T}}
 \newcommand{\leanlogo}{\thinspace\raisebox{-0.15ex}{\includegraphics[height=1.5ex]{leanquote-logo.pdf}}}
-\newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{docblue!80!black}{\leanquoteref{#2}}}}
-\newcommand{\leanstep}[2]{\textcolor{docblue!80!black}{\leanquoteref[file=OneTile/#1.lean]{#2}}}
+\ExplSyntaxOn
+\NewDocumentCommand{\leanident}{m}
+  {\texttt{\str_map_inline:nn {#1} {##1\str_if_eq:nnT {##1} {_} {\allowbreak}}}}
+\ExplSyntaxOff
+\newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{docblue!80!black}{\leanquoteref[text=\leanident{#2}]{#2}}}}
+\newcommand{\leanstep}[2]{\textcolor{docblue!80!black}{\leanquoteref[file=OneTile/#1.lean,text=\leanident{#2}]{#2}}}
 \numberwithin{equation}{section}
 \setlength{\emergencystretch}{2em}
 \setlist{itemsep=3pt,topsep=5pt}
@@ -949,7 +953,7 @@ tiles $E$.
 
 In general, because $(\Z/M\Z)^2$ is finite, we can enumerate all subsets
 $E_0\subseteq(\Z/M\Z)^2$
-that pass every test in $\calT$.  The difficulty is Condition~2: by
+that pass every test in~$\calT$.  The difficulty is Condition~2: by
 @thm:completion and the following reduction, it is undecidable whether any
 of the resulting periodic extensions $E$ can be tiled by $d\,\tromH$ and
 $d\,\tromV$.
@@ -1388,7 +1392,7 @@ and for providing an inspiring atmosphere.
 We used [Texlish](https://texlish.org/) [[Texlish]] to typeset this paper
 and [leanquote](https://github.com/slef/leanquote) [[leanquote]] to include
 the Lean statements directly from the source files.
-We used the LLMs GPT 6.3 Astra and Gemini Neon.
+We used the following LLM models: GPT 6.3 Astra and Gemini Neon.
 \leanquotetrademark
 
 \AddToHook:
