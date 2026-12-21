@@ -388,11 +388,12 @@ we replace each lattice point of the resulting prototile by a polyomino
 with four keys that force a common grid and handedness even under arbitrary
 Euclidean motions.  See @sec:overview for details.
 
-If every tileable prototile produced by our reduction admitted a ***fully
-periodic*** tiling (invariant under two linearly independent translations), we
-could decide tileability by searching in parallel for a tiling of a finite
-torus and an uncoverable finite box.  By @thm:undecidability, there is no
-such algorithm, so we obtain:
+If every tileable prototile admitted a ***fully periodic*** tiling (invariant
+under two linearly independent translations), we could decide tileability by
+searching in parallel for a tiling of a finite torus and an uncoverable finite
+box.  By @thm:undecidability, there is no such algorithm, even for the
+centrally symmetric prototiles produced by our reduction (where reflections and
+other Euclidean motions never help, by @lem:keys), so we obtain:
 
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected polyomino that tiles
