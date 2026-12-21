@@ -581,12 +581,12 @@ private theorem periodic_independent_of_set_tiling {s : Shape} {T : Set (Set Cel
       rw [hchosen_shift_v A 1, hA]
       simp
 
-theorem real_no_double_period {s : Shape} (hno : ¬ Periodic.Independent s)
+theorem real_no_period {s : Shape} (hno : ¬ Periodic.Independent s)
     {T : Set (Set AbsRealPoint)}
     (hTsub : T ⊆ AbsRealPlacements (FourKey.replace s) Set.univ)
     (hT : AbsIsRealTiling T) :
-    ¬ AbsRealFullyPeriodic T := by
-  rintro ⟨u, v, hli, hu, hv⟩
+    ∀ v ≠ 0, ¬ AbsIsRealPeriod T v := by
+  intro u hu_ne hu
   let pick : T → AbsMotion := fun A => Classical.choose (hTsub A.2)
   have hpick_img (A : T) : pick A '' AbsSolid (FourKey.replace s) = A.1 :=
     (Classical.choose_spec (hTsub A.2)).2
@@ -608,31 +608,13 @@ theorem real_no_double_period {s : Shape} (hno : ¬ Periodic.Independent s)
         exact (conjFrame_image (pick B) (FourKey.replace s) (psi z)).mpr hBz
       exact congrArg (fun C : T => conjFrame (pick C)) (Subtype.ext (huniq B.1 ⟨B.2, hBpsi⟩))
   have hdense : Dense (FourKey.good (FourKey.replace s) P) := MeasureTheory.Measure.dense_of_ae hgood_ae
-  have hdet : (toPlane u).1 * (toPlane v).2 - (toPlane u).2 * (toPlane v).1 ≠ 0 := by
+  have hu_plane : toPlane u ≠ 0 := by
     intro h0
-    have hcoeff (a b : ℝ) (hab : a • u + b • v = 0) : a = 0 ∧ b = 0 := by
-      have hsum : ∑ i : Fin 2, ![a, b] i • ![u, v] i = 0 := by
-        simpa [Fin.sum_univ_two] using hab
-      have hzero := Fintype.linearIndependent_iff.mp hli ![a, b] hsum
-      exact ⟨hzero 0, hzero 1⟩
-    by_cases hu0 : u 0 = 0
-    · by_cases hu1 : u 1 = 0
-      · exact one_ne_zero (hcoeff 1 0 (by ext i; fin_cases i <;> simp [hu0, hu1])).1
-      · simp [toPlane, hu0] at h0
-        rcases h0 with h1 | hv0
-        · exact hu1 h1
-        · exact hu1 (by
-            have h2 := (hcoeff (v 1) (-(u 1)) (by
-              ext i; fin_cases i
-              · simp [hu0, hv0]
-              · simp; ring)).2
-            linarith)
-    · exact hu0 (by
-        have h2 := (hcoeff (v 0) (-(u 0)) (by
-          ext i; fin_cases i
-          · simp; ring
-          · simp [toPlane] at h0 ⊢; linarith)).2
-        linarith)
+    apply hu_ne
+    ext i
+    fin_cases i
+    · exact congrArg Prod.fst h0
+    · exact congrArg Prod.snd h0
   have hframe_phi (A : T) :
       conjFrame (pick A) '' FourKey.solid (FourKey.replace s) = phi '' A.1 := by
     ext z
@@ -692,10 +674,32 @@ theorem real_no_double_period {s : Shape} (hno : ¬ Periodic.Independent s)
       · intro hC; exact ⟨C, hC, rfl⟩
     rw [hmem_phi, hmem_phi]
     exact hw (psi '' B)
-  obtain ⟨T_L, hTL_sub, hTL_tile, wu, wv, hdet_w, hwu, hwv⟩ :=
-    FourKey.recover_periodic_dense hrig hdense hdet
-      (hper_transfer u hu) (hper_transfer v hv)
-  exact hno (periodic_independent_of_set_tiling hTL_sub hTL_tile hdet_w hwu hwv)
+  obtain ⟨T_L, hTL_sub, hTL_tile, wu, hwu_ne, hwu⟩ :=
+    FourKey.recover_single_period_dense hrig hdense hu_plane (hper_transfer u hu)
+  let shapes : Finset (Finset Cell) :=
+    (Finset.range 4).image fun k => (s.map fun x => turns k x).toFinset
+  have hTL_shape : ∀ A ∈ T_L, ∃ S ∈ shapes, ∃ t : Cell, A = {p + t | p ∈ (S : Set Cell)} := by
+    intro A hA
+    obtain ⟨k, t, hk, rfl⟩ := hTL_sub A hA
+    refine ⟨(s.map fun x => turns k x).toFinset,
+      Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr hk, rfl⟩, t, ?_⟩
+    ext c
+    simp only [Set.mem_ofPred_eq, Finset.mem_coe, List.mem_toFinset, List.mem_map]
+    constructor
+    · rintro ⟨x, hx, rfl⟩; exact ⟨turns k x, ⟨x, hx, rfl⟩, add_comm _ _⟩
+    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨x, hx, add_comm _ _⟩
+  obtain ⟨T_L', hTL'_trans, hTL'_tile, wv, hdet_w, hwu', hwv'⟩ :=
+    FourKey.double_period_of_single_period hTL_shape hTL_tile hwu_ne hwu
+  have hTL'_sub : ∀ A ∈ T_L', ∃ (k : ℕ) (t : Cell), k < 4 ∧ A = {t + turns k x | x ∈ s} := by
+    intro A hA
+    obtain ⟨B, hB, t₂, rfl⟩ := hTL'_trans A hA
+    obtain ⟨k, t₁, hk, rfl⟩ := hTL_sub B hB
+    refine ⟨k, t₁ + t₂, hk, ?_⟩
+    ext c
+    constructor
+    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨x, hx, by abel⟩
+    · rintro ⟨x, hx, rfl⟩; exact ⟨t₁ + turns k x, ⟨x, hx, rfl⟩, by abel⟩
+  exact hno (periodic_independent_of_set_tiling hTL'_sub hTL'_tile hdet_w hwu' hwv')
 
 /-! ### Real lattice rigid motions and parametric Euclidean main theorems -/
 
@@ -825,10 +829,10 @@ theorem real_aperiodic_part_of_central {s : Shape}
     (htiles : OneTile.Tiles s) (hno : ¬ Periodic.Independent s) :
     AbsRealTiles (FourKey.replace s) AbsRealLatticeRigidMotions ∧
       ∀ T ⊆ AbsRealPlacements (FourKey.replace s) Set.univ,
-        AbsIsRealTiling T → ¬ AbsRealFullyPeriodic T := by
+        AbsIsRealTiling T → ∀ v ≠ 0, ¬ AbsIsRealPeriod T v := by
   refine ⟨(realTiles_iff_planeTiles _ _).mpr
       ((FourKey.euclidean (admitsGrid_of_subset Set.Subset.rfl) s).mp htiles),
-    fun _ hsub htil => real_no_double_period hno hsub htil⟩
+    fun _ hsub htil => real_no_period hno hsub htil⟩
 
 end
 

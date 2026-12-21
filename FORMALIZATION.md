@@ -34,9 +34,10 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
   integer translations. `Abstract.tiling_coRE_complete` gives the
   complexity classification. `Abstract.aperiodic_tile` and
   `Abstract.real_aperiodic_tile` give a centrally symmetric tile that
-  tiles `ℤ²` and `ℝ²` by quarter-turns and lattice translations but has
-  no **fully** periodic tiling even under arbitrary Euclidean motions
-  (including reflections). `Abstract.real_tiling_coRE_complete` and
+  tiles `ℤ²` and `ℝ²` by quarter-turns and lattice translations yet
+  admits no periodic tiling (no nonzero translational period at all)
+  even under arbitrary Euclidean motions (including reflections).
+  `Abstract.real_tiling_coRE_complete` and
   `Abstract.central_real_tiling_coRE_complete` establish Euclidean co-RE
   completeness for any translation-invariant motion set containing all
   real lattice rigid motions.
@@ -750,9 +751,12 @@ every other placement.
 In the forward direction, `thicken` discards the measure-zero set of
 pixel boundaries by rounding both real coordinates almost everywhere.
 [RealPeriodicity](OneTile/RealPeriodicity.lean) proves
-`FourKey.recover_periodic_dense`, transferring two `ℝ`-linearly
-independent translational periods from a real tiling of `replace s` back
-to a fully periodic lattice tiling of `s`. [GridSnap](OneTile/GridSnap.lean)
+`FourKey.recover_single_period_dense` (transferring even a single nonzero
+translational period from a real tiling of `replace s` back to a nonzero
+integer period of a lattice tiling of `s`) and the cylinder pigeonhole
+theorem `FourKey.double_period_of_single_period` (upgrading any 1-periodic
+lattice tiling by translates of finitely many finite shapes to a 2-periodic
+tiling), as well as `FourKey.recover_periodic_dense`. [GridSnap](OneTile/GridSnap.lean)
 proves `FourKey.gridSnap_iff` and
 `FourKey.planeTiles_coRE_of_translationInvariant`, snapping any
 polyomino tiling of `ℝ²` under a translation-invariant motion family onto

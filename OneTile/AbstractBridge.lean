@@ -920,14 +920,64 @@ private theorem orbit_normalize_periodic {P : AbsPrototile} {T : Set (Set AbsPoi
       refine ⟨⟨shiftSet ((1 : ℤ) • v) A.1, (isPeriod_zsmul hv 1 A.1).mpr A.2⟩, ?_⟩
       simpa using hchosen_shift_v A 1
 
+private theorem lattice_double_period_of_single {P : AbsPrototile} {T : Set (Set AbsPoint)}
+    (hTsub : T ⊆ AbsPlacements P AbsLatticeIsometries) (hT : AbsIsTiling T)
+    {u : AbsPoint} (hu_ne : u ≠ 0) (hu : AbsIsPeriod T u) :
+    ∃ T' ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T' ∧ AbsFullyPeriodic T' := by
+  classical
+  let shapes : Finset (Finset Cell) :=
+    (Finset.univ : Finset (Bool × Fin 4)).image fun rk =>
+      (P.map fun p => FourKey.linear rk.1 (turns rk.2.val p)).toFinset
+  have hT_shape : ∀ A ∈ T, ∃ S ∈ shapes, ∃ t : Cell, A = {p + t | p ∈ (S : Set Cell)} := by
+    intro A hA
+    obtain ⟨f, hf, rfl⟩ := hTsub hA
+    obtain ⟨r, k, t, rfl⟩ := mem_isometries.mp hf
+    refine ⟨(P.map fun p => FourKey.linear r (turns k.val p)).toFinset,
+      Finset.mem_image.mpr ⟨(r, k), Finset.mem_univ _, rfl⟩, t, ?_⟩
+    ext c
+    simp only [Set.mem_ofPred_eq, Finset.mem_coe, List.mem_toFinset, List.mem_map, isoMap]
+    constructor
+    · rintro ⟨p, hp, rfl⟩
+      exact ⟨FourKey.linear r (turns k.val p), ⟨p, hp, rfl⟩, add_comm _ _⟩
+    · rintro ⟨_, ⟨p, hp, rfl⟩, rfl⟩
+      exact ⟨p, hp, add_comm _ _⟩
+  obtain ⟨T', hT'_trans, hT'_tile, w, hdet, hu', hw'⟩ :=
+    FourKey.double_period_of_single_period hT_shape hT hu_ne hu
+  have hT'_sub : T' ⊆ AbsPlacements P AbsLatticeIsometries := by
+    intro A hA
+    obtain ⟨B, hB, t, rfl⟩ := hT'_trans A hA
+    obtain ⟨f, hf, rfl⟩ := hTsub hB
+    refine ⟨(· + t) ∘ f, isometry_shift_mem hf t, ?_⟩
+    ext c
+    constructor
+    · rintro ⟨p, hp, rfl⟩; exact ⟨f p, ⟨p, hp, rfl⟩, rfl⟩
+    · rintro ⟨_, ⟨p, hp, rfl⟩, rfl⟩; exact ⟨p, hp, rfl⟩
+  have hli : LinearIndependent ℤ ![u, w] := by
+    rw [Fintype.linearIndependent_iff]
+    intro c hc
+    have h1 : c 0 * u.1 + c 1 * w.1 = 0 := by
+      have := congrArg Prod.fst hc
+      simpa [Fin.sum_univ_two, zsmul_eq_mul] using this
+    have h2 : c 0 * u.2 + c 1 * w.2 = 0 := by
+      have := congrArg Prod.snd hc
+      simpa [Fin.sum_univ_two, zsmul_eq_mul] using this
+    have hc0 : c 0 * (u.1 * w.2 - u.2 * w.1) = 0 := by linear_combination w.2 * h1 - w.1 * h2
+    have hc1 : c 1 * (u.1 * w.2 - u.2 * w.1) = 0 := by linear_combination u.1 * h2 - u.2 * h1
+    intro i
+    fin_cases i
+    · exact (mul_eq_zero.mp hc0).resolve_right hdet
+    · exact (mul_eq_zero.mp hc1).resolve_right hdet
+  exact ⟨T', hT'_sub, hT'_tile, u, w, hli, hu', hw'⟩
+
 theorem aperiodic_tile :
     ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeRigidMotions ∧
-      ∀ T ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T → ¬ AbsFullyPeriodic T := by
+      ∀ T ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T → ∀ v ≠ 0, ¬ AbsIsPeriod T v := by
   obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
   refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
     (tiles_quarterTurns_iff _).mp ((FourKey.proper s).mp htiles),
-    fun _ hsub htil hd => ?_⟩
-  obtain ⟨T', hT'sub, hT'til, hT'per⟩ := orbit_normalize_periodic hsub htil hd
+    fun _ hsub htil v hv_ne hv => ?_⟩
+  obtain ⟨T₁, hT₁sub, hT₁til, hT₁per⟩ := lattice_double_period_of_single hsub htil hv_ne hv
+  obtain ⟨T', hT'sub, hT'til, hT'per⟩ := orbit_normalize_periodic hT₁sub hT₁til hT₁per
   exact hno (recover_independent hT'sub hT'til hT'per)
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/
@@ -962,16 +1012,17 @@ theorem real_aperiodic_tile :
     ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧
       AbsTiles P AbsLatticeRigidMotions ∧
       AbsRealTiles P AbsRealLatticeRigidMotions ∧
-      (∀ T ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T → ¬ AbsFullyPeriodic T) ∧
-      (∀ T ⊆ AbsRealPlacements P Set.univ, AbsIsRealTiling T → ¬ AbsRealFullyPeriodic T) := by
+      (∀ T ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T → ∀ v ≠ 0, ¬ AbsIsPeriod T v) ∧
+      (∀ T ⊆ AbsRealPlacements P Set.univ, AbsIsRealTiling T → ∀ v ≠ 0, ¬ AbsIsRealPeriod T v) := by
   obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
   obtain ⟨hreal_tiles, hreal_aper⟩ := RealBridge.real_aperiodic_part_of_central htiles hno
   refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
     (tiles_quarterTurns_iff _).mp ((FourKey.proper s).mp htiles),
     hreal_tiles,
-    fun _ hsub htil hd => ?_,
+    fun _ hsub htil v hv_ne hv => ?_,
     hreal_aper⟩
-  obtain ⟨T', hT'sub, hT'til, hT'per⟩ := orbit_normalize_periodic hsub htil hd
+  obtain ⟨T₁, hT₁sub, hT₁til, hT₁per⟩ := lattice_double_period_of_single hsub htil hv_ne hv
+  obtain ⟨T', hT'sub, hT'til, hT'per⟩ := orbit_normalize_periodic hT₁sub hT₁til hT₁per
   exact hno (recover_independent hT'sub hT'til hT'per)
 
 end OneTile.AbstractBridge

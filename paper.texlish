@@ -169,8 +169,8 @@
   The prototile can be taken to be centrally symmetric.
   The same construction yields a single centrally symmetric disconnected
   polyomino that tiles $\R^2$ by translations and quarter-turns, yet admits no
-  fully periodic tiling even under arbitrary Euclidean motions (including
-  reflections).
+  periodic tiling (not even invariant under a single nonzero translation) even
+  under arbitrary Euclidean motions (including reflections).
   Our results contrast sharply with translational monotiling in $\Z^2$ or
   $\R^2$, which is decidable and always admits a periodic tiling whenever a
   tiling exists.
@@ -388,26 +388,30 @@ we replace each lattice point of the resulting prototile by a polyomino
 with four keys that force a common grid and handedness even under arbitrary
 Euclidean motions.  See @sec:overview for details.
 
-If every tileable prototile admitted a ***fully periodic*** tiling (invariant
-under two linearly independent translations), we could decide tileability by
-searching in parallel for a tiling of a finite torus and an uncoverable finite
-box.  By @thm:undecidability, there is no such algorithm, even for the
-centrally symmetric prototiles produced by our reduction (where reflections and
-other Euclidean motions never help, by @lem:keys), so we obtain:
+A tiling of $\Z^2$ or $\R^2$ is ***periodic*** if it is invariant under at
+least one nonzero translation, and an ***aperiodic monotile*** is a single
+prototile that tiles the plane yet admits no periodic tiling.
+On a lattice (and hence for the prototiles produced by our reduction, whose
+Euclidean tilings snap onto a lattice by @lem:keys), any tiling with one
+nonzero period can be spliced via the pigeonhole principle on a cylinder into
+a tiling of a finite torus (with two linearly independent periods).
+Thus, if every tileable prototile admitted a periodic tiling, we could decide
+tileability by searching in parallel for a tiling of a finite torus and an
+uncoverable finite box.  By @thm:undecidability, there is no such algorithm,
+even for the centrally symmetric prototiles produced by our reduction (where
+reflections and other Euclidean motions never help, by @lem:keys), so we
+obtain:
 
 : corollary @=cor:aperiodic
-  There exists a single centrally symmetric disconnected polyomino that tiles
-  $\Z^2$ (and $\R^2$) by lattice translations and quarter-turns, yet admits no
-  fully periodic tiling of $\Z^2$ or $\R^2$ even under arbitrary Euclidean
-  motions (including reflections).[^lean-aperiodic]
+  There exists a single centrally symmetric disconnected polyomino that is an
+  aperiodic monotile: it tiles $\Z^2$ (and $\R^2$) by lattice translations and
+  quarter-turns, yet admits no periodic tiling of $\Z^2$ or $\R^2$ even under
+  arbitrary Euclidean motions (including reflections).[^lean-aperiodic]
   [^lean-aperiodic]:
     \leanlogo{} theorem \leanthm{periodic}{aperiodic_tile} for $\Z^2$
     (@sec:lean-periodic) and theorem \leanthm{real-periodic}{real_aperiodic_tile}
     for $\Z^2$ and $\R^2$ (@sec:lean-real).
 
-An ***aperiodic monotile*** is a single prototile that tiles the plane yet
-admits no periodic tiling (not even invariant under a single nonzero
-translation).
 Socolar and Taylor [[SocolarTaylor]] gave the first disconnected aperiodic
 monotile.
 Smith, Myers, Kaplan, and Goodman-Strauss discovered the first simple-polygon
@@ -415,8 +419,7 @@ aperiodic monotile (the hat [[Hat]], which requires reflections),
 and a family of connected aperiodic monotiles that tile the plane without
 reflections (Spectres [[Spectre]]).
 To our knowledge, @cor:aperiodic gives the first example of a
-(disconnected) *polyomino* that tiles the plane but admits no fully
-periodic tiling.
+(disconnected) *polyomino* aperiodic monotile.
 
 The main remaining open problem for one prototile in 2D is whether
 undecidability still holds when the single polyomino is required to be
@@ -532,17 +535,12 @@ rejecting empty or asymmetric inputs.
 A vector $v \in \Z^2$ is a ***period*** of a tiling $\calT$ of $\Z^2$ if
 translating every tile $T$ by $v$ (into $\{p + v : p \in T\}$)
 preserves $\calT$.
-A tiling $\calT$ is ***fully periodic*** if it has two linearly independent periods
-$u,v \in \Z^2$.
-In Lean, `![u, v]` constructs a tuple, and `LinearIndependent` tests linear
-independence over $\Z$ (equivalent to linear independence over $\R$ for
-integer vectors, by clearing denominators).
 
-\leanquote: IsPeriod, FullyPeriodic
+\leanquote: IsPeriod
 
 The lattice version of @cor:aperiodic combines *both* motion sets: our
 centrally symmetric prototile tiles via lattice rigid motions (without
-reflections), yet admits no fully periodic tiling even via lattice isometries
+reflections), yet admits no nonzero period even via lattice isometries
 (with reflections).
 
 \leanquote[hypertarget=lean-periodic]{aperiodic_tile}
@@ -587,13 +585,11 @@ of the polyomino.  Thus their union is closed, being a locally finite
 union of closed sets.  Any uncovered point would have an entire uncovered
 neighborhood, of positive area.
 
-Similarly, `IsRealPeriod` and `RealFullyPeriodic` repeat the $\Z^2$ definitions
-from @sec:lean-periodic over $\R$ (requiring two $\R$-linearly independent
-translational periods $u, v \in \R^2$).  Finally, a set of Euclidean motions is
-***translation-invariant*** if composing any motion in the set with any real
-translation stays in the set.
+Similarly, `IsRealPeriod` repeats `IsPeriod` from @sec:lean-periodic over
+$\R^2$.  Finally, a set of Euclidean motions is ***translation-invariant*** if
+composing any motion in the set with any real translation stays in the set.
 
-\leanquote: IsRealPeriod, RealFullyPeriodic, TranslationInvariant
+\leanquote: IsRealPeriod, TranslationInvariant
 
 ## Main Theorems for \texorpdfstring{$\R^2$}{R\texttwosuperior} @=sec:lean-real
 
@@ -610,8 +606,8 @@ central-symmetry restriction).
 
 Finally, the full version of @cor:aperiodic gives a single centrally symmetric
 prototile that tiles both $\Z^2$ and $\R^2$ by lattice translations and
-quarter-turns, yet admits no fully periodic tiling of $\Z^2$ or $\R^2$ even
-under arbitrary Euclidean motions (including reflections).
+quarter-turns, yet admits no nonzero period in $\Z^2$ or $\R^2$ even under
+arbitrary Euclidean motions (including reflections).
 
 \leanquote[hypertarget=lean-real-periodic]{real_aperiodic_tile}
 

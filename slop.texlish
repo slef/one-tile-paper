@@ -96,8 +96,9 @@
   translations and quarter-turns. In all cases the prototile can be taken to be
   centrally symmetric. The same construction yields a single centrally
   symmetric disconnected polyomino that tiles $\Z^2$ and $\RR^2$ by lattice
-  translations and quarter-turns, yet admits no fully periodic tiling even
-  under arbitrary Euclidean motions (including reflections).
+  translations and quarter-turns, yet admits no periodic tiling (not even
+  invariant under a single nonzero translation) even under arbitrary Euclidean
+  motions (including reflections).
 
   To prove these results, we present a rotation-equivariant variant of the
   two-tile translational reduction of Yang and Shen, together with a chiral
@@ -157,9 +158,10 @@
 : corollary @=cor:aperiodic
   There exists a single centrally symmetric disconnected finite subset
   $F\subset\Z^2$ that tiles $\Z^2$ (and whose polyomino $\Pi(F)$ tiles
-  $\RR^2$) by lattice translates and quarter-turns, yet admits no fully
-  periodic tiling of $\Z^2$ or $\RR^2$ even under arbitrary Euclidean motions
-  (including reflections).[^lean-aperiodic]
+  $\RR^2$) by lattice translates and quarter-turns, yet admits no periodic
+  tiling (not even invariant under a single nonzero translation) of $\Z^2$ or
+  $\RR^2$ even under arbitrary Euclidean motions (including
+  reflections).[^lean-aperiodic]
   [^lean-aperiodic]:
     \leanlogo{} See \leanstep{Abstract}{aperiodic_tile} (for $\Z^2$) and
     \leanstep{Abstract}{real_aperiodic_tile} (for $\Z^2$ and $\RR^2$).
@@ -2799,6 +2801,44 @@ more than $120m\ge 240$ units.
   an uncoverable finite box $[-R,R]^2\cap\Z^2$), the union over
   $H\in\mathcal{H}(S)$ is a finite union of co-RE problems, hence lies in co-RE.
 
+: lemma[Single period implies full periodicity on $\Z^2$] @=lem:cylinder-pigeonhole
+  Let $\mathcal{T}$ be a tiling of $\Z^2$ whose tiles are translates of
+  finitely many finite subsets of $\Z^2$ (for example, placements of a finite
+  prototile under lattice rigid motions or lattice isometries).  If
+  $\mathcal{T}$ is invariant under a single nonzero translation
+  $u\in\Z^2\setminus\{(0,0)\}$, then there exists a tiling $\mathcal{T}'$
+  consisting of translates of tiles from $\mathcal{T}$ that is invariant under
+  both $u$ and a second linearly independent period
+  $w\in\Z^2$.[^lean-cylinder]
+  [^lean-cylinder]:
+    \leanlogo{} Formalized in
+    \leanstep{RealPeriodicity}{FourKey.double_period_of_single_period} and
+    combined with single-period recovery from $\RR^2$ in
+    \leanstep{RealPeriodicity}{FourKey.recover_single_period_dense} and
+    \leanstep{Abstract}{real_aperiodic_tile}.
+
+: proof
+  Write $u=(a,b)$, let $g=\gcd(|a|,|b|)>0$, and set $u_0=u/g$.  By Bézout's
+  identity there exists $e\in\Z^2$ with $\det(u_0,e)=1$, so $\{u_0,e\}$ is a
+  $\Z$-basis of $\Z^2$ with $u=g u_0$.  In the coordinates
+  $z=s(z)u_0+k(z)e$, translating by $u$ shifts $s\mapsto s+g$ and preserves
+  $k$.  Because all tiles are translates of finitely many finite sets, their
+  $k$-spans are uniformly bounded by some integer $H\ge 0$, and there are only
+  finitely many relative tiles $\{p-z : p\in T\}$ containing $(0,0)$.
+  Consequently, the map sending $n\in\mathbb{N}$ to the tuple of relative tiles
+  covering the finite $g\times(H+1)$ collar
+  $\{r u_0 + (n(H+1)+j)e : 0\le r<g,\, 0\le j\le H\}$ takes finitely many
+  values, so by the pigeonhole principle two indices $m_1<m_2$ give identical
+  collars.  Setting $k_1=m_1(H+1)$, $k_2=m_2(H+1)$, $d=k_2-k_1\ge H+1$, and
+  $w=de$ (so $\det(u,w)=dg\ne 0$), $u$-invariance extends collar equality to
+  the entire strip $k_1\le k(z)\le k_1+H$: every point $z$ in this strip has
+  $\mathrm{tile}(z+w)=\mathrm{tile}(z)+w$.  Let
+  $\mathcal{B}=\{T\in\mathcal{T} : k_1\le \min_{z\in T} k(z) < k_2\}$ and
+  $\mathcal{T}'=\{T+mw : T\in\mathcal{B},\, m\in\Z\}$.  Because $d\ge H+1$,
+  collar equality ensures that $\mathcal{T}'$ partitions $\Z^2$ cleanly across
+  the seams $k\equiv k_1\pmod d$, while remaining invariant under both $u$ and
+  $w$.
+
 : proof[Completing @thm:main and @cor:aperiodic]
   Applying @thm:euclidean-reduction to the computable quarter-turn reduction of
   \crefrange{sec:pack}{sec:end} yields a computable many-one reduction to tiling $\RR^2$ by
@@ -2806,13 +2846,18 @@ more than $120m\ge 240$ units.
   $\{x\mapsto u+J^k x : u\in\Z^2,\,k\in\{0,1,2,3\}\}$ (and, specializing
   $\mathcal{M}$ to lattice grid isometries, establishes the lattice reflection
   assertion in $\Z^2$), preserving central symmetry, disconnectedness, and
-  nonexistence of fully periodic tilings (proving @cor:aperiodic). Combining this
-  hardness with lattice compactness for $C_4\ltimes\Z^2$ and $D_4\ltimes\Z^2$ and
-  with @lem:grid-snap for $\mathcal{M}_S$ ($C_4\subseteq S\subseteq O(2)$)
-  (alternatively, for $SE(2)$ and $E(2)$, co-RE membership also follows from the
-  general effective-compactness polynomial-constraint encoding of
-  [[DemaineLangerman2026]]) completes the proofs of @thm:main and
-  @cor:aperiodic.
+  nonexistence of fully periodic tilings.  Moreover, any tiling of $\RR^2$ by
+  $\Pi(P(F))$ under arbitrary Euclidean motions with even a single nonzero
+  translational period snaps onto $30\Z^2$ with a single nonzero integer period
+  on $F$, which by @lem:cylinder-pigeonhole yields a fully periodic lattice
+  tiling of $F$ (and likewise for any 1-periodic lattice-isometry tiling of
+  $P(F)$), ruling out *any* nonzero period and proving @cor:aperiodic.
+  Combining this hardness with lattice compactness for $C_4\ltimes\Z^2$ and
+  $D_4\ltimes\Z^2$ and with @lem:grid-snap for $\mathcal{M}_S$
+  ($C_4\subseteq S\subseteq O(2)$) (alternatively, for $SE(2)$ and $E(2)$,
+  co-RE membership also follows from the general effective-compactness
+  polynomial-constraint encoding of [[DemaineLangerman2026]]) completes the
+  proofs of @thm:main and @cor:aperiodic.
 
 : proof[Alternative proof of @cor:aperiodic directly from undecidability]
   We can also deduce @cor:aperiodic directly from the undecidability of
@@ -2820,11 +2865,12 @@ more than $120m\ge 240$ units.
   tracking periods backward through \crefrange{sec:pack}{sec:end}.  Given any
   instance $I$ of periodic tromino completion, let $F(I)$ be the centrally
   symmetric disconnected lattice prototile of \crefrange{sec:pack}{sec:end} and
-  $P(F(I))$ its four-key replacement.  By @thm:euclidean-reduction, any fully
-  periodic tiling of $\RR^2$ by $\Pi(P(F(I)))$ under arbitrary Euclidean motions
+  $P(F(I))$ its four-key replacement.  By @thm:euclidean-reduction and
+  @lem:cylinder-pigeonhole, any tiling of $\RR^2$ by $\Pi(P(F(I)))$ under
+  arbitrary Euclidean motions with even a single nonzero translational period
   yields a fully periodic tiling of $\Z^2$ by lattice translates and
   quarter-turns of $F(I)$, i.e., a tiling of a finite integer torus
-  $\Z^2/(\Z v_1+\Z v_2)$.  If every tileable $P(F(I))$ admitted a fully periodic
+  $\Z^2/(\Z v_1+\Z v_2)$.  If every tileable $P(F(I))$ admitted a periodic
   tiling of $\RR^2$ under arbitrary Euclidean motions, we could decide whether
   $I$ has a completion by searching in parallel for (i) a tiling of a finite
   integer torus by $F(I)$ using lattice translates and quarter-turns (which
@@ -2833,8 +2879,9 @@ more than $120m\ge 240$ units.
   unsolvability by compactness).  Because periodic tromino completion is
   undecidable, some instance $I$ must produce a centrally symmetric disconnected
   polyomino $P(F(I))$ that tiles $\Z^2$ and $\RR^2$ by lattice translates and
-  quarter-turns, yet admits no fully periodic tiling of $\Z^2$ or $\RR^2$ even
-  under arbitrary Euclidean motions (including reflections).[^lean-psearch]
+  quarter-turns, yet admits no periodic tiling (no nonzero translational
+  period) of $\Z^2$ or $\RR^2$ even under arbitrary Euclidean motions
+  (including reflections).[^lean-psearch]
   [^lean-psearch]:
     \leanlogo{} The lattice version of this parallel-search proof is formalized
     in \leanstep{PeriodTable}{Periodic.check_iff},

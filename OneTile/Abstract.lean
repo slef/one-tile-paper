@@ -2,7 +2,6 @@ import Mathlib.Computability.Halting
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Analysis.Normed.Affine.Isometry
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import LeanWang.CoRE
 import OneTile.AbstractBridge
 
@@ -18,8 +17,9 @@ We show that deciding whether a single prototile tiles `ℤ²` by translations
 and quarter-turns — with or without lattice reflections — is co-RE-complete,
 even when restricted to centrally symmetric prototiles. As a consequence,
 there exists a centrally symmetric prototile that tiles `ℤ²` using only
-translations and quarter-turns, yet admits no fully periodic tiling even
-when lattice reflections are allowed.
+translations and quarter-turns, yet admits no periodic tiling (not even
+invariant under a single nonzero translation) even when lattice reflections
+are allowed.
 
 For the solid body in `ℝ²` (the union of unit squares), we show that deciding
 tileability of a centrally symmetric prototile is co-RE-hard (and hence
@@ -28,8 +28,9 @@ integer translations and quarter-turns, and co-RE-complete whenever the set of
 motions is also closed under arbitrary real translations — in particular, for
 arbitrary translations and rotations, with or without reflections. Moreover,
 there exists a centrally symmetric prototile that tiles `ℤ²` and `ℝ²` by
-lattice translations and quarter-turns, yet admits no fully periodic tiling of
-`ℤ²` or `ℝ²` even under arbitrary Euclidean motions (including reflections).
+lattice translations and quarter-turns, yet admits no periodic tiling (not even
+invariant under a single nonzero translation) of `ℤ²` or `ℝ²` even under
+arbitrary Euclidean motions (including reflections).
 
 To check whether the formalization proves the intended main results, the
 reader only needs to check the definitions and theorem statements in this
@@ -109,11 +110,6 @@ def CentrallySymmetric (P : Prototile) : Prop :=
 def IsPeriod (𝒯 : Set (Set Point)) (v : Point) : Prop :=
   ∀ T, T ∈ 𝒯 ↔ {p + v | p ∈ T} ∈ 𝒯
 
-/-- A tiling `𝒯` of `ℤ²` is fully periodic if it has two linearly independent
-periods `u, v ∈ ℤ²`. -/
-def FullyPeriodic (𝒯 : Set (Set Point)) : Prop :=
-  ∃ u v, LinearIndependent ℤ ![u, v] ∧ IsPeriod 𝒯 u ∧ IsPeriod 𝒯 v
-
 /-- **Theorem.** The same co-RE-completeness holds even when restricted to
 centrally symmetric prototiles. -/
 theorem central_tiling_coRE_complete (motions : Set (Point → Point))
@@ -132,11 +128,11 @@ theorem central_tiling_undecidable (motions : Set (Point → Point))
 
 /-- **Corollary.** There exists a centrally symmetric prototile (automatically
 nonempty because it tiles) that tiles `ℤ²` using only translations and
-quarter-turns, yet admits no fully periodic tiling even when lattice
-reflections are allowed. -/
+quarter-turns, yet admits no periodic tiling (no nonzero translational period)
+even when lattice reflections are allowed. -/
 theorem aperiodic_tile :
     ∃ P : Prototile, CentrallySymmetric P ∧ Tiles P latticeRigidMotions ∧
-      ∀ 𝒯 ⊆ Placements P latticeIsometries, IsTiling 𝒯 → ¬ FullyPeriodic 𝒯 :=
+      ∀ 𝒯 ⊆ Placements P latticeIsometries, IsTiling 𝒯 → ∀ v ≠ 0, ¬ IsPeriod 𝒯 v :=
   AbstractBridge.aperiodic_tile
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/
@@ -180,11 +176,6 @@ def RealTiles (P : Prototile) (motions : Set Motion) : Prop :=
 tiles by `v` preserves `𝒯`. -/
 def IsRealPeriod (𝒯 : Set (Set RealPoint)) (v : RealPoint) : Prop :=
   ∀ T, T ∈ 𝒯 ↔ {p + v | p ∈ T} ∈ 𝒯
-
-/-- A real tiling `𝒯` of `ℝ²` is fully periodic if it has two `ℝ`-linearly
-independent periods `u, v ∈ ℝ²`. -/
-def RealFullyPeriodic (𝒯 : Set (Set RealPoint)) : Prop :=
-  ∃ u v, LinearIndependent ℝ ![u, v] ∧ IsRealPeriod 𝒯 u ∧ IsRealPeriod 𝒯 v
 
 /-- A set of Euclidean motions is translation-invariant if composing any motion
 in the set with any real translation stays in the set. -/
@@ -234,15 +225,17 @@ theorem real_tiling_undecidable (motions : Set Motion)
   AbstractBridge.central_real_tiling_undecidable motions hm
 
 /-- **Corollary.** There exists a centrally symmetric prototile that tiles `ℤ²`
-and `ℝ²` using only lattice translations and quarter-turns, yet admits no fully
-periodic tiling of `ℤ²` or `ℝ²` even under arbitrary Euclidean motions
-(including reflections). -/
+and `ℝ²` using only lattice translations and quarter-turns, yet admits no
+periodic tiling (no nonzero translational period) of `ℤ²` or `ℝ²` even under
+arbitrary Euclidean motions (including reflections). -/
 theorem real_aperiodic_tile :
     ∃ P : Prototile, CentrallySymmetric P ∧
       Tiles P latticeRigidMotions ∧
       RealTiles P realLatticeRigidMotions ∧
-      (∀ 𝒯 ⊆ Placements P latticeIsometries, IsTiling 𝒯 → ¬ FullyPeriodic 𝒯) ∧
-      (∀ 𝒯 ⊆ RealPlacements P Set.univ, IsRealTiling 𝒯 → ¬ RealFullyPeriodic 𝒯) :=
+      (∀ 𝒯 ⊆ Placements P latticeIsometries,
+        IsTiling 𝒯 → ∀ v ≠ 0, ¬ IsPeriod 𝒯 v) ∧
+      (∀ 𝒯 ⊆ RealPlacements P Set.univ,
+        IsRealTiling 𝒯 → ∀ v ≠ 0, ¬ IsRealPeriod 𝒯 v) :=
   AbstractBridge.real_aperiodic_tile
 
 end OneTile.Abstract
