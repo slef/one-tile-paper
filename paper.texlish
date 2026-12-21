@@ -1070,7 +1070,7 @@ so that the $90^\circ$-rotated tests are automatically satisfied.
 ## Combining the Tests into One Prototile @=sec:combine
 
 : lemma[Combining the tests] @=lem:combine
-  Given an instance of simultaneous tiling, we can compute a nonempty
+  Given an instance of simultaneous tiling, we can compute a
   finite centrally symmetric (disconnected) set $F\subset\Z^2$ that
   tiles $\Z^2$ by lattice rigid motions if and only if the instance
   has a solution.[^combine]
@@ -1083,16 +1083,16 @@ so that the $90^\circ$-rotated tests are automatically satisfied.
     tileability, and symmetry, respectively.
     % See \leanstep{Periodic}{Periodic.packed} for the periodic case.
 
-To illustrate the construction on our running example from
-@fig:simultaneous, we perform all four domino tests simultaneously by replacing
+@fig:replace-points illustrates the construction on our running example from
+@fig:simultaneous.  We perform all four domino tests simultaneously by replacing
 each cell of $\Z^2$ with a $2\times2$ block and dedicating each of the four
 parity classes (the four corners of the block, corresponding to coordinate
-parities modulo $2$) to a different test (@fig:replace-points(a)).  For $T_1$, we take the
+parities modulo $2$) to a different test.  For $T_1$, we take the
 lower-left cell of a block together with the lower-left cell of its right
-neighbor.  Rotating this pair about the center of the first block by
-$90^\circ$, $180^\circ$, and $270^\circ$ gives the pairs for $T_2$, $-T_1$, and
-$-T_2$, respectively.  The union of these four pairs is an octomino $S$ with
-quarter-turn symmetry.
+neighbor.  Rotating this pair about the center of the first block
+counterclockwise by $90^\circ$, $180^\circ$, and $270^\circ$ gives the pairs
+for $T_2$, $-T_1$, and $-T_2$, respectively.  The union of these four pairs is
+an octomino $S$ with quarter-turn symmetry (@fig:replace-points(a)).
 
 : figure[!htbp]
   \centering
@@ -1208,41 +1208,35 @@ quarter-turn symmetry.
   @=fig:replace-points
 
 In this example, to turn a solution $E_0\subseteq(\Z/4\Z)^2$ (with periodic
-extension $E$) into a tiling by a single prototile, place a copy of $S$ at
-each point of $2E$ (@fig:replace-points(b)).  Because all shifts
-in $2E$ are even in both coordinates, the four tests stay segregated by parity:
-looking only at the lower-left cell of each $2\times2$ block recovers a
-horizontal domino $T_1$ at each point of $E$, so the purple pairs cover those
-cells exactly once because $E_0$ passes the test for $T_1$.
+extension $E$) into a tiling of $\Z^2$ by a single prototile $F$, first
+place a copy of $S$ at each point of $2E$ (@fig:replace-points(b)).  Because
+all shifts in $2E$ are even in both coordinates, the four tests stay segregated
+by parity: looking only at the lower-left cell of each $2\times2$ block
+recovers a horizontal domino $T_1$ at each point of $E$, so the purple pairs
+cover those cells exactly once because $E_0$ passes the test for $T_1$.
 Similarly, because $E_0$ passes the tests for $T_2$, $-T_1$, and $-T_2$, the
 other three colored pairs cover the other three corners of every block exactly
-once; hence $2E\oplus S$ tiles $\Z^2$.
-
-Finally, each $2\,\tromH$ in the tiling of $E$ (@fig:simultaneous) groups three
-copies of $S$ spaced $4$ apart into a copy of the single prototile
-$F=4\,\tromH\oplus S$ (@fig:replace-points(c)), while each $2\,\tromV$ groups
-three copies of $S$ into a quarter-turn of $F$.
-The tiling of $E$ by $2\,\tromH$ and $2\,\tromV$ (@fig:replace-points(d)) then
-corresponds to a tiling of $\Z^2$ by $F$ (@fig:replace-points(e)).
+once; hence $2E\oplus S$ tiles $\Z^2$.  Finally, define
+$F=4\,\tromH\oplus S$ (@fig:replace-points(c)): each $2\,\tromH$ in the tiling
+of $E$ (@fig:replace-points(d)) groups three copies of $S$ spaced $4$ apart
+into a copy of $F$, while each $2\,\tromV$ groups three copies of $S$ into a
+quarter-turn of $F$.  Thus the tiling of $E$ by $2\,\tromH$ and $2\,\tromV$
+yields a tiling of $\Z^2$ by $F$ (@fig:replace-points(e)).
 
 More generally, for an arbitrary simultaneous tiling instance, we unroll the
 $M\times M$ torus onto $\Z^2$ by choosing one representative in $\Z^2$ for each
 point of each test tile $T\in\calT$ (plus shifted variants described below).  Generalizing the four parity classes ($2\times2$ blocks) of our running
 example, we choose a large even integer $m$ and partition the $m^2$ residue
 classes of $\Z^2/m\Z^2$ among all these lifted test tiles and their
-quarter-turns.  In
-each class we place a copy of its assigned tile scaled by $m$, arranged so that
+quarter-turns.  In each class, we place a copy of its assigned tile scaled by
+$m$, arranged so that
 their union $S$ has quarter-turn symmetry (possible because $\calT$ is closed
 under quarter-turns), with the representatives spread far enough apart that
 the three copies of $S$ spaced $md$ apart are disjoint and $F$ is disconnected.
-Just as in the running example, any solution $E_0$ with periodic extension $E$
+As in the running example, any solution $E_0$ with periodic extension $E$
 yields a tiling $mE\oplus S$ of $\Z^2$, and the $d\,\tromH$ and $d\,\tromV$
-tiles in $E$ group these copies of $S$ into translates and quarter-turns of the
-single centrally symmetric prototile
-$$
- F=md\,\tromH\oplus S=(S-(md,0))\sqcup S\sqcup(S+(md,0)),
-$$
-where $\sqcup$ denotes disjoint union.
+tiles in $E$ group these $S$ tiles into translated and quarter-turned copies of
+the single centrally symmetric prototile $F=(md\,\tromH)\oplus S$.
 
 To extract a simultaneous-tiling solution from an *arbitrary* tiling of $\Z^2$
 by lattice rigid motions of $F$, two challenges arise that did not appear in
@@ -1271,13 +1265,14 @@ our running example:
 
 : lemma[Four-key replacement] @=lem:keys
   Given a finite set $F\subset\Z^2$, we can compute a finite set
-  $P(F)\subset\Z^2$ such that the following are equivalent for any set
+  $P\subset\Z^2$ such that the following are equivalent for any set
   $\mathcal M$ of Euclidean motions containing all real lattice rigid motions.[^keys]
   1. $F$ tiles $\Z^2$ by lattice rigid motions.
-  2. $P(F)$ tiles $\Z^2$ by lattice isometries.
-  3. The solid body of $P(F)$ tiles $\R^2$ by motions in $\mathcal M$.
+  2. $P$ tiles $\Z^2$ by lattice isometries.
+  3. The solid body of $P$ tiles $\R^2$ by motions in $\mathcal M$.
 
-  The replacement preserves central symmetry.
+  \noindent
+  If $F$ is centrally symmetric, then so is~$P$.
   A periodic tiling in (2) or (3) yields a tiling in (1) with two linearly
   independent periods.
   [^keys]:
@@ -1288,66 +1283,52 @@ our running example:
     \leanstep{RealPeriodicity}{FourKey.double_period_of_single_period}
     for periodicity.
 
-We adapt our 3D construction [[DemaineLangerman2026]] by replacing each point
+We adapt the 3D key-and-recess construction of Demaine and Langerman
+[[DemaineLangerman2026]] by replacing each point
 $e\in F$ by $30e+T$, where $T$ is the chiral four-key tile in
 @fig:chiral-gadget.  Because $T$ has quarter-turn symmetry and tiles $\Z^2$ by
 translations in $30\Z^2$, this replacement converts any tiling of $\Z^2$ by
-$F$ via lattice rigid motions into a tiling by $P(F)$ on $\Z^2$ and, by taking
+$F$ via lattice rigid motions into a tiling by $P$ on $\Z^2$ and, by taking
 solid bodies, on $\R^2$.
 
 : figure[!htbp]
   \centering
-  : tikzpicture[scale=0.116]
+  : tikzpicture[scale=0.125]
     % Body square Q = [0,30]^2
-    \fill[figpurple!20, draw=figpurple!80!black, line width=0.7pt] (0,0) rectangle (30,30);
-    % Carve out the four recesses D_0, D_1, D_2, D_3 in white (opening cleanly at the gates)
-    % D_0 (bottom): neck [8,9]x[0,5], box [8,12]x[5,8]
-    \fill[white] (8,-0.25) rectangle (9,5);
-    \fill[white] (8,5) rectangle (12,8);
-    \draw[figpurple!80!black, line width=0.65pt]
-      (8,0) -- (8,8) -- (12,8) -- (12,5) -- (9,5) -- (9,0);
-    % D_1 (right): neck [25,30]x[8,9], box [22,25]x[8,12]
-    \fill[white] (25,8) rectangle (30.25,9);
-    \fill[white] (22,8) rectangle (25,12);
-    \draw[figpurple!80!black, line width=0.65pt]
-      (30,8) -- (22,8) -- (22,12) -- (25,12) -- (25,9) -- (30,9);
-    % D_2 (top): neck [21,22]x[25,30], box [18,22]x[22,25]
-    \fill[white] (21,25) rectangle (22,30.25);
-    \fill[white] (18,22) rectangle (22,25);
-    \draw[figpurple!80!black, line width=0.65pt]
-      (22,30) -- (22,22) -- (18,22) -- (18,25) -- (21,25) -- (21,30);
-    % D_3 (left): neck [0,5]x[21,22], box [5,8]x[18,22]
-    \fill[white] (-0.25,21) rectangle (5,22);
-    \fill[white] (5,18) rectangle (8,22);
-    \draw[figpurple!80!black, line width=0.65pt]
-      (0,22) -- (8,22) -- (8,18) -- (5,18) -- (5,21) -- (0,21);
-
+    \fill[figpurple!20] (0,0) rectangle (30,30);
+    % Carve out the four recesses D_0, D_1, D_2, D_3 in white
+    \fill[white] (8,0) rectangle (9,5) (8,5) rectangle (12,8);
+    \fill[white] (25,8) rectangle (30,9) (22,8) rectangle (25,12);
+    \fill[white] (21,25) rectangle (22,30) (18,22) rectangle (22,25);
+    \fill[white] (0,21) rectangle (5,22) (5,18) rectangle (8,22);
     % Protruding keys 30 n_i + D_i in orange
-    % Key 0 (top): D_0 + (0,30)
-    \fill[figorange!30] (8,30) rectangle (9,35);
-    \fill[figorange!30] (8,35) rectangle (12,38);
+    \fill[figorange!30] (8,30) rectangle (9,35) (8,35) rectangle (12,38);
+    \fill[figorange!30] (-5,8) rectangle (0,9) (-8,8) rectangle (-5,12);
+    \fill[figorange!30] (21,-5) rectangle (22,0) (18,-8) rectangle (22,-5);
+    \fill[figorange!30] (30,21) rectangle (35,22) (35,18) rectangle (38,22);
+    % Unit grid
+    \draw[black!15, line width=0.2pt] (-8,-8) grid[step=1] (38,38);
+    % Body and recess outlines (open at the four 1-unit gates)
+    \draw[figpurple!80!black, line width=0.7pt]
+      (0,21) -- (0,0) -- (8,0) -- (8,8) -- (12,8) -- (12,5) -- (9,5) -- (9,0)
+      -- (30,0) -- (30,8) -- (22,8) -- (22,12) -- (25,12) -- (25,9) -- (30,9)
+      -- (30,30) -- (22,30) -- (22,22) -- (18,22) -- (18,25) -- (21,25) -- (21,30)
+      -- (0,30) -- (0,22) -- (8,22) -- (8,18) -- (5,18) -- (5,21) -- cycle;
+    % Key outlines
     \draw[figorange!85!black, line width=0.65pt]
       (8,30) -- (8,38) -- (12,38) -- (12,35) -- (9,35) -- (9,30);
-    % Key 1 (left): D_1 + (-30,0)
-    \fill[figorange!30] (-5,8) rectangle (0,9);
-    \fill[figorange!30] (-8,8) rectangle (-5,12);
     \draw[figorange!85!black, line width=0.65pt]
       (0,8) -- (-8,8) -- (-8,12) -- (-5,12) -- (-5,9) -- (0,9);
-    % Key 2 (bottom): D_2 + (0,-30)
-    \fill[figorange!30] (21,-5) rectangle (22,0);
-    \fill[figorange!30] (18,-8) rectangle (22,-5);
     \draw[figorange!85!black, line width=0.65pt]
       (22,0) -- (22,-8) -- (18,-8) -- (18,-5) -- (21,-5) -- (21,0);
-    % Key 3 (right): D_3 + (30,0)
-    \fill[figorange!30] (30,21) rectangle (35,22);
-    \fill[figorange!30] (35,18) rectangle (38,22);
     \draw[figorange!85!black, line width=0.65pt]
       (30,22) -- (38,22) -- (38,18) -- (35,18) -- (35,21) -- (30,21);
 
     % Subtle labels
     \node[font=\footnotesize, text=figorange!85!black, above=2pt] at (10,38)
       {key};
-    \node[font=\footnotesize, text=figpurple!85!black, below=2pt] at (10,0)
+    \node[font=\footnotesize, text=figpurple!85!black, below=2pt,
+      fill=white, inner sep=1pt] at (10,0)
       {recess};
   \caption: The four-key tile $T$.  Translating the four white recesses
     of the $30\times30$ square to the opposite sides gives the four orange
@@ -1355,7 +1336,7 @@ solid bodies, on $\R^2$.
   @=fig:chiral-gadget
 
 To recover a tiling of $\Z^2$ by $F$ from any tiling of $\R^2$ by the solid
-body of $P(F)$ under arbitrary Euclidean motions, we use that the asymmetric
+body of $P$ under arbitrary Euclidean motions, we use that the asymmetric
 keys and recesses of $T$ can match only without reflection, locking all copies
 of $T$ onto a common rotated and translated $30\Z^2$ grid with the same
 chirality.  Undoing this single global
