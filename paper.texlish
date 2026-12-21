@@ -61,8 +61,9 @@
       \end{scope}
     }
   }},
+  pics/test outline/.default=none,
   pics/test outline/.style={code={%
-    \draw[black!90,semithick,line join=round]
+    \draw[black!90,semithick,line join=round,fill=#1]
       (-1,-1) -- (-1,0) -- (-2,0) -- (-2,1) -- (0,1) -- (0,2)
       -- (1,2) -- (1,0) -- (2,0) -- (2,-1) -- (0,-1) -- (0,-2)
       -- (-1,-2) -- cycle;
@@ -1083,7 +1084,7 @@ To illustrate the construction on our running example from
 @fig:simultaneous, we perform all four domino tests simultaneously by replacing
 each cell of $\Z^2$ with a $2\times2$ block and dedicating each of the four
 parity classes (the four corners of the block, corresponding to coordinate
-parities modulo $2$) to a different test (@fig:replace-points).  For $T_1$, we take the
+parities modulo $2$) to a different test (@fig:replace-points(a)).  For $T_1$, we take the
 lower-left cell of a block together with the lower-left cell of its right
 neighbor.  Rotating this pair about the center of the first block by
 $90^\circ$, $180^\circ$, and $270^\circ$ gives the pairs for $T_2$, $-T_1$, and
@@ -1143,28 +1144,84 @@ quarter-turn symmetry.
         \draw[<->,thin] (\x,2.65) -- node[above] {$4$} (\x+4,2.65);
       }
     \end{scope}
-    \node[below=3pt] at (0,-1.86) {$S$};
-    \node[below=3pt] at (4.64,-1.86) {$2E\oplus S$};
-    \node[below=3pt] at (10.2,-1.86) {$F=4\,\tromH\oplus S$};
-  \caption: Packing the four dominoes of @fig:simultaneous into an octomino $S$.
-    Each arrow joins a pair of the same color.  The dotted blocks correspond
-    to black squares.  Three copies of $S$ form $F$.
+    \node[below=3pt] at (0,-1.86) {(a)\enspace $S$};
+    \node[below=3pt] at (4.64,-1.86) {(b)\enspace $2E\oplus S$};
+    \node[below=3pt] at (10.2,-1.86) {(c)\enspace $F=4\,\tromH\oplus S$};
+  \par\medskip
+  : tikzpicture[x=0.39cm,y=0.39cm,>=Latex,font=\small]
+    % Warm pastels for horizontal triples, cool pastels for vertical triples.
+    \definecolor{tile0}{HTML}{FFCA99}
+    \definecolor{tile1}{HTML}{FFF2BD}
+    \definecolor{tile2}{HTML}{FFDED7}
+    \definecolor{tile3}{HTML}{8ECBBF}
+    \definecolor{tile4}{HTML}{C0D39D}
+    \definecolor{tile5}{HTML}{A2A8B6}
+    % In doubled coordinates the centers in each 12 by 12 period are
+    % (1+4i,1+4j) and (3+4i,3+4j). Include neighbors crossing the frame.
+    \foreach \panel in {0,1} {
+      \begin{scope}[shift={(\panel*19,0)}]
+        \clip (0,0) rectangle (16,16);
+        \ifnum\panel=0
+          \draw[black!25,thin] (0,0) grid[step=0.78cm] (16,16);
+        \fi
+        \foreach \a/\b/\start/\first/\last in {1/0/1/0/4,0/1/3/-1/3} {
+          \foreach \i in {\first,...,\last} {
+            \foreach \j in {-1,0,1} {
+              \pgfmathtruncatemacro{\shadeindex}{3*\b+mod(\i+\j+3,3)}
+              \colorlet{groupcolor}{tile\shadeindex}
+              \pgfmathtruncatemacro{\x}{\start+12*\a*\j+4*\b*\i}
+              \pgfmathtruncatemacro{\y}{\start+12*\b*\j+4*\a*\i}
+              \ifnum\panel=0
+                \draw[groupcolor!77!black,line width=2pt,preaction={draw=white,line width=3.6pt}]
+                  (\x,\y) -- ++(8*\a,8*\b);
+              \fi
+              \foreach \k in {0,4,8} {
+                \begin{scope}[shift={(\x+\k*\a,\y+\k*\b)}]
+                  \ifnum\panel=0
+                    \draw[fill=groupcolor,draw=black!85,rounded corners=2pt,semithick]
+                      (-0.84,-0.84) rectangle (0.84,0.84);
+                    \draw[fill=black,draw=white,thin] (0,0) circle (1.65pt);
+                  \else
+                    \pic at (0,0) {test outline=groupcolor};
+                  \fi
+                \end{scope}
+              }
+            }
+          }
+        }
+      \end{scope}
+    }
+    \draw[figorange!90!black,line width=0.9pt,dash pattern=on 3pt off 1.5pt]
+      (0,0) rectangle (16,16) (0,8) -- (16,8) (8,0) -- (8,16);
+    \draw[black!90,semithick] (19,0) rectangle (35,16);
+    \draw[->,semithick] (16.5,8) -- (18.5,8);
+    \node[below=3pt] at (8,0) {(d)\enspace Tiling of $E$};
+    \node[below=3pt] at (27,0) {(e)\enspace Tiling of $\Z^2$ by $F$};
+  \caption: (a) Packing the four dominoes of @fig:simultaneous into an octomino $S$.
+    Each arrow joins a pair of the same color.  (b) The dotted blocks
+    correspond to black squares.  (c) Three copies of $S$ form $F$.
+    Each $2\,\tromH$ in (d) has the same color as the
+    corresponding copy of $F$ in (e).
   @=fig:replace-points
 
 In this example, to turn a solution $E_0\subseteq(\Z/4\Z)^2$ (with periodic
 extension $E$) into a tiling by a single prototile, place a copy of $S$ at
-each point of $2E$ (middle panel of @fig:replace-points).  Because all shifts
+each point of $2E$ (@fig:replace-points(b)).  Because all shifts
 in $2E$ are even in both coordinates, the four tests stay segregated by parity:
 looking only at the lower-left cell of each $2\times2$ block recovers a
 horizontal domino $T_1$ at each point of $E$, so the purple pairs cover those
 cells exactly once because $E_0$ passes the test for $T_1$.
 Similarly, because $E_0$ passes the tests for $T_2$, $-T_1$, and $-T_2$, the
 other three colored pairs cover the other three corners of every block exactly
-once; hence $2E\oplus S$ tiles $\Z^2$.  Finally, each horizontal tromino of
+once; hence $2E\oplus S$ tiles $\Z^2$.
+
+Finally, each horizontal tromino of
 spacing $2$ in the tiling of $E$ (@fig:simultaneous) groups three copies of $S$
 spaced $4$ apart into a copy of the single prototile $F=4\,\tromH\oplus S$
-(right panel of @fig:replace-points), while each vertical tromino groups three
+(@fig:replace-points(c)), while each vertical tromino groups three
 copies of $S$ into a quarter-turn of $F$.
+The tiling of $E$ by $2\,\tromH$ (@fig:replace-points(d)) then
+corresponds to a tiling of $\Z^2$ by $F$ (@fig:replace-points(e)).
 
 More generally, for an arbitrary simultaneous tiling instance, we unroll the
 $M\times M$ torus onto $\Z^2$ by choosing one representative in $\Z^2$ for each
