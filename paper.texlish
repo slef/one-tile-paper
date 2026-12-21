@@ -455,7 +455,8 @@ We present these formal statements first and then give a high-level overview of
 the reduction in @sec:overview.
 [`Audit.lean`](https://github.com/slef/one-tile-paper/blob/main/Audit.lean)
 also confirms that none of the public definitions or theorem statements depend
-on how we formalized the reduction or periodic tromino completion: aside from
+on how we formalized the reduction or periodic tromino completion
+[[LeanTrominoes]]: aside from
 [`OneTile/AbstractBridge.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/AbstractBridge.lean),
 [`OneTile/Abstract.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/Abstract.lean)
 imports only standard Mathlib modules (computability, Euclidean space, affine
@@ -616,39 +617,6 @@ arbitrary Euclidean motions (including reflections).
 
 # Proof Overview @=sec:overview
 
-We prove @thm:undecidability via three computable reductions, as summarized in
-@fig:overview:
-0. We start from ***periodic tromino completion*** (@sec:completion), proved
-   co-RE-complete in \cite[Theorem~5.7]{Trominoes}: given a periodic
-   preplacement of nonoverlapping $\tromH$ trominoes in $\Z^2$, decide whether
-   the remaining cells can be tiled by $\tromH$ trominoes.
-1. We reduce this problem to ***simultaneous tiling*** on an $M\times M$ torus
-   (@sec:simultaneous): we construct a family of "test" tiles such that, if a
-   single set of translation vectors tiles the torus separately with each test
-   tile, then that set must encode the preplacement; completing the
-   preplacement then corresponds to tiling the periodic extension of those
-   translation vectors in $\Z^2$ by scaled trominoes.
-2. We pack the test tiles and the scaled tromino into a single centrally
-   symmetric (disconnected) prototile for $\Z^2$ that tiles by lattice
-   translations and quarter-turns if and only if the simultaneous tiling
-   instance has a solution (@sec:combine).
-3. We replace each lattice point of this prototile by a chiral $30\times30$
-   polyomino whose interlocking "keys" lock all tiles onto a common grid with
-   the same chirality, extending the reduction from lattice rigid motions on
-   $\Z^2$ to arbitrary Euclidean motions (including continuous rotations and
-   reflections) on $\R^2$ (@sec:euclidean).
-
-Each reduction preserves solvability in both directions.
-% and preserves full periodicity in the reverse direction, yielding @cor:aperiodic
-% when applied to a periodic preplacement that admits a completion but no fully
-% periodic completion \cite[Corollary~5.8]{Trominoes}.
-
-In this section, we give the high-level intuition and illustrate the main ideas on
-simplified examples.  For full technical details and proofs, see the companion
-AI half ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf)) and
-the internal Lean~4 proof modules (linked in the footnotes below, beyond the
-public abstract statements of @sec:lean).
-
 : figure[!htbp]
   \centering
   : tikzpicture[>=Latex,font=\small]
@@ -711,10 +679,46 @@ public abstract statements of @sec:lean).
     motions (@sec:euclidean).
   @=fig:overview
 
+\noindent
+We prove @thm:undecidability via three computable reductions, as summarized in
+@fig:overview:
+0. We start from ***periodic tromino completion*** (@sec:completion), proved
+   co-RE-complete in \cite[Theorem~5.7]{Trominoes}: given a periodic
+   preplacement of nonoverlapping $\tromH$ trominoes in $\Z^2$, decide whether
+   the remaining cells can be tiled by $\tromH$ trominoes.
+1. We reduce this problem to ***simultaneous tiling*** on an $M\times M$ torus
+   (@sec:simultaneous): we construct a family of "test" tiles such that, if a
+   single set of translation vectors tiles the torus separately with each test
+   tile, then that set must encode the preplacement; completing the
+   preplacement then corresponds to tiling the translation vectors, viewed as
+   a point set and repeated periodically across $\Z^2$, by copies of a spaced
+   $\tromH$ tromino (three equally spaced collinear points).
+2. We pack the test tiles and the spaced $\tromH$ tromino into a single centrally
+   symmetric (disconnected) prototile for $\Z^2$ that tiles by lattice
+   translations and quarter-turns if and only if the simultaneous tiling
+   instance has a solution (@sec:combine).
+3. We replace each lattice point of this prototile by a chiral $30\times30$
+   polyomino whose interlocking "keys" lock all tiles onto a common grid with
+   the same chirality, extending the reduction from lattice rigid motions on
+   $\Z^2$ to arbitrary Euclidean motions (including continuous rotations and
+   reflections) on $\R^2$ (@sec:euclidean).
+
+\noindent
+Each reduction preserves solvability in both directions.
+% and preserves full periodicity in the reverse direction, yielding @cor:aperiodic
+% when applied to a periodic preplacement that admits a completion but no fully
+% periodic completion \cite[Corollary~5.8]{Trominoes}.
+
+In this section, we give the high-level intuition and illustrate the main ideas on
+simplified examples.  For full technical details and proofs, see the companion
+AI half ([`slop.pdf`](https://slef.github.io/one-tile-paper/slop.pdf)) and
+the internal Lean~4 proof modules (linked in the footnotes below, beyond the
+public abstract statements of @sec:lean).
+
 ## Periodic Tromino Completion @=sec:completion
 
-In this paper, we use ***tromino*** (short for *straight tromino*) to mean the
-$1\times3$ rectangle $\tromH$, in either orientation.  In the ***tromino
+In this paper, a ***(straight) tromino*** is the $1\times3$ polyomino $\tromH$
+(three consecutive points in a row or column of $\Z^2$).  In the ***tromino
 completion*** problem, we are given a collection of nonoverlapping preplaced
 trominoes in $\Z^2$ and wish to determine whether the remaining cells can be
 tiled by trominoes.  For finitely many preplaced trominoes, this problem is
@@ -726,10 +730,12 @@ co-RE-complete:
 
 : theorem[{MIT--ULB CompGeom Group \cite[Theorem~5.7]{Trominoes}}] @=thm:completion
   Given a periodic preplacement of nonoverlapping trominoes in $\Z^2$,
-  deciding whether the preplacement can be completed to a tiling by
+  deciding whether the preplacement can be completed to a tiling of $\Z^2$ by
   trominoes is co-RE-complete, and hence undecidable.[^source]
   [^source]:
-    \leanlogo{} The hardness direction is \leanstep{Hardness}{OneTile.source_hard}.
+    \leanlogo{} \leanstep{Hardness}{OneTile.source_hard} gives the hardness
+    direction we need, imported from the full co-RE-completeness formalization
+    in [lean-trominoes](https://github.com/edemaine/lean-trominoes) [[LeanTrominoes]].
 
 : figure[htbp]
   \centering
@@ -779,7 +785,7 @@ co-RE-complete:
     \node[below=4pt] at (2,0) {One box};
     \node[below=4pt] at (12.4,0) {Periodic preplacement};
     \node[below=4pt] at (26.8,0) {One completion};
-  \caption: The black trominoes repeat every four rows and columns.  The purple ones complete the tiling.
+  \caption: The black trominoes repeat every four rows and columns.  The purple trominoes complete the tiling.
   @=fig:parity
 
 A completion need not have the same periods as the preplacement.
@@ -798,7 +804,7 @@ intermediate problem on the discrete $M\times M$ torus $(\Z/M\Z)^2$ (an
 $M\times M$ grid with opposite sides identified).  We ask for a single set
 $E_0\subseteq(\Z/M\Z)^2$ of translation vectors that separately tiles the torus
 with each tile in a given family, while also allowing its periodic extension to
-$\Z^2$ to be tiled by scaled trominoes.  To define this problem precisely, we
+$\Z^2$ to be tiled by spaced trominoes.  To define this problem precisely, we
 need some notation and terminology.
 
 For sets $A,B$ of points, their ***Minkowski sum*** is
@@ -1028,7 +1034,7 @@ To recover a tromino completion from a spaced-tromino tiling of this fixed set
 $E_c$, observe that the three points of any tromino of spacing $2$ have the
 same coordinate parities (the same residues modulo $2$), so undoing the shift
 and scaling recovers a monochromatic tromino tiling; replacing its black
-trominoes by the preplaced ones yields a completion.
+trominoes by the preplacement yields a completion.
 
 In the general reduction, however, $E$ is part of the solution rather than fixed
 in advance, so the main challenge in recovering a completion is ensuring that

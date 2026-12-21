@@ -144,8 +144,8 @@ abbrev RealPoint := EuclideanSpace ℝ (Fin 2)
 /-- Embed a lattice point `(x, y) ∈ ℤ²` into `ℝ²`. -/
 def toReal : Point → RealPoint := fun (x, y) => !₂[x, y]
 
-/-- The solid body of a prototile: the union of the unit squares
-`[p.1, p.1 + 1] × [p.2, p.2 + 1]` for `p ∈ P`. -/
+/-- The solid body of a prototile: the union of the unit squares `p + [0, 1]²`
+for `p ∈ P`. -/
 def Solid (P : Prototile) : Set RealPoint :=
   {q | ∃ p ∈ P, ∀ i, toReal p i ≤ q i ∧ q i ≤ toReal p i + 1}
 
@@ -154,8 +154,8 @@ rotations and translations and optionally a reflection. The notation
 `RealPoint ≃ᵃⁱ[ℝ] RealPoint` means Mathlib's `AffineIsometryEquiv` over `ℝ`. -/
 abbrev Motion := RealPoint ≃ᵃⁱ[ℝ] RealPoint
 
-/-- Real lattice rigid motions: Euclidean motions that agree on `ℤ²` with a
-lattice rigid motion. -/
+/-- Real lattice rigid motions: Euclidean motions extending a `ℤ²` lattice rigid
+motion. -/
 def realLatticeRigidMotions : Set Motion :=
   {f | ∃ g ∈ latticeRigidMotions, ∀ p, f (toReal p) = toReal (g p)}
 
