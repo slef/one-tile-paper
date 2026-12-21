@@ -139,7 +139,7 @@
 \NewDocumentCommand{\leanident}{m}
   {\texttt{\str_map_inline:nn {#1} {##1\str_if_eq:nnT {##1} {_} {\allowbreak}}}}
 \ExplSyntaxOff
-\newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{docblue!80!black}{\leanquoteref[text=\leanident{#2}]{#2}}}}
+\newcommand{\leanthm}[2]{\hyperlink{lean-#1}{\textcolor{docblue!80!black}{{\leanquotesetup{link=false}\leanquoteref[text=\leanident{#2}]{#2}}}}}
 \newcommand{\leanstep}[2]{\textcolor{docblue!80!black}{\leanquoteref[file=OneTile/#1.lean,text=\leanident{#2}]{#2}}}
 \numberwithin{equation}{section}
 \setlength{\emergencystretch}{2em}
