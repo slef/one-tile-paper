@@ -18,8 +18,11 @@ run_cmd do
       ``FourKey.isometries_undecidable, ``FourKey.symmetric_undecidable,
       ``OneTile.Abstract.tiling_coRE_complete, ``OneTile.Abstract.tiling_undecidable,
       ``OneTile.Abstract.central_tiling_coRE_complete, ``OneTile.Abstract.central_tiling_undecidable,
-      ``OneTile.Abstract.aperiodic_tile, ``OneTile.Abstract.real_tiling_coRE_hard,
-      ``OneTile.Abstract.real_tiling_undecidable] do
+      ``OneTile.Abstract.aperiodic_tile, ``OneTile.Abstract.real_tiling_coRE_complete,
+      ``OneTile.Abstract.central_real_tiling_coRE_complete,
+      ``OneTile.Abstract.real_tiling_coRE_hard,
+      ``OneTile.Abstract.real_tiling_undecidable,
+      ``OneTile.Abstract.real_aperiodic_tile] do
     let deps ← Lean.collectAxioms name
     for ax in deps do
       unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -75,5 +78,8 @@ run_cmd do
 #check OneTile.Abstract.central_tiling_coRE_complete
 #check OneTile.Abstract.central_tiling_undecidable
 #check OneTile.Abstract.aperiodic_tile
+#check OneTile.Abstract.real_tiling_coRE_complete
+#check OneTile.Abstract.central_real_tiling_coRE_complete
 #check OneTile.Abstract.real_tiling_coRE_hard
 #check OneTile.Abstract.real_tiling_undecidable
+#check OneTile.Abstract.real_aperiodic_tile

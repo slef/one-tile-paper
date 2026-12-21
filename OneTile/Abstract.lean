@@ -24,8 +24,12 @@ when lattice reflections are allowed.
 For the solid body in `ℝ²` (the union of unit squares), we show that deciding
 tileability of a centrally symmetric prototile is co-RE-hard (and hence
 undecidable) for any set of Euclidean motions containing all compositions of
-integer translations and quarter-turns — in particular, for arbitrary
-translations and rotations, with or without reflections.
+integer translations and quarter-turns, and co-RE-complete whenever the set of
+motions is also closed under arbitrary real translations — in particular, for
+arbitrary translations and rotations, with or without reflections. Moreover,
+there exists a centrally symmetric prototile that tiles `ℤ²` and `ℝ²` by
+lattice translations and quarter-turns, yet admits no fully periodic tiling of
+`ℤ²` or `ℝ²` even under arbitrary Euclidean motions (including reflections).
 
 To check whether the formalization proves the intended main results, the
 reader only needs to check the definitions and theorem statements in this
@@ -159,13 +163,52 @@ lattice rigid motion. -/
 def realLatticeRigidMotions : Set Motion :=
   {f | ∃ g ∈ latticeRigidMotions, ∀ p, f (embed p) = embed (g p)}
 
-/-- The solid body of `P` tiles `ℝ²` using motions from `motions` if there is
-a set `T` of placed tiles, each represented by a motion `t ∈ motions`, such
-that Lebesgue-almost every point `x ∈ ℝ²` belongs to the placed copy of
-`Solid P` under a unique `t ∈ T` (`∃ p ∈ Solid P, t p = x`). -/
+/-- All placements of `Solid P` obtainable via motions in `motions`. -/
+def RealPlacements (P : Prototile) (motions : Set Motion) : Set (Set RealPoint) :=
+  {{f x | x ∈ Solid P} | f ∈ motions}
+
+/-- A tiling of `ℝ²` is a set `T` of tiles (subsets of `ℝ²`) such that
+Lebesgue-almost every point `x ∈ ℝ²` belongs to a unique tile `A ∈ T`. -/
+def IsRealTiling (T : Set (Set RealPoint)) : Prop :=
+  ∀ᵐ x ∂MeasureTheory.volume, ∃! A ∈ T, x ∈ A
+
+/-- The solid body of `P` tiles `ℝ²` using motions from `motions`. -/
 def RealTiles (P : Prototile) (motions : Set Motion) : Prop :=
-  ∃ T ⊆ motions, ∀ᵐ x ∂MeasureTheory.volume,
-    ∃! t ∈ T, ∃ p ∈ Solid P, t p = x
+  ∃ T ⊆ RealPlacements P motions, IsRealTiling T
+
+/-- `u ∈ ℝ²` is a translational period of a real tiling `T` if translating
+tiles by `u` preserves `T`. -/
+def IsRealPeriod (T : Set (Set RealPoint)) (u : RealPoint) : Prop :=
+  ∀ A, A ∈ T ↔ {x + u | x ∈ A} ∈ T
+
+/-- A real tiling `T` of `ℝ²` is fully periodic if it has two `ℝ`-linearly
+independent periods `u, v ∈ ℝ²`. -/
+def RealFullyPeriodic (T : Set (Set RealPoint)) : Prop :=
+  ∃ u v, LinearIndependent ℝ ![u, v] ∧ IsRealPeriod T u ∧ IsRealPeriod T v
+
+/-- A set of Euclidean motions is translation-invariant if composing any motion
+in the set with any real translation stays in the set. -/
+def TranslationInvariant (motions : Set Motion) : Prop :=
+  ∀ f ∈ motions, ∀ v : RealPoint, ∀ g : Motion, (∀ x, g x = f x + v) → g ∈ motions
+
+/-- **Theorem.** For any translation-invariant set of Euclidean motions
+containing all compositions of integer translations and quarter-turns (in
+particular, all translations and rotations, with or without reflections),
+deciding whether the solid body of a prototile tiles `ℝ²` is co-RE-complete. -/
+theorem real_tiling_coRE_complete (motions : Set Motion)
+    (hm : realLatticeRigidMotions ⊆ motions)
+    (ht : TranslationInvariant motions) :
+    LeanWang.CoREComplete fun P : Prototile => RealTiles P motions :=
+  AbstractBridge.real_tiling_coRE_complete motions hm ht
+
+/-- **Theorem.** The same Euclidean co-RE-completeness holds even when
+restricted to centrally symmetric prototiles. -/
+theorem central_real_tiling_coRE_complete (motions : Set Motion)
+    (hm : realLatticeRigidMotions ⊆ motions)
+    (ht : TranslationInvariant motions) :
+    LeanWang.CoREComplete fun P : Prototile =>
+      CentrallySymmetric P ∧ RealTiles P motions :=
+  AbstractBridge.central_real_tiling_coRE_complete motions hm ht
 
 /-- **Theorem.** It is co-RE-hard to decide whether the solid body of a
 centrally symmetric prototile tiles `ℝ²` for any set of Euclidean motions
@@ -189,5 +232,17 @@ theorem real_tiling_undecidable (motions : Set Motion)
     ¬ ComputablePred fun P : Prototile =>
       CentrallySymmetric P ∧ RealTiles P motions :=
   AbstractBridge.central_real_tiling_undecidable motions hm
+
+/-- **Corollary.** There exists a centrally symmetric prototile that tiles `ℤ²`
+and `ℝ²` using only lattice translations and quarter-turns, yet admits no fully
+periodic tiling of `ℤ²` or `ℝ²` even under arbitrary Euclidean motions
+(including reflections). -/
+theorem real_aperiodic_tile :
+    ∃ P : Prototile, CentrallySymmetric P ∧
+      Tiles P latticeRigidMotions ∧
+      RealTiles P realLatticeRigidMotions ∧
+      (∀ T ⊆ Placements P latticeIsometries, IsTiling T → ¬ FullyPeriodic T) ∧
+      (∀ T ⊆ RealPlacements P Set.univ, IsRealTiling T → ¬ RealFullyPeriodic T) :=
+  AbstractBridge.real_aperiodic_tile
 
 end OneTile.Abstract

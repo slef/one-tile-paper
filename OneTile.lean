@@ -33,4 +33,7 @@ import OneTile.Directional
 import OneTile.KeyCounts
 import OneTile.CircuitRead
 import OneTile.Promise
+import OneTile.RealPeriodicity
+import OneTile.GridSnap
+import OneTile.RealBridge
 import OneTile.Abstract

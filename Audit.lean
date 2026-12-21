@@ -271,6 +271,11 @@ run_cmd do
 #print axioms OneTile.central_promise_of_source
 #print axioms OneTile.FourKey.proper_of_source
 #print axioms OneTile.FourKey.all_of_source
+#print axioms OneTile.FourKey.recover_periodic_dense
+#print axioms OneTile.FourKey.gridSnap_iff
+#print axioms OneTile.FourKey.planeTiles_coRE_of_translationInvariant
+#print axioms OneTile.RealBridge.realTiles_coRE
+#print axioms OneTile.RealBridge.real_no_double_period
 #print axioms OneTile.Abstract.tiling_coRE_complete
 #check OneTile.Abstract.tiling_coRE_complete
 #print axioms OneTile.Abstract.tiling_undecidable
@@ -281,7 +286,13 @@ run_cmd do
 #check OneTile.Abstract.central_tiling_undecidable
 #print axioms OneTile.Abstract.aperiodic_tile
 #check OneTile.Abstract.aperiodic_tile
+#print axioms OneTile.Abstract.real_tiling_coRE_complete
+#check OneTile.Abstract.real_tiling_coRE_complete
+#print axioms OneTile.Abstract.central_real_tiling_coRE_complete
+#check OneTile.Abstract.central_real_tiling_coRE_complete
 #print axioms OneTile.Abstract.real_tiling_coRE_hard
 #check OneTile.Abstract.real_tiling_coRE_hard
 #print axioms OneTile.Abstract.real_tiling_undecidable
 #check OneTile.Abstract.real_tiling_undecidable
+#print axioms OneTile.Abstract.real_aperiodic_tile
+#check OneTile.Abstract.real_aperiodic_tile

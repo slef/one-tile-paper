@@ -118,9 +118,8 @@
   is the *AI half* of a ***hybrid human/AI paper***: it was written by large
   language models (LLMs) and is intended for AI consumption rather than human
   reading.
-  The undecidability proof has been formalized in Lean~4.  This draft
-  has not been independently reviewed, and some results go beyond the
-  formalization.
+  The main theorems and corollary have been formalized in Lean~4, although
+  this prose draft has not been independently reviewed.
   See the companion *human half*
   ([`paper.pdf`](https://slef.github.io/one-tile-paper/paper.pdf),
   source [`paper.texlish`](https://github.com/slef/one-tile-paper/blob/main/paper.texlish))
@@ -148,6 +147,8 @@
     \leanstep{Abstract}{tiling_undecidable},
     \leanstep{Abstract}{central_tiling_coRE_complete},
     \leanstep{Abstract}{central_tiling_undecidable},
+    \leanstep{Abstract}{real_tiling_coRE_complete},
+    \leanstep{Abstract}{central_real_tiling_coRE_complete},
     \leanstep{Abstract}{real_tiling_coRE_hard}, and
     \leanstep{Abstract}{real_tiling_undecidable} in `OneTile/Abstract.lean`.
 
@@ -158,8 +159,8 @@
   periodic tiling of $\Z^2$ or $\RR^2$ even under arbitrary Euclidean motions
   (including reflections).[^lean-aperiodic]
   [^lean-aperiodic]:
-    \leanlogo{} See \leanstep{Abstract}{aperiodic_tile} for the $\Z^2$ statement
-    (even with lattice reflections).
+    \leanlogo{} See \leanstep{Abstract}{aperiodic_tile} (for $\Z^2$) and
+    \leanstep{Abstract}{real_aperiodic_tile} (for $\Z^2$ and $\RR^2$).
 
 Throughout, $J(x,y)=(-y,x)$ denotes the counterclockwise quarter-turn of $\Z^2$
 (or $\RR^2$), and a prototile need not be connected. In an abelian group $G$,
@@ -338,7 +339,7 @@ co-RE-complete:
     }
     \foreach \s in {6.4,20.8} {
       \begin{scope}[shift={(\s,0)}]
-        \draw[period] (4,0) -- (4,8) (8,0) -- (8,8) (0,4) -- (12,4);
+        \draw[period] (0,0) rectangle (12,8) (4,0) -- (4,8) (8,0) -- (8,8) (0,4) -- (12,4);
       \end{scope}
     }
     \foreach \x in {4,18.4} {
@@ -566,13 +567,16 @@ A tromino is ***monochromatic*** if its three cells have the same color.
 : figure[!htbp]
   \centering
   : tikzpicture[x=0.32cm,y=0.32cm,>=Latex,font=\small]
+    \tikzset{period/.style={draw=figorange!85!black,line width=0.9pt,dash pattern=on 2.4pt off 1.5pt}}
     \fill[black!85] (0,6) rectangle (6,8);
     \fill[black!85] (6,2) rectangle (8,8);
     \draw[black!45,thin] (0,0) grid[step=0.64cm] (8,8);
+    \draw[period] (0,0) rectangle (8,8);
     \foreach \s/\w in {11/8,22/24} {
       \begin{scope}[shift={(\s,0)}]
         \draw[black!14,very thin] (0,0) grid[step=0.32cm] (\w,8);
         \draw[black!45,thin] (0,0) grid[step=0.64cm] (\w,8);
+        \draw[period] (0,0) rectangle (\w,8);
       \end{scope}
     }
     % Shift the black points one unit to the right in their blocks.
@@ -584,7 +588,7 @@ A tromino is ***monochromatic*** if its three cells have the same color.
     \end{scope}
     % The completion in Figure 2, doubled and shifted according to color.
     \begin{scope}[shift={(22,0)}]
-      \draw[figorange!85!black,thick,dashed] (8,0) -- (8,8) (16,0) -- (16,8);
+      \draw[period] (8,0) -- (8,8) (16,0) -- (16,8);
       \foreach \s in {0,8,16} {
         \draw[very thick] (\s+1.5,6.5) -- ++(4,0);
         \draw[very thick] (\s+7.5,2.5) -- ++(0,4);
@@ -2655,9 +2659,10 @@ more than $120m\ge 240$ units.
   periodic tiling of $\Z^2$ by lattice translates and quarter-turns of $F$.[^lean-eucred]
   [^lean-eucred]:
     \leanlogo{} See \leanstep{KeyReduction}{FourKey.correct} (lattice),
-    \leanstep{RealRecovery}{FourKey.recover_dense}, and
-    \leanstep{Euclidean}{FourKey.euclidean} (Euclidean existence; transfer of
-    real periods is outside the formalization).
+    \leanstep{RealRecovery}{FourKey.recover_dense},
+    \leanstep{Euclidean}{FourKey.euclidean}, and
+    \leanstep{RealPeriodicity}{FourKey.recover_periodic_dense} (transfer of
+    real periods).
 
 : proof
   If $\Z^2=\bigsqcup_\alpha(u_\alpha+J^{k_\alpha}(F))$ is a tiling by lattice
@@ -2729,8 +2734,8 @@ more than $120m\ge 240$ units.
   particular, deciding whether $\Pi(F)$ tiles $\RR^2$ using $\mathcal{M}_S$ lies
   in co-RE.[^lean-gridsnap]
   [^lean-gridsnap]:
-    \leanlogo{} Outside the Lean formalization (co-RE membership in Lean is
-    proved for lattice motions).
+    \leanlogo{} See \leanstep{GridSnap}{FourKey.gridSnap_iff} and
+    \leanstep{GridSnap}{FourKey.planeTiles_coRE_of_translationInvariant}.
 
 : proof
   If $F$ tiles $\Z^2$ using lattice translations and orientations in

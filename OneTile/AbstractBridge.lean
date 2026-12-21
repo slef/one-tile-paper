@@ -1,4 +1,5 @@
 import OneTile.Hardness
+import OneTile.RealBridge
 import Mathlib.Analysis.Normed.Affine.Isometry
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
@@ -63,21 +64,17 @@ private def MotionFullyPeriodic (T : Set (AbsPoint → AbsPoint)) : Prop :=
     (∀ f, (· + v) ∘ f ∈ T ↔ f ∈ T) ∧
     LinearIndependent ℤ ![u, v]
 
-abbrev AbsRealPoint := EuclideanSpace ℝ (Fin 2)
-
-def AbsSolid (P : AbsPrototile) : Set AbsRealPoint :=
-  {x | ∃ p ∈ P, (p.1 : ℝ) ≤ x 0 ∧ x 0 ≤ p.1 + 1 ∧ (p.2 : ℝ) ≤ x 1 ∧ x 1 ≤ p.2 + 1}
-
-abbrev AbsMotion := AbsRealPoint ≃ᵃⁱ[ℝ] AbsRealPoint
-
-def AbsEmbed (p : AbsPoint) : AbsRealPoint := !₂[p.1, p.2]
-
-def AbsRealLatticeRigidMotions : Set AbsMotion :=
-  {f | ∃ g ∈ AbsLatticeRigidMotions, ∀ p, f (AbsEmbed p) = AbsEmbed (g p)}
-
-def AbsRealTiles (P : AbsPrototile) (motions : Set AbsMotion) : Prop :=
-  ∃ T ⊆ motions, ∀ᵐ x ∂MeasureTheory.volume,
-    ∃! f ∈ T, x ∈ f '' AbsSolid P
+abbrev AbsRealPoint := RealBridge.AbsRealPoint
+abbrev AbsSolid := RealBridge.AbsSolid
+abbrev AbsMotion := RealBridge.AbsMotion
+abbrev AbsEmbed := RealBridge.AbsEmbed
+abbrev AbsRealLatticeRigidMotions := RealBridge.AbsRealLatticeRigidMotions
+abbrev AbsRealPlacements := RealBridge.AbsRealPlacements
+abbrev AbsIsRealTiling := RealBridge.AbsIsRealTiling
+abbrev AbsRealTiles := RealBridge.AbsRealTiles
+abbrev AbsIsRealPeriod := RealBridge.AbsIsRealPeriod
+abbrev AbsRealFullyPeriodic := RealBridge.AbsRealFullyPeriodic
+abbrev AbsTranslationInvariant := RealBridge.AbsTranslationInvariant
 
 /-! ### Lattice tiling equivalences -/
 
@@ -935,243 +932,11 @@ theorem aperiodic_tile :
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/
 
-noncomputable section
-
-private def half : AbsRealPoint := WithLp.toLp 2 ![((1 : ℝ) / 2), (1 / 2)]
-
-private def toPlane (x : AbsRealPoint) : FourKey.Plane := (x 0, x 1)
-private def ofPlane (z : FourKey.Plane) : AbsRealPoint := WithLp.toLp 2 ![z.1, z.2]
-
-private theorem toPlane_ofPlane (z : FourKey.Plane) : toPlane (ofPlane z) = z := by
-  rcases z with ⟨a, b⟩
-  rfl
-
-private theorem ofPlane_toPlane (x : AbsRealPoint) : ofPlane (toPlane x) = x := by
-  ext i
-  fin_cases i <;> rfl
-
-private def conjFrame (f : AbsMotion) : FourKey.Frame where
-  toFun z := toPlane (f (ofPlane z + half) - half)
-  invFun z := toPlane (f.symm (ofPlane z + half) - half)
-  left_inv z := by simp [ofPlane_toPlane, toPlane_ofPlane]
-  right_inv z := by simp [ofPlane_toPlane, toPlane_ofPlane]
-  continuous_toFun := by
-    have hcont : Continuous (fun z : FourKey.Plane => f (ofPlane z + half) - half) := by
-      have hof : Continuous ofPlane := by
-        refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 => ℝ)).comp ?_
-        refine continuous_pi fun i => ?_
-        fin_cases i
-        · simpa using continuous_fst
-        · simpa using continuous_snd
-      exact (f.continuous.comp (hof.add continuous_const)).sub continuous_const
-    exact ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0).comp hcont).prodMk
-      ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 1).comp hcont)
-  continuous_invFun := by
-    have hcont : Continuous (fun z : FourKey.Plane => f.symm (ofPlane z + half) - half) := by
-      have hof : Continuous ofPlane := by
-        refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 => ℝ)).comp ?_
-        refine continuous_pi fun i => ?_
-        fin_cases i
-        · simpa using continuous_fst
-        · simpa using continuous_snd
-      exact (f.symm.continuous.comp (hof.add continuous_const)).sub continuous_const
-    exact ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0).comp hcont).prodMk
-      ((PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 1).comp hcont)
-
-private theorem conjFrame_apply (f : AbsMotion) (z : FourKey.Plane) :
-    conjFrame f z = toPlane (f (ofPlane z + half) - half) := rfl
-
-private theorem conjFrame_inj : Function.Injective conjFrame := by
-  intro f g h
-  apply AffineIsometryEquiv.ext
-  intro x
-  have h1 := congrArg (fun k : FourKey.Frame => k (toPlane (x - half))) h
-  rw [conjFrame_apply, conjFrame_apply, ofPlane_toPlane, sub_add_cancel] at h1
-  have h2 := congrArg ofPlane h1
-  rw [ofPlane_toPlane, ofPlane_toPlane] at h2
-  exact sub_left_inj.mp h2
-
-private theorem conjFrame_rigid (f : AbsMotion) : FourKey.Rigid (conjFrame f) := by
-  let e₀ : AbsRealPoint := ofPlane (1, 0)
-  let e₁ : AbsRealPoint := ofPlane (0, 1)
-  let L := f.linearIsometryEquiv
-  let v₀ := L e₀
-  let v₁ := L e₁
-  have inner_eq (x y : AbsRealPoint) :
-      inner ℝ x y = x 0 * y 0 + x 1 * y 1 := by
-    rw [PiLp.inner_apply, Fin.sum_univ_two]
-    simp [mul_comm]
-  have h00 : (v₀ 0)^2 + (v₀ 1)^2 = 1 := by
-    have h := L.inner_map_map e₀ e₀
-    rw [inner_eq, inner_eq] at h
-    have : e₀ 0 = 1 ∧ e₀ 1 = 0 := ⟨rfl, rfl⟩
-    nlinarith [h, this.1, this.2]
-  have h11 : (v₁ 0)^2 + (v₁ 1)^2 = 1 := by
-    have h := L.inner_map_map e₁ e₁
-    rw [inner_eq, inner_eq] at h
-    have : e₁ 0 = 0 ∧ e₁ 1 = 1 := ⟨rfl, rfl⟩
-    nlinarith [h, this.1, this.2]
-  have h01 : v₀ 0 * v₁ 0 + v₀ 1 * v₁ 1 = 0 := by
-    have h := L.inner_map_map e₀ e₁
-    rw [inner_eq, inner_eq] at h
-    have h0 : e₀ 0 = 1 ∧ e₀ 1 = 0 := ⟨rfl, rfl⟩
-    have h1 : e₁ 0 = 0 ∧ e₁ 1 = 1 := ⟨rfl, rfl⟩
-    nlinarith [h, h0.1, h0.2, h1.1, h1.2]
-  obtain ⟨M, _, hM⟩ := FourKey.orthogonal (a := (f half - half) 0) (b := (f half - half) 1)
-    h00 h11 h01
-  refine ⟨M, Homeomorph.ext fun z => ?_⟩
-  rw [hM z, conjFrame_apply]
-  have hdecomp : ofPlane z = z.1 • e₀ + z.2 • e₁ := by
-    ext i
-    fin_cases i <;> simp [ofPlane, e₀, e₁]
-  have hf : f (ofPlane z + half) - half = (f half - half) + (z.1 • v₀ + z.2 • v₁) := by
-    have hv := f.map_vadd half (ofPlane z)
-    simp only [vadd_eq_add] at hv
-    rw [hv]
-    change (L (ofPlane z) + f half) - half = _
-    rw [hdecomp, map_add, map_smul, map_smul]
-    abel
-  rw [hf]
-  simp only [toPlane, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  ext <;> dsimp <;> ring
-
-private theorem solid_iff (P : Shape) (x : AbsRealPoint) :
-    x ∈ AbsSolid P ↔ toPlane (x - half) ∈ FourKey.solid P := by
-  constructor
-  · rintro ⟨p, hp, h0l, h0u, h1l, h1u⟩
-    refine ⟨p, hp, ?_, ?_⟩
-    · change |(x 0 - (1 : ℝ) / 2) - (p.1 : ℝ)| ≤ 1 / 2
-      rw [abs_le]; constructor <;> linarith
-    · change |(x 1 - (1 : ℝ) / 2) - (p.2 : ℝ)| ≤ 1 / 2
-      rw [abs_le]; constructor <;> linarith
-  · rintro ⟨p, hp, h0, h1⟩
-    change |(x 0 - (1 : ℝ) / 2) - (p.1 : ℝ)| ≤ 1 / 2 at h0
-    change |(x 1 - (1 : ℝ) / 2) - (p.2 : ℝ)| ≤ 1 / 2 at h1
-    rw [abs_le] at h0 h1
-    exact ⟨p, hp, by linarith, by linarith, by linarith, by linarith⟩
-
-private theorem conjFrame_image (f : AbsMotion) (P : Shape) (x : AbsRealPoint) :
-    x ∈ f '' AbsSolid P ↔ toPlane (x - half) ∈ conjFrame f '' FourKey.solid P := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨toPlane (y - half), (solid_iff P y).mp hy, ?_⟩
-    rw [conjFrame_apply, ofPlane_toPlane, sub_add_cancel]
-  · rintro ⟨z, hz, hzx⟩
-    refine ⟨ofPlane z + half, (solid_iff P _).mpr (by simpa [toPlane_ofPlane] using hz), ?_⟩
-    rw [conjFrame_apply] at hzx
-    have h1 := congrArg ofPlane hzx
-    rw [ofPlane_toPlane, ofPlane_toPlane] at h1
-    exact sub_left_inj.mp h1
-
-private theorem realTiles_iff_planeTiles (P : Shape) (motions : Set AbsMotion) :
-    AbsRealTiles P motions ↔ FourKey.PlaneTiles (conjFrame '' motions) P := by
-  let φ : AbsRealPoint → FourKey.Plane := fun x => toPlane (x - half)
-  let ψ : FourKey.Plane → AbsRealPoint := fun z => ofPlane z + half
-  have hφ_mp : MeasureTheory.MeasurePreserving φ MeasureTheory.volume MeasureTheory.volume := by
-    have h1 := MeasureTheory.measurePreserving_sub_right
-      (MeasureTheory.volume : MeasureTheory.Measure AbsRealPoint) half
-    have h2 := PiLp.volume_preserving_ofLp (Fin 2)
-    have h3 := MeasureTheory.volume_preserving_finTwoArrow ℝ
-    exact h3.comp (h2.comp h1)
-  have hψ_mp : MeasureTheory.MeasurePreserving ψ MeasureTheory.volume MeasureTheory.volume := by
-    have h1 := (MeasureTheory.volume_preserving_finTwoArrow ℝ).symm
-    have h2 := PiLp.volume_preserving_toLp (Fin 2)
-    have h3 := MeasureTheory.measurePreserving_add_right
-      (MeasureTheory.volume : MeasureTheory.Measure AbsRealPoint) half
-    have he : ψ = (fun x : AbsRealPoint => x + half) ∘
-        (WithLp.toLp 2) ∘ (MeasurableEquiv.finTwoArrow (α := ℝ)).symm := by
-      funext z; rcases z with ⟨a, b⟩; ext i; fin_cases i <;> rfl
-    rw [he]
-    exact h3.comp (h2.comp h1)
-  constructor
-  · rintro ⟨T, hT, hae⟩
-    refine ⟨conjFrame '' T, ?_, ?_⟩
-    · rintro _ ⟨f, hf, rfl⟩
-      exact ⟨conjFrame_rigid f, ⟨f, hT hf, rfl⟩⟩
-    · filter_upwards [hψ_mp.quasiMeasurePreserving.ae hae] with z hz
-      obtain ⟨f, ⟨hf, hfx⟩, hu⟩ := hz
-      have hφψ : φ (ψ z) = z := by simp [φ, ψ, toPlane_ofPlane]
-      refine ⟨conjFrame f, ⟨⟨f, hf, rfl⟩, ?_⟩, ?_⟩
-      · rw [← hφψ]; exact (conjFrame_image f P (ψ z)).mp hfx
-      · rintro _ ⟨⟨g, hg, rfl⟩, hgx⟩
-        rw [← hφψ] at hgx
-        exact congrArg conjFrame (hu g ⟨hg, (conjFrame_image g P (ψ z)).mpr hgx⟩)
-  · rintro ⟨F, hF, hae⟩
-    let T : Set AbsMotion := conjFrame ⁻¹' F ∩ motions
-    refine ⟨T, Set.inter_subset_right, ?_⟩
-    filter_upwards [hφ_mp.quasiMeasurePreserving.ae hae] with x hx
-    obtain ⟨g, ⟨hg, hgx⟩, hu⟩ := hx
-    obtain ⟨_, f, hfm, rfl⟩ := hF g hg
-    refine ⟨f, ⟨⟨hg, hfm⟩, (conjFrame_image f P x).mpr hgx⟩, ?_⟩
-    rintro f' ⟨⟨hf'F, _⟩, hfx'⟩
-    exact conjFrame_inj (hu (conjFrame f') ⟨hf'F, (conjFrame_image f' P x).mp hfx'⟩)
-
-private def quarterLinear (k : Fin 4) : AbsRealPoint ≃ₗᵢ[ℝ] AbsRealPoint where
-  toFun x := WithLp.toLp 2 ![
-    match k with | 0 => x 0 | 1 => -x 1 | 2 => -x 0 | 3 => x 1,
-    match k with | 0 => x 1 | 1 => x 0 | 2 => -x 1 | 3 => -x 0]
-  invFun x := WithLp.toLp 2 ![
-    match k with | 0 => x 0 | 1 => x 1 | 2 => -x 0 | 3 => -x 1,
-    match k with | 0 => x 1 | 1 => -x 0 | 2 => -x 1 | 3 => x 0]
-  left_inv x := by ext i; fin_cases k <;> fin_cases i <;> simp
-  right_inv x := by ext i; fin_cases k <;> fin_cases i <;> simp
-  map_add' x y := by ext i; fin_cases k <;> fin_cases i <;> simp <;> ring
-  map_smul' r x := by ext i; fin_cases k <;> fin_cases i <;> simp
-  norm_map' x := by
-    simp only [PiLp.norm_eq_of_L2, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
-    fin_cases k <;> simp [add_comm]
-
-private def latticeMotion (k : Fin 4) (t : Cell) : AbsMotion :=
-  (quarterLinear k).toAffineIsometryEquiv.trans
-    (AffineIsometryEquiv.constVAdd ℝ AbsRealPoint (ofPlane (t.1, t.2)))
-
-private theorem latticeMotion_apply (k : Fin 4) (t : Cell) (x : AbsRealPoint) :
-    latticeMotion k t x = ofPlane (t.1, t.2) + quarterLinear k x := rfl
-
-private theorem latticeMotion_mem (k : Fin 4) (t : Cell) :
-    latticeMotion k t ∈ AbsRealLatticeRigidMotions := by
-  refine ⟨rotMap k t, mem_quarterTurns.mpr ⟨_, _, rfl⟩, fun p => ?_⟩
-  rw [latticeMotion_apply]
-  ext i
-  fin_cases k <;> fin_cases i <;> simp [AbsEmbed, ofPlane, quarterLinear, rotMap, turns, J]
-
-private theorem admitsGrid_of_subset {motions : Set AbsMotion}
-    (hm : AbsRealLatticeRigidMotions ⊆ motions) :
-    FourKey.AdmitsGrid (conjFrame '' motions) := by
-  intro k hk t
-  have hk4 : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
-  rcases hk4 with rfl | rfl | rfl | rfl
-  · refine ⟨latticeMotion 0 t, hm (latticeMotion_mem 0 t), Homeomorph.ext fun z => ?_⟩
-    rw [FourKey.frame_formula, conjFrame_apply, latticeMotion_apply]
-    simp [toPlane, ofPlane, half, quarterLinear, Prod.ext_iff]
-    constructor <;> ring
-  · refine ⟨latticeMotion 1 (t.1 + 1, t.2), hm (latticeMotion_mem 1 _), Homeomorph.ext fun z => ?_⟩
-    rw [FourKey.frame_formula, conjFrame_apply, latticeMotion_apply]
-    simp [toPlane, ofPlane, half, quarterLinear, Prod.ext_iff]
-    constructor <;> ring
-  · refine ⟨latticeMotion 2 (t.1 + 1, t.2 + 1), hm (latticeMotion_mem 2 _), Homeomorph.ext fun z => ?_⟩
-    rw [FourKey.frame_formula, conjFrame_apply, latticeMotion_apply]
-    simp [toPlane, ofPlane, half, quarterLinear, Prod.ext_iff]
-    constructor <;> ring
-  · refine ⟨latticeMotion 3 (t.1, t.2 + 1), hm (latticeMotion_mem 3 _), Homeomorph.ext fun z => ?_⟩
-    rw [FourKey.frame_formula, conjFrame_apply, latticeMotion_apply]
-    simp [toPlane, ofPlane, half, quarterLinear, Prod.ext_iff]
-    constructor <;> ring
-
 theorem central_real_tiling_coRE_hard (motions : Set AbsMotion)
     (hm : AbsRealLatticeRigidMotions ⊆ motions) :
     LeanWang.CoREHard fun P : AbsPrototile =>
-      AbsCentrallySymmetric P ∧ AbsRealTiles P motions := by
-  obtain ⟨f, hf, hok⟩ := Mask.symmetric_reduction
-  intro α _ p hp
-  refine (source_hard p hp).trans
-    ⟨fun i => FourKey.replace (f i), FourKey.replace_pr.to_comp.comp hf, fun i => ?_⟩
-  have hsym : AbsCentrallySymmetric (FourKey.replace (f i)) :=
-    ⟨(59, 59), FourKey.central (c := (1, 1)) (hok i).2.2⟩
-  have hiff : Source.Problem i ↔ AbsRealTiles (FourKey.replace (f i)) motions :=
-    (hok i).1.trans ((FourKey.euclidean (admitsGrid_of_subset hm) (f i)).trans
-      (realTiles_iff_planeTiles _ motions).symm)
-  exact ⟨fun hi => ⟨hsym, hiff.mp hi⟩, fun h => hiff.mpr h.2⟩
+      AbsCentrallySymmetric P ∧ AbsRealTiles P motions :=
+  RealBridge.central_real_tiling_coRE_hard_of_source source_hard motions hm
 
 theorem central_real_tiling_undecidable (motions : Set AbsMotion)
     (hm : AbsRealLatticeRigidMotions ⊆ motions) :
@@ -1179,6 +944,34 @@ theorem central_real_tiling_undecidable (motions : Set AbsMotion)
       AbsCentrallySymmetric P ∧ AbsRealTiles P motions :=
   undecidable_of_coRE_hard (central_real_tiling_coRE_hard motions hm)
 
-end
+theorem real_tiling_coRE_complete (motions : Set AbsMotion)
+    (hm : AbsRealLatticeRigidMotions ⊆ motions)
+    (ht : AbsTranslationInvariant motions) :
+    LeanWang.CoREComplete fun P : AbsPrototile => AbsRealTiles P motions :=
+  RealBridge.real_tiling_coRE_complete_of_source source_hard motions hm ht
+
+theorem central_real_tiling_coRE_complete (motions : Set AbsMotion)
+    (hm : AbsRealLatticeRigidMotions ⊆ motions)
+    (ht : AbsTranslationInvariant motions) :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsRealTiles P motions :=
+  RealBridge.central_real_tiling_coRE_complete_of_source source_hard
+    centrallySymmetric_computable motions hm ht
+
+theorem real_aperiodic_tile :
+    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧
+      AbsTiles P AbsLatticeRigidMotions ∧
+      AbsRealTiles P AbsRealLatticeRigidMotions ∧
+      (∀ T ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T → ¬ AbsFullyPeriodic T) ∧
+      (∀ T ⊆ AbsRealPlacements P Set.univ, AbsIsRealTiling T → ¬ AbsRealFullyPeriodic T) := by
+  obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
+  obtain ⟨hreal_tiles, hreal_aper⟩ := RealBridge.real_aperiodic_part_of_central htiles hno
+  refine ⟨FourKey.replace s, ⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
+    (tiles_quarterTurns_iff _).mp ((FourKey.proper s).mp htiles),
+    hreal_tiles,
+    fun _ hsub htil hd => ?_,
+    hreal_aper⟩
+  obtain ⟨T', hT'sub, hT'til, hT'per⟩ := orbit_normalize_periodic hsub htil hd
+  exact hno (recover_independent hT'sub hT'til hT'per)
 
 end OneTile.AbstractBridge

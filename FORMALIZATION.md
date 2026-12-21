@@ -24,7 +24,7 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
 | Circuit | Numerical instance of quotient tests and bar partition | Computable many-one reduction proved by finite certificate search |
 | Simultaneous quotient tests with a bar partition | One centrally symmetric lattice tile with quarter-turns | Proved |
 | Lattice quarter-turn tilings | All eight lattice orientations after four-key replacement | Proved |
-| Lattice quarter-turn tilings | Almost-everywhere tilings of the real plane after the same replacement | Proved |
+| Lattice quarter-turn tilings | Almost-everywhere tilings of the real plane after the same replacement | Proved, including period transfer and Euclidean co-RE membership |
 
 ## Main statements
 
@@ -32,9 +32,14 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
   computable decision procedure for a single input tile. Take
   `motions = latticeRigidMotions` for exactly the four rotations and
   integer translations. `Abstract.tiling_coRE_complete` gives the
-  complexity classification. `Abstract.aperiodic_tile` gives a centrally
-  symmetric tile that tiles by quarter-turns and translations but has
-  no **fully** periodic tiling even with reflections.
+  complexity classification. `Abstract.aperiodic_tile` and
+  `Abstract.real_aperiodic_tile` give a centrally symmetric tile that
+  tiles `ℤ²` and `ℝ²` by quarter-turns and lattice translations but has
+  no **fully** periodic tiling even under arbitrary Euclidean motions
+  (including reflections). `Abstract.real_tiling_coRE_complete` and
+  `Abstract.central_real_tiling_coRE_complete` establish Euclidean co-RE
+  completeness for any translation-invariant motion set containing all
+  real lattice rigid motions.
 * [Mask.symmetric_reduction](OneTile/MaskReduction.lean) gives a
   computable map preserving the answer on every input, including malformed
   prefills. Its output is symmetric about (1/2,1/2). The many-one
@@ -744,9 +749,17 @@ every other placement.
 
 In the forward direction, `thicken` discards the measure-zero set of
 pixel boundaries by rounding both real coordinates almost everywhere.
-This proves equivalence for existence. Transfer of two independent
-periods from real motions and the general co-RE upper bound for
-Euclidean tiling remain outside this formalization.
+[RealPeriodicity](OneTile/RealPeriodicity.lean) proves
+`FourKey.recover_periodic_dense`, transferring two `ℝ`-linearly
+independent translational periods from a real tiling of `replace s` back
+to a fully periodic lattice tiling of `s`. [GridSnap](OneTile/GridSnap.lean)
+proves `FourKey.gridSnap_iff` and
+`FourKey.planeTiles_coRE_of_translationInvariant`, snapping any
+polyomino tiling of `ℝ²` under a translation-invariant motion family onto
+`ℤ²` via one of finitely many `D₄` orientation subsets to establish
+Euclidean co-RE membership. [RealBridge](OneTile/RealBridge.lean) connects
+both results to the public statements in
+[OneTile/Abstract.lean](OneTile/Abstract.lean).
 
 ## Periodicity
 
