@@ -25,6 +25,7 @@ Lean 4 formalization:
   ([paper.texlish](paper.texlish)): the **human half** — a human-readable
   overview of the results, historical context, proof ideas, and Lean
   formalization. Start here.
+  Also [arXiv:2612.35666](https://arxiv.org/abs/2612.35666).
 - **[Technical overview (PDF)](https://slef.github.io/one-tile-paper/slop.pdf)**
   ([slop.texlish](slop.texlish)): the **AI half** — LLM-written definitions,
   theorem statements, constructions, and proofs, intended for AI consumption

@@ -24,6 +24,7 @@ This project is presented as a **hybrid human/AI paper**:
 
 - **[Paper (PDF)](paper.pdf)** — The **human half**: a human-readable overview
   of the results, historical context, proof ideas, and Lean formalization.
+  Also [arXiv:2612.35666](https://arxiv.org/abs/2612.35666).
 - **[Technical overview (PDF)](slop.pdf)** — The **AI half**: LLM-written
   definitions, constructions, and proofs, intended for AI consumption rather
   than human reading.
