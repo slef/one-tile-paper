@@ -40,7 +40,14 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
   `Abstract.real_tiling_coRE_complete` and
   `Abstract.central_real_tiling_coRE_complete` establish Euclidean co-RE
   completeness for any translation-invariant motion set containing all
-  real lattice rigid motions.
+  real lattice rigid motions. As an immediate corollary for centrally
+  symmetric prototiles `{P, R(P)}`, `Abstract.two_tile_trans_coRE_complete`,
+  `Abstract.central_two_tile_trans_coRE_complete`,
+  `Abstract.two_tile_real_trans_coRE_complete`,
+  `Abstract.central_two_tile_real_trans_coRE_complete`, and
+  `Abstract.two_tile_aperiodic` formalize two-tile
+  translational co-RE-completeness, undecidability, and aperiodicity in
+  both `ℤ²` and `ℝ²`.
 * [Mask.symmetric_reduction](OneTile/MaskReduction.lean) gives a
   computable map preserving the answer on every input, including malformed
   prefills. Its output is symmetric about (1/2,1/2). The many-one
@@ -149,7 +156,7 @@ the main results in [OneTile/Abstract.lean](OneTile/Abstract.lean)
 **Verification status.** Both audits ([Audit.lean](Audit.lean) and
 [AuditHardness.lean](AuditHardness.lean)) pass locally against the pinned
 upstream revisions (`lean-wang` `5de89ee`, `lean-trominoes` `96661a4d`),
-checking all local theorem declarations and all 16 main results strictly
+checking all local theorem declarations and all main results strictly
 under `propext`, `Classical.choice`, and `Quot.sound`, together with all
 transitive statement/definition dependencies of
 [OneTile/Abstract.lean](OneTile/Abstract.lean).

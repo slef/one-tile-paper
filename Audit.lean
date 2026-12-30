@@ -298,3 +298,13 @@ run_cmd do
 #check OneTile.Abstract.central_real_tiling_undecidable
 #print axioms OneTile.Abstract.real_aperiodic_tile
 #check OneTile.Abstract.real_aperiodic_tile
+#print axioms OneTile.Abstract.two_tile_trans_coRE_complete
+#check OneTile.Abstract.two_tile_trans_coRE_complete
+#print axioms OneTile.Abstract.central_two_tile_trans_coRE_complete
+#check OneTile.Abstract.central_two_tile_trans_coRE_complete
+#print axioms OneTile.Abstract.two_tile_real_trans_coRE_complete
+#check OneTile.Abstract.two_tile_real_trans_coRE_complete
+#print axioms OneTile.Abstract.central_two_tile_real_trans_coRE_complete
+#check OneTile.Abstract.central_two_tile_real_trans_coRE_complete
+#print axioms OneTile.Abstract.two_tile_aperiodic
+#check OneTile.Abstract.two_tile_aperiodic

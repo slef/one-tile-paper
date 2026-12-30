@@ -22,7 +22,12 @@ run_cmd do
       ``OneTile.Abstract.central_real_tiling_coRE_complete,
       ``OneTile.Abstract.central_real_tiling_coRE_hard,
       ``OneTile.Abstract.central_real_tiling_undecidable,
-      ``OneTile.Abstract.real_aperiodic_tile] do
+      ``OneTile.Abstract.real_aperiodic_tile,
+      ``OneTile.Abstract.two_tile_trans_coRE_complete,
+      ``OneTile.Abstract.central_two_tile_trans_coRE_complete,
+      ``OneTile.Abstract.two_tile_real_trans_coRE_complete,
+      ``OneTile.Abstract.central_two_tile_real_trans_coRE_complete,
+      ``OneTile.Abstract.two_tile_aperiodic] do
     let deps ← Lean.collectAxioms name
     for ax in deps do
       unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -83,3 +88,8 @@ run_cmd do
 #check OneTile.Abstract.central_real_tiling_coRE_hard
 #check OneTile.Abstract.central_real_tiling_undecidable
 #check OneTile.Abstract.real_aperiodic_tile
+#check OneTile.Abstract.two_tile_trans_coRE_complete
+#check OneTile.Abstract.central_two_tile_trans_coRE_complete
+#check OneTile.Abstract.two_tile_real_trans_coRE_complete
+#check OneTile.Abstract.central_two_tile_real_trans_coRE_complete
+#check OneTile.Abstract.two_tile_aperiodic

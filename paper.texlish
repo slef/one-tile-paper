@@ -177,6 +177,12 @@
   Our results contrast sharply with translational monotiling in $\Z^2$ or
   $\R^2$, which is decidable and always admits a periodic tiling whenever a
   tiling exists.
+  The basis for our construction is a recent proof by Yang and Shen that
+  translational tiling of $\Z^2$ by two disconnected polyominoes is
+  undecidable; in fact, our results imply theirs by taking our centrally
+  symmetric prototile and its $90^\circ$ rotation, yielding the first Lean
+  formalization of two-tile translational undecidability and aperiodicity
+  (even for congruent, centrally symmetric prototiles).
 
 : tcolorbox[colback=docblue!6!white,colframe=docblue!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
   This paper ([`paper.texlish`](https://github.com/slef/one-tile-paper/blob/main/paper.texlish))
@@ -425,6 +431,54 @@ Our construction yields the first example of a
   prototiles by searching in parallel for a tiling of a finite torus and an
   uncoverable finite box, contradicting @thm:undecidability.
 
+.# Translational tiling with two prototiles.
+Because our prototile is centrally symmetric (invariant under half-turns),
+its four quarter-turns reduce up to translation to just two prototiles: $P$
+and its $90^\circ$ rotation $R(P)$.
+Thus @thm:undecidability and @cor:aperiodic immediately imply and strengthen
+Yang and Shen's two-prototile translational results [[YangShen]], giving
+their first formalization in Lean~4, extending them from $\Z^2$ to $\R^2$,
+ruling out any nonzero period (not just full periodicity), and using two
+*congruent*, centrally symmetric prototiles:
+
+: corollary @=cor:two-tile-trans
+  Let $R(x,y)=(-y,x)$ denote $90^\circ$ counterclockwise rotation.
+  ::list [label=\textup{(\alph*)},leftmargin=2em,topsep=2pt,itemsep=2pt,parsep=0pt]
+  1. Tiling $\Z^2$ by lattice translations, or $\R^2$ by real translations,
+     with two finite (possibly disconnected) polyominoes is
+     co-RE-complete,[^lean-two-tile] and hence
+     undecidable, even when the two prototiles are
+     $\{P, R(P)\}$ for a centrally symmetric
+     polyomino~$P$.[^lean-two-tile-central]
+  2. There exists a centrally symmetric disconnected polyomino~$P$ such that
+     $\{P, R(P)\}$ tiles $\Z^2$ and $\R^2$ by translations alone, yet admits no
+     periodic tiling of $\Z^2$ or $\R^2$ by translations (even arbitrary real
+     translations).[^lean-two-tile-aperiodic]
+  [^lean-two-tile]:
+    \leanlogo{} theorems \leanthm{two-tile}{two_tile_trans_coRE_complete} and
+    \leanthm{two-tile}{two_tile_real_trans_coRE_complete}. See @sec:lean-two-tile.
+  [^lean-two-tile-central]:
+    \leanlogo{} theorems \leanthm{two-tile}{central_two_tile_trans_coRE_complete}
+    and \leanthm{two-tile}{central_two_tile_real_trans_coRE_complete}. See
+    @sec:lean-two-tile.
+  [^lean-two-tile-aperiodic]:
+    \leanlogo{} theorem \leanthm{two-tile-aperiodic}{two_tile_aperiodic}. See
+    @sec:lean-two-tile.
+
+: proof
+  If $P \subset \Z^2$ is centrally symmetric ($c - P = P$ for some
+  $c \in \Z^2$), then $R^2(P) = -P = P - c$ and $R^3(P) = R(P) - R(c)$.
+  Thus the lattice translations and quarter-turns of $\{P\}$ produce the exact
+  same placements as the lattice translations of $\{P, R(P)\}$.
+  The same equality holds in $\R^2$ for the solid body $P + [0,1]^2$ under real
+  translations and quarter-turns (with an extra unit shift from rotating
+  $[0,1]^2$).
+  Both parts then follow directly from @thm:undecidability and @cor:aperiodic;
+  co-RE membership for general pairs $(P_1, P_2)$ follows by finite-box
+  compactness on $\Z^2$ and by sampling a generic shifted lattice
+  $(x_0, y_0) + \Z^2$ on $\R^2$ (reducing real translational tiling of $\R^2$ by
+  polyominoes to lattice translational tiling of $\Z^2$).
+
 .# Open problems.
 The main remaining open problem for one prototile in 2D is whether
 undecidability still holds when the single polyomino is required to be
@@ -433,9 +487,9 @@ or for 2--4 connected polyominoes with translations alone).
 
 # Formal Verification in Lean @=sec:lean
 
-Instead of giving a traditional proof in prose, we prove @thm:undecidability
-and @cor:aperiodic via a computer-checkable formalization in the Lean~4 proof
-assistant (full source in
+Instead of giving a traditional proof in prose, we prove @thm:undecidability,
+@cor:aperiodic, and @cor:two-tile-trans via a computer-checkable formalization
+in the Lean~4 proof assistant (full source in
 [the repository](https://github.com/slef/one-tile-paper) [[OneTileRepo]]).
 The proof is long and technical, so the key point is that a reader does not
 need to read the proof---or even most of the definitions---to trust the
@@ -451,7 +505,7 @@ a single self-contained file,
 [`OneTile/Abstract.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/Abstract.lean),
 and walk through them below, typeset directly from that file using
 [leanquote](https://github.com/slef/leanquote) [[leanquote]].
-Each of the ten proofs (omitted below) simply invokes a theorem in
+Each proof (omitted below) simply invokes a theorem in
 [`OneTile/AbstractBridge.lean`](https://github.com/slef/one-tile-paper/blob/main/OneTile/AbstractBridge.lean),
 which connects these concise statements to the full reduction and need not be
 checked by a human.
@@ -495,12 +549,13 @@ then $f$).
 \leanquote: quarterTurn, mirror, latticeRigidMotions, latticeIsometries
 
 Representing a ***tile*** as a subset $T \subseteq \Z^2$, the
-***placements*** of a prototile $P$ under a set of allowed motions are the
-tiles $f(P) = \{f(p) : p \in P\}$ for allowed motions $f$.
+***placements*** of a set of prototiles $\mathcal{P}$ under a set of allowed
+motions are the tiles $f(P) = \{f(p) : p \in P\}$ for prototiles
+$P \in \mathcal{P}$ and allowed motions $f$.
 A ***tiling*** of $\Z^2$ is a set $\calT$ of tiles that partition $\Z^2$, i.e.,
 each point $z \in \Z^2$ belongs to a unique $T \in \calT$.
-Prototile $P$ ***tiles*** $\Z^2$ if there is a tiling $\calT$ whose tiles
-are all placements of $P$.
+Prototile set $\mathcal{P}$ ***tiles*** $\Z^2$ if there is a tiling $\calT$
+whose tiles are all placements of $\mathcal{P}$.
 
 \leanquote: Placements, IsTiling, Tiles
 
@@ -615,6 +670,26 @@ quarter-turns, yet admits no nonzero period in $\Z^2$ or $\R^2$ even under
 arbitrary Euclidean motions (including reflections).
 
 \leanquote[hypertarget=lean-real-periodic]{real_aperiodic_tile}
+
+## Translational Tiling with Two Prototiles @=sec:lean-two-tile
+
+To state @cor:two-tile-trans, we only need two additional motion sets: lattice
+translations in $\Z^2$ and real translations in $\R^2$.
+
+\leanquote: latticeTranslations, realTranslations
+
+Applying `Tiles` and `RealTiles` to a two-prototile set $\{P_1, P_2\}$ (or
+`{P, P.map quarterTurn}` for a centrally symmetric prototile~$P$ and its
+$90^\circ$ rotation), translational tiling of $\Z^2$ or $\R^2$ by two
+prototiles is co-RE-complete (and hence undecidable).
+
+\leanquote[hypertarget=lean-two-tile]{two_tile_trans_coRE_complete, central_two_tile_trans_coRE_complete, two_tile_real_trans_coRE_complete, central_two_tile_real_trans_coRE_complete}
+
+Likewise, there exists a pair of congruent ($90^\circ$-rotated), centrally
+symmetric prototiles that tiles $\Z^2$ and $\R^2$ by translations alone, yet
+admits no periodic translational tiling of $\Z^2$ or $\R^2$.
+
+\leanquote[hypertarget=lean-two-tile-aperiodic]{two_tile_aperiodic}
 
 % Together with \crefrange{sec:lean-lattice}{sec:lean-periodic}, this completes the Lean~4
 % formalization of @thm:undecidability and @cor:aperiodic.

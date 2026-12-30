@@ -836,6 +836,543 @@ theorem real_aperiodic_part_of_central {s : Shape}
       ((FourKey.euclidean (admitsGrid_of_subset Set.Subset.rfl) s).mp htiles),
     fun _ hsub htil => real_no_period hno hsub htil⟩
 
+/-! ### Two-tile translational equivalence in `ℝ²` -/
+
+def AbsLatticeTranslations : Set (AbsPoint → AbsPoint) :=
+  {(v + ·) | v : AbsPoint}
+
+def AbsTransTilesPair (P₁ P₂ : AbsPrototile) : Prop :=
+  ∃ T ⊆ {{f p | p ∈ P₁} | f ∈ AbsLatticeTranslations} ∪
+      {{f p | p ∈ P₂} | f ∈ AbsLatticeTranslations},
+    ∀ z : AbsPoint, ∃! A ∈ T, z ∈ A
+
+def AbsRealTranslations : Set AbsMotion :=
+  {f | ∃ v : AbsRealPoint, ∀ p, f p = p + v}
+
+def AbsRealQuarterTurns : Set AbsMotion :=
+  {f | ∃ g ∈ AbsRealLatticeRigidMotions, ∃ v : AbsRealPoint, ∀ p, f p = g p + v}
+
+def AbsRealTransTilesPair (P₁ P₂ : AbsPrototile) : Prop :=
+  ∃ T ⊆ AbsRealPlacements P₁ AbsRealTranslations ∪
+      AbsRealPlacements P₂ AbsRealTranslations,
+    AbsIsRealTiling T
+
+private theorem motion_ext_basis {f g : AbsMotion}
+    (h0 : f (AbsToReal (0, 0)) = g (AbsToReal (0, 0)))
+    (h1 : f (AbsToReal (1, 0)) = g (AbsToReal (1, 0)))
+    (h2 : f (AbsToReal (0, 1)) = g (AbsToReal (0, 1))) : f = g := by
+  apply AffineIsometryEquiv.ext
+  intro x
+  let e₀ : AbsRealPoint := AbsToReal (1, 0)
+  let e₁ : AbsRealPoint := AbsToReal (0, 1)
+  have hz : AbsToReal (0, 0) = 0 := by ext i; fin_cases i <;> simp [AbsToReal]
+  have h0' : f 0 = g 0 := by simpa [hz] using h0
+  have hx : x = x 0 • e₀ + x 1 • e₁ := by
+    ext i; fin_cases i <;> simp [e₀, e₁, AbsToReal]
+  have hlin (m : AbsMotion) (y : AbsRealPoint) : m y = m.linearIsometryEquiv y + m 0 := by
+    simpa [vadd_eq_add] using m.map_vadd 0 y
+  have hle₀ : f.linearIsometryEquiv e₀ = g.linearIsometryEquiv e₀ := by
+    have hf := hlin f e₀; have hg := hlin g e₀
+    rw [h1, h0'] at hf; exact add_right_cancel (hf.symm.trans hg)
+  have hle₁ : f.linearIsometryEquiv e₁ = g.linearIsometryEquiv e₁ := by
+    have hf := hlin f e₁; have hg := hlin g e₁
+    rw [h2, h0'] at hf; exact add_right_cancel (hf.symm.trans hg)
+  rw [hlin f x, hlin g x, hx, map_add, map_add, map_smul, map_smul, map_smul, map_smul,
+    hle₀, hle₁, h0']
+
+private theorem mem_realLatticeRigidMotions {g : AbsMotion}
+    (hg : g ∈ AbsRealLatticeRigidMotions) :
+    ∃ k : Fin 4, ∃ t : Cell, g = latticeMotion k t := by
+  obtain ⟨g₀, hg₀, hagree⟩ := hg
+  obtain ⟨k, t, rfl⟩ := mem_quarterTurns.mp hg₀
+  refine ⟨k, t, motion_ext_basis ?_ ?_ ?_⟩ <;>
+  · rw [hagree, latticeMotion_apply]
+    ext i
+    fin_cases k <;> fin_cases i <;> simp [AbsToReal, ofPlane, quarterLinear, rotMap, turns, J]
+
+private def realShiftMotion (v : AbsRealPoint) : AbsMotion :=
+  AffineIsometryEquiv.constVAdd ℝ AbsRealPoint v
+
+private theorem realShiftMotion_apply (v x : AbsRealPoint) :
+    realShiftMotion v x = x + v := by
+  change v + x = x + v
+  exact add_comm v x
+
+private theorem realShiftMotion_mem (v : AbsRealPoint) :
+    realShiftMotion v ∈ AbsRealTranslations :=
+  ⟨v, fun p => realShiftMotion_apply v p⟩
+
+theorem realLatticeRigidMotions_subset_realQuarterTurns :
+    AbsRealLatticeRigidMotions ⊆ AbsRealQuarterTurns :=
+  fun g hg => ⟨g, hg, 0, fun p => by simp⟩
+
+theorem realQuarterTurns_translationInvariant :
+    AbsTranslationInvariant AbsRealQuarterTurns := by
+  rintro f ⟨g, hg, v, hfg⟩ w
+  refine ⟨f.trans (realShiftMotion w), ⟨g, hg, v + w, fun p => ?_⟩, fun p => ?_⟩
+  · change realShiftMotion w (f p) = g p + (v + w)
+    rw [realShiftMotion_apply, hfg, add_assoc]
+  · change realShiftMotion w (f p) = f p + w
+    exact realShiftMotion_apply w (f p)
+
+theorem central_real_placements_eq_trans_pair {P : AbsPrototile}
+    (hP : AbsCentrallySymmetric P) :
+    AbsRealPlacements P AbsRealQuarterTurns =
+      AbsRealPlacements P AbsRealTranslations ∪
+      AbsRealPlacements (P.map AbsQuarterTurn) AbsRealTranslations := by
+  obtain ⟨c, hc⟩ := hP
+  ext A
+  constructor
+  · rintro ⟨f, ⟨g, hg, v, hfg⟩, rfl⟩
+    obtain ⟨k, t, rfl⟩ := mem_realLatticeRigidMotions hg
+    have hf_apply (x : AbsRealPoint) : f x = ofPlane (t.1, t.2) + quarterLinear k x + v := by
+      rw [hfg, latticeMotion_apply]
+    fin_cases k
+    · left
+      let w : AbsRealPoint := ofPlane (t.1, t.2) + v
+      refine ⟨realShiftMotion w, realShiftMotion_mem w, ?_⟩
+      ext q
+      simp only [Set.mem_ofPred_eq, realShiftMotion_apply, hf_apply]
+      constructor
+      · rintro ⟨x, hx, rfl⟩
+        refine ⟨x, hx, ?_⟩
+        ext i; fin_cases i <;> simp [w, ofPlane, quarterLinear] <;> ring
+      · rintro ⟨x, hx, rfl⟩
+        refine ⟨x, hx, ?_⟩
+        ext i; fin_cases i <;> simp [w, ofPlane, quarterLinear] <;> ring
+    · right
+      let w : AbsRealPoint := ofPlane ((t.1 - 1 : ℤ), t.2) + v
+      refine ⟨realShiftMotion w, realShiftMotion_mem w, ?_⟩
+      ext q
+      simp only [Set.mem_ofPred_eq, realShiftMotion_apply, hf_apply]
+      constructor
+      · rintro ⟨y, ⟨_, hmem, hbox⟩, rfl⟩
+        obtain ⟨⟨a, b⟩, hab, rfl⟩ := List.mem_map.mp hmem
+        have h0 := hbox 0; have h1 := hbox 1
+        change ((-b : ℤ) : ℝ) ≤ y 0 ∧ y 0 ≤ ((-b : ℤ) : ℝ) + 1 at h0
+        change (a : ℝ) ≤ y 1 ∧ y 1 ≤ (a : ℝ) + 1 at h1
+        rw [Int.cast_neg] at h0
+        let x : AbsRealPoint := ofPlane (y 1, -(y 0) + 1)
+        refine ⟨x, ⟨(a, b), hab, fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change (a : ℝ) ≤ x 0 ∧ x 0 ≤ (a : ℝ) + 1; simp [x, ofPlane]; constructor <;> linarith
+          · change (b : ℝ) ≤ x 1 ∧ x 1 ≤ (b : ℝ) + 1; simp [x, ofPlane]; constructor <;> linarith
+        · ext i; fin_cases i <;> simp [x, w, ofPlane, quarterLinear] <;> ring
+      · rintro ⟨x, ⟨⟨a, b⟩, hab, hbox⟩, rfl⟩
+        have h0 := hbox 0; have h1 := hbox 1
+        change (a : ℝ) ≤ x 0 ∧ x 0 ≤ (a : ℝ) + 1 at h0
+        change (b : ℝ) ≤ x 1 ∧ x 1 ≤ (b : ℝ) + 1 at h1
+        let y : AbsRealPoint := ofPlane (-(x 1) + 1, x 0)
+        refine ⟨y, ⟨(-b, a), List.mem_map.mpr ⟨(a, b), hab, rfl⟩, fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change ((-b : ℤ) : ℝ) ≤ y 0 ∧ y 0 ≤ ((-b : ℤ) : ℝ) + 1
+            simp [y, ofPlane]; constructor <;> linarith
+          · change (a : ℝ) ≤ y 1 ∧ y 1 ≤ (a : ℝ) + 1; simp [y, ofPlane]; constructor <;> linarith
+        · ext i; fin_cases i <;> simp [y, w, ofPlane, quarterLinear] <;> ring
+    · left
+      let w : AbsRealPoint := ofPlane ((t.1 - c.1 - 1 : ℤ), (t.2 - c.2 - 1 : ℤ)) + v
+      refine ⟨realShiftMotion w, realShiftMotion_mem w, ?_⟩
+      ext q
+      simp only [Set.mem_ofPred_eq, realShiftMotion_apply, hf_apply]
+      constructor
+      · rintro ⟨y, ⟨⟨a, b⟩, hab, hbox⟩, rfl⟩
+        have h0 := hbox 0; have h1 := hbox 1
+        change (a : ℝ) ≤ y 0 ∧ y 0 ≤ (a : ℝ) + 1 at h0
+        change (b : ℝ) ≤ y 1 ∧ y 1 ≤ (b : ℝ) + 1 at h1
+        have hsym : (c.1 - a, c.2 - b) ∈ P := (hc (a, b)).mpr hab
+        let x : AbsRealPoint := ofPlane ((c.1 : ℝ) + 1 - y 0, (c.2 : ℝ) + 1 - y 1)
+        refine ⟨x, ⟨(c.1 - a, c.2 - b), hsym, fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change ((c.1 - a : ℤ) : ℝ) ≤ x 0 ∧ x 0 ≤ ((c.1 - a : ℤ) : ℝ) + 1
+            simp [x, ofPlane]; constructor <;> linarith
+          · change ((c.2 - b : ℤ) : ℝ) ≤ x 1 ∧ x 1 ≤ ((c.2 - b : ℤ) : ℝ) + 1
+            simp [x, ofPlane]; constructor <;> linarith
+        · ext i; fin_cases i <;> simp [x, w, ofPlane, quarterLinear] <;> ring
+      · rintro ⟨x, ⟨⟨a, b⟩, hab, hbox⟩, rfl⟩
+        have h0 := hbox 0; have h1 := hbox 1
+        change (a : ℝ) ≤ x 0 ∧ x 0 ≤ (a : ℝ) + 1 at h0
+        change (b : ℝ) ≤ x 1 ∧ x 1 ≤ (b : ℝ) + 1 at h1
+        have hsym : (c.1 - a, c.2 - b) ∈ P := (hc (a, b)).mpr hab
+        let y : AbsRealPoint := ofPlane ((c.1 : ℝ) + 1 - x 0, (c.2 : ℝ) + 1 - x 1)
+        refine ⟨y, ⟨(c.1 - a, c.2 - b), hsym, fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change ((c.1 - a : ℤ) : ℝ) ≤ y 0 ∧ y 0 ≤ ((c.1 - a : ℤ) : ℝ) + 1
+            simp [y, ofPlane]; constructor <;> linarith
+          · change ((c.2 - b : ℤ) : ℝ) ≤ y 1 ∧ y 1 ≤ ((c.2 - b : ℤ) : ℝ) + 1
+            simp [y, ofPlane]; constructor <;> linarith
+        · ext i; fin_cases i <;> simp [y, w, ofPlane, quarterLinear] <;> ring
+    · right
+      let w : AbsRealPoint := ofPlane ((t.1 + c.2 : ℤ), (t.2 - c.1 - 1 : ℤ)) + v
+      refine ⟨realShiftMotion w, realShiftMotion_mem w, ?_⟩
+      ext q
+      simp only [Set.mem_ofPred_eq, realShiftMotion_apply, hf_apply]
+      constructor
+      · rintro ⟨y, ⟨_, hmem, hbox⟩, rfl⟩
+        obtain ⟨⟨a, b⟩, hab, rfl⟩ := List.mem_map.mp hmem
+        have h0 := hbox 0; have h1 := hbox 1
+        change ((-b : ℤ) : ℝ) ≤ y 0 ∧ y 0 ≤ ((-b : ℤ) : ℝ) + 1 at h0
+        change (a : ℝ) ≤ y 1 ∧ y 1 ≤ (a : ℝ) + 1 at h1
+        rw [Int.cast_neg] at h0
+        have hsym : (c.1 - a, c.2 - b) ∈ P := (hc (a, b)).mpr hab
+        let x : AbsRealPoint := ofPlane ((c.1 : ℝ) + 1 - y 1, (c.2 : ℝ) + y 0)
+        refine ⟨x, ⟨(c.1 - a, c.2 - b), hsym, fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change ((c.1 - a : ℤ) : ℝ) ≤ x 0 ∧ x 0 ≤ ((c.1 - a : ℤ) : ℝ) + 1
+            simp [x, ofPlane]; constructor <;> linarith
+          · change ((c.2 - b : ℤ) : ℝ) ≤ x 1 ∧ x 1 ≤ ((c.2 - b : ℤ) : ℝ) + 1
+            simp [x, ofPlane]; constructor <;> linarith
+        · ext i; fin_cases i <;> simp [x, w, ofPlane, quarterLinear] <;> ring
+      · rintro ⟨x, ⟨⟨a, b⟩, hab, hbox⟩, rfl⟩
+        have h0 := hbox 0; have h1 := hbox 1
+        change (a : ℝ) ≤ x 0 ∧ x 0 ≤ (a : ℝ) + 1 at h0
+        change (b : ℝ) ≤ x 1 ∧ x 1 ≤ (b : ℝ) + 1 at h1
+        have hsym : (c.1 - a, c.2 - b) ∈ P := (hc (a, b)).mpr hab
+        let y : AbsRealPoint := ofPlane (x 1 - (c.2 : ℝ), (c.1 : ℝ) + 1 - x 0)
+        refine ⟨y, ⟨(-(c.2 - b), c.1 - a), List.mem_map.mpr ⟨(c.1 - a, c.2 - b), hsym, rfl⟩,
+          fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change ((-(c.2 - b) : ℤ) : ℝ) ≤ y 0 ∧ y 0 ≤ ((-(c.2 - b) : ℤ) : ℝ) + 1
+            simp [y, ofPlane]; constructor <;> linarith
+          · change ((c.1 - a : ℤ) : ℝ) ≤ y 1 ∧ y 1 ≤ ((c.1 - a : ℤ) : ℝ) + 1
+            simp [y, ofPlane]; constructor <;> linarith
+        · ext i; fin_cases i <;> simp [y, w, ofPlane, quarterLinear] <;> ring
+  · rintro (⟨f, ⟨v, hfv⟩, rfl⟩ | ⟨f, ⟨v, hfv⟩, rfl⟩)
+    · refine ⟨f, ⟨latticeMotion 0 (0, 0), latticeMotion_mem 0 (0, 0), v, fun p => ?_⟩, rfl⟩
+      rw [hfv, latticeMotion_apply]
+      ext i; fin_cases i <;> simp [ofPlane, quarterLinear]
+    · let g : AbsMotion := latticeMotion 1 (1, 0)
+      let f' : AbsMotion := g.trans (realShiftMotion v)
+      refine ⟨f', ⟨g, latticeMotion_mem 1 (1, 0), v, fun p => realShiftMotion_apply v (g p)⟩, ?_⟩
+      ext q
+      simp only [Set.mem_ofPred_eq, hfv]
+      constructor
+      · rintro ⟨x, ⟨⟨a, b⟩, hab, hbox⟩, rfl⟩
+        have h0 := hbox 0; have h1 := hbox 1
+        change (a : ℝ) ≤ x 0 ∧ x 0 ≤ (a : ℝ) + 1 at h0
+        change (b : ℝ) ≤ x 1 ∧ x 1 ≤ (b : ℝ) + 1 at h1
+        let y : AbsRealPoint := ofPlane (-(x 1) + 1, x 0)
+        refine ⟨y, ⟨(-b, a), List.mem_map.mpr ⟨(a, b), hab, rfl⟩, fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change ((-b : ℤ) : ℝ) ≤ y 0 ∧ y 0 ≤ ((-b : ℤ) : ℝ) + 1
+            simp [y, ofPlane]; constructor <;> linarith
+          · change (a : ℝ) ≤ y 1 ∧ y 1 ≤ (a : ℝ) + 1; simp [y, ofPlane]; constructor <;> linarith
+        · change y + v = realShiftMotion v (g x)
+          rw [realShiftMotion_apply]
+          ext i; fin_cases i <;> simp [g, latticeMotion_apply, y, ofPlane, quarterLinear, add_comm]
+      · rintro ⟨y, ⟨_, hmem, hbox⟩, rfl⟩
+        obtain ⟨⟨a, b⟩, hab, rfl⟩ := List.mem_map.mp hmem
+        have h0 := hbox 0; have h1 := hbox 1
+        change ((-b : ℤ) : ℝ) ≤ y 0 ∧ y 0 ≤ ((-b : ℤ) : ℝ) + 1 at h0
+        change (a : ℝ) ≤ y 1 ∧ y 1 ≤ (a : ℝ) + 1 at h1
+        rw [Int.cast_neg] at h0
+        let x : AbsRealPoint := ofPlane (y 1, -(y 0) + 1)
+        refine ⟨x, ⟨(a, b), hab, fun i => ?_⟩, ?_⟩
+        · fin_cases i
+          · change (a : ℝ) ≤ x 0 ∧ x 0 ≤ (a : ℝ) + 1; simp [x, ofPlane]; constructor <;> linarith
+          · change (b : ℝ) ≤ x 1 ∧ x 1 ≤ (b : ℝ) + 1; simp [x, ofPlane]; constructor <;> linarith
+        · change realShiftMotion v (g x) = y + v
+          rw [realShiftMotion_apply]
+          ext i; fin_cases i <;> simp [g, latticeMotion_apply, x, ofPlane, quarterLinear]
+
+private def gridLines (v : AbsRealPoint) : Set AbsRealPoint :=
+  {x | (∃ m : ℤ, x 0 = v 0 + m) ∨ (∃ n : ℤ, x 1 = v 1 + n)}
+
+private theorem volume_coord_eq_zero (i : Fin 2) (c : ℝ) :
+    MeasureTheory.volume {x : AbsRealPoint | x i = c} = 0 := by
+  have hmp : MeasureTheory.MeasurePreserving
+      (fun x : AbsRealPoint => (x 0, x 1)) MeasureTheory.volume MeasureTheory.volume :=
+    (MeasureTheory.volume_preserving_finTwoArrow ℝ).comp (PiLp.volume_preserving_ofLp (Fin 2))
+  fin_cases i
+  · change MeasureTheory.volume {x : AbsRealPoint | x 0 = c} = 0
+    have hpre : {x : AbsRealPoint | x 0 = c} =
+        (fun x : AbsRealPoint => (x 0, x 1)) ⁻¹' (({c} : Set ℝ) ×ˢ Set.univ) := by
+      ext x; simp
+    rw [hpre, hmp.measure_preimage (MeasurableSet.prod (measurableSet_singleton c) MeasurableSet.univ).nullMeasurableSet,
+      MeasureTheory.Measure.volume_eq_prod, MeasureTheory.Measure.prod_prod]
+    simp
+  · change MeasureTheory.volume {x : AbsRealPoint | x 1 = c} = 0
+    have hpre : {x : AbsRealPoint | x 1 = c} =
+        (fun x : AbsRealPoint => (x 0, x 1)) ⁻¹' (Set.univ ×ˢ ({c} : Set ℝ)) := by
+      ext x; simp
+    rw [hpre, hmp.measure_preimage (MeasurableSet.prod MeasurableSet.univ (measurableSet_singleton c)).nullMeasurableSet,
+      MeasureTheory.Measure.volume_eq_prod, MeasureTheory.Measure.prod_prod]
+    simp
+
+private theorem volume_gridLines (v : AbsRealPoint) :
+    MeasureTheory.volume (gridLines v) = 0 := by
+  have hsub : gridLines v =
+      (⋃ m : ℤ, {x : AbsRealPoint | x 0 = v 0 + m}) ∪
+      (⋃ n : ℤ, {x : AbsRealPoint | x 1 = v 1 + n}) := by
+    ext x; simp [gridLines]
+  rw [hsub]
+  refine MeasureTheory.measure_union_null ?_ ?_
+  · exact MeasureTheory.measure_iUnion_null fun m => volume_coord_eq_zero 0 (v 0 + m)
+  · exact MeasureTheory.measure_iUnion_null fun n => volume_coord_eq_zero 1 (v 1 + n)
+
+private theorem volume_open_unit_box_pos (w : AbsRealPoint) :
+    0 < MeasureTheory.volume {x : AbsRealPoint | ∀ i, w i < x i ∧ x i < w i + 1} := by
+  have hopen : IsOpen {x : AbsRealPoint | ∀ i, w i < x i ∧ x i < w i + 1} := by
+    have heq : {x : AbsRealPoint | ∀ i, w i < x i ∧ x i < w i + 1} =
+        ⋂ i : Fin 2, {x : AbsRealPoint | w i < x i} ∩ {x : AbsRealPoint | x i < w i + 1} := by
+      ext x; simp
+    rw [heq]
+    refine isOpen_iInter_of_finite fun i => IsOpen.inter ?_ ?_
+    · exact isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) i)
+    · exact isOpen_lt (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) i) continuous_const
+  refine hopen.measure_pos MeasureTheory.volume ⟨w + half, fun i => ?_⟩
+  fin_cases i <;> simp [half] <;> norm_num
+
+private theorem int_in_unit_interval_iff {r : ℝ} (hnot : ∀ m : ℤ, r ≠ m) (k : ℤ) :
+    (r ≤ k ∧ (k : ℝ) ≤ r + 1) ↔ k = ⌈r⌉ := by
+  have hlt : (⌈r⌉ : ℝ) - 1 < r := by linarith [Int.ceil_lt_add_one r]
+  have hgt : r < (⌈r⌉ : ℝ) := lt_of_le_of_ne (Int.le_ceil r) (hnot ⌈r⌉)
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hlo' : ((⌈r⌉ - 1 : ℤ) : ℝ) < (k : ℝ) := by push_cast; linarith
+    have hhi' : (k : ℝ) < ((⌈r⌉ + 1 : ℤ) : ℝ) := by push_cast; linarith
+    have hlo : ⌈r⌉ - 1 < k := Int.cast_lt.mp hlo'
+    have hhi : k < ⌈r⌉ + 1 := Int.cast_lt.mp hhi'
+    omega
+  · rintro rfl
+    exact ⟨le_of_lt hgt, by linarith⟩
+
+theorem realTransTilesPair_iff_transTilesPair (P₁ P₂ : AbsPrototile) :
+    AbsRealTransTilesPair P₁ P₂ ↔ AbsTransTilesPair P₁ P₂ := by
+  classical
+  constructor
+  · rintro ⟨T, hTsub, hT⟩
+    let T₀ : Set (Set AbsRealPoint) := {A ∈ T | A.Nonempty}
+    have hT₀ : AbsIsRealTiling T₀ := by
+      filter_upwards [hT] with x hx
+      obtain ⟨A, ⟨hA, hxA⟩, hu⟩ := hx
+      exact ⟨A, ⟨⟨hA, ⟨x, hxA⟩⟩, hxA⟩, fun B ⟨⟨hB, _⟩, hxB⟩ => hu B ⟨hB, hxB⟩⟩
+    have hT₀sub : ∀ A ∈ T₀, ∃ (b : Bool) (v : AbsRealPoint),
+        A = {x + v | x ∈ AbsSolid (if b then P₂ else P₁)} := by
+      rintro A ⟨hA, _⟩
+      rcases hTsub hA with ⟨f, ⟨v, hfv⟩, rfl⟩ | ⟨f, ⟨v, hfv⟩, rfl⟩
+      · refine ⟨false, v, ?_⟩; ext q; simp [hfv]
+      · refine ⟨true, v, ?_⟩; ext q; simp [hfv]
+    let bOf : T₀ → Bool := fun A => Classical.choose (hT₀sub A.1 A.2)
+    let vOf : T₀ → AbsRealPoint := fun A => Classical.choose (Classical.choose_spec (hT₀sub A.1 A.2))
+    have hAv (A : T₀) : A.1 = {x + vOf A | x ∈ AbsSolid (if bOf A then P₂ else P₁)} :=
+      Classical.choose_spec (Classical.choose_spec (hT₀sub A.1 A.2))
+    have hbad : MeasureTheory.volume {x : AbsRealPoint | ¬ ∃! A ∈ T₀, x ∈ A} = 0 :=
+      MeasureTheory.ae_iff.mp hT₀
+    have hopen_sub (A : T₀) : ∃ w : AbsRealPoint,
+        {x : AbsRealPoint | ∀ i, w i < x i ∧ x i < w i + 1} ⊆ A.1 := by
+      obtain ⟨q, hq⟩ := A.2.2
+      rw [hAv A] at hq
+      obtain ⟨_, ⟨p, hp, _⟩, _⟩ := hq
+      refine ⟨AbsToReal p + vOf A, fun x hx => ?_⟩
+      rw [hAv A]
+      refine ⟨x - vOf A, ⟨p, hp, fun i => ?_⟩, sub_add_cancel x (vOf A)⟩
+      have hi := hx i
+      simp only [PiLp.add_apply, PiLp.sub_apply] at hi ⊢
+      constructor <;> linarith
+    have hT₀_count : T₀.Countable := by
+      have hrat (A : T₀) : ∃ q : ℚ × ℚ,
+          ofPlane (q.1, q.2) ∈ interior A.1 := by
+        obtain ⟨w, hw⟩ := hopen_sub A
+        obtain ⟨q0, hq0l, hq0r⟩ := exists_rat_btwn (show w 0 < w 0 + 1 by linarith)
+        obtain ⟨q1, hq1l, hq1r⟩ := exists_rat_btwn (show w 1 < w 1 + 1 by linarith)
+        refine ⟨(q0, q1), ?_⟩
+        have hopen : IsOpen {x : AbsRealPoint | ∀ i, w i < x i ∧ x i < w i + 1} := by
+          have heq : {x : AbsRealPoint | ∀ i, w i < x i ∧ x i < w i + 1} =
+              ⋂ i : Fin 2, {x : AbsRealPoint | w i < x i} ∩ {x : AbsRealPoint | x i < w i + 1} := by
+            ext x; simp
+          rw [heq]
+          refine isOpen_iInter_of_finite fun i => IsOpen.inter ?_ ?_
+          · exact isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) i)
+          · exact isOpen_lt (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) i) continuous_const
+        refine (interior_maximal hw hopen) ?_
+        intro i; fin_cases i <;> simp [ofPlane, hq0l, hq0r, hq1l, hq1r]
+      let qOf : T₀ → ℚ × ℚ := fun A => Classical.choose (hrat A)
+      have hqOf (A : T₀) : ofPlane ((qOf A).1, (qOf A).2) ∈ interior A.1 :=
+        Classical.choose_spec (hrat A)
+      have hinj : Function.Injective qOf := by
+        intro A B hAB
+        by_contra hne
+        have hne1 : A.1 ≠ B.1 := fun h => hne (Subtype.ext h)
+        have hopen : IsOpen (interior A.1 ∩ interior B.1) := isOpen_interior.inter isOpen_interior
+        have hne_inter : (interior A.1 ∩ interior B.1).Nonempty :=
+          ⟨ofPlane ((qOf A).1, (qOf A).2), hqOf A, by rw [hAB]; exact hqOf B⟩
+        have hpos : 0 < MeasureTheory.volume (interior A.1 ∩ interior B.1) :=
+          hopen.measure_pos MeasureTheory.volume hne_inter
+        have hsub : interior A.1 ∩ interior B.1 ⊆ {x : AbsRealPoint | ¬ ∃! C ∈ T₀, x ∈ C} := by
+          rintro x ⟨hxA, hxB⟩ ⟨C, _, hC⟩
+          have hCA := hC A.1 ⟨A.2, interior_subset hxA⟩
+          have hCB := hC B.1 ⟨B.2, interior_subset hxB⟩
+          exact hne1 (hCA.trans hCB.symm)
+        have hzero : MeasureTheory.volume (interior A.1 ∩ interior B.1) = 0 :=
+          MeasureTheory.measure_mono_null hsub hbad
+        exact ne_of_gt hpos hzero
+      have : Countable T₀ := Function.Injective.countable hinj
+      exact Set.countable_coe_iff.mp this
+    have : Countable T₀ := Set.countable_coe_iff.mpr hT₀_count
+    let B : Set AbsRealPoint :=
+      {x : AbsRealPoint | ¬ ∃! A ∈ T₀, x ∈ A} ∪ ⋃ A : T₀, gridLines (vOf A)
+    have hB_zero : MeasureTheory.volume B = 0 :=
+      MeasureTheory.measure_union_null hbad
+        (MeasureTheory.measure_iUnion_null fun A => volume_gridLines (vOf A))
+    let B' : Set AbsRealPoint := ⋃ z : AbsPoint, (fun x : AbsRealPoint => x + AbsToReal z) ⁻¹' B
+    have hB'_zero : MeasureTheory.volume B' = 0 := by
+      refine MeasureTheory.measure_iUnion_null fun z => ?_
+      have hmp := MeasureTheory.measurePreserving_add_right
+        (MeasureTheory.volume : MeasureTheory.Measure AbsRealPoint) (AbsToReal z)
+      rw [hmp.measure_preimage (MeasureTheory.NullMeasurableSet.of_null hB_zero)]
+      exact hB_zero
+    have huniv_ne : (MeasureTheory.volume (Set.univ : Set AbsRealPoint)) ≠ 0 := by
+      intro h0
+      have hpos := volume_open_unit_box_pos 0
+      exact ne_of_gt hpos (MeasureTheory.measure_mono_null (Set.subset_univ _) h0)
+    have hex : ∃ x₀ : AbsRealPoint, x₀ ∉ B' := by
+      by_contra hall
+      push Not at hall
+      have : B' = Set.univ := Set.eq_univ_iff_forall.mpr hall
+      rw [this] at hB'_zero
+      exact huniv_ne hB'_zero
+    obtain ⟨x₀, hx₀⟩ := hex
+    have hx₀_good (z : AbsPoint) : ∃! A ∈ T₀, x₀ + AbsToReal z ∈ A := by
+      by_contra hnot
+      exact hx₀ (Set.mem_iUnion.mpr ⟨z, Or.inl hnot⟩)
+    have hx₀_nongrid (A : T₀) :
+        (∀ m : ℤ, (vOf A) 0 - x₀ 0 ≠ m) ∧ (∀ n : ℤ, (vOf A) 1 - x₀ 1 ≠ n) := by
+      constructor
+      · intro m hm
+        apply hx₀
+        refine Set.mem_iUnion.mpr ⟨(0, 0), Or.inr (Set.mem_iUnion.mpr ⟨A, Or.inl ⟨-m, ?_⟩⟩)⟩
+        have hz : AbsToReal (0, 0) 0 = 0 := by simp [AbsToReal]
+        simp only [PiLp.add_apply, hz, add_zero, Int.cast_neg]
+        linarith
+      · intro n hn
+        apply hx₀
+        refine Set.mem_iUnion.mpr ⟨(0, 0), Or.inr (Set.mem_iUnion.mpr ⟨A, Or.inr ⟨-n, ?_⟩⟩)⟩
+        have hz : AbsToReal (0, 0) 1 = 0 := by simp [AbsToReal]
+        simp only [PiLp.add_apply, hz, add_zero, Int.cast_neg]
+        linarith
+    let slice : T₀ → Set AbsPoint := fun A => {z : AbsPoint | x₀ + AbsToReal z ∈ A.1}
+    have hslice_eq (A : T₀) :
+        let k : AbsPoint := (⌈(vOf A) 0 - x₀ 0⌉, ⌈(vOf A) 1 - x₀ 1⌉)
+        slice A = {k + p | p ∈ (if bOf A then P₂ else P₁)} := by
+      intro k
+      obtain ⟨hn0, hn1⟩ := hx₀_nongrid A
+      ext ⟨z1, z2⟩
+      simp only [slice, Set.mem_ofPred_eq, hAv A]
+      constructor
+      · rintro ⟨y, ⟨⟨p1, p2⟩, hp, hbox⟩, hy⟩
+        have h0 := hbox 0; have h1 := hbox 1
+        have hy0 := congrArg (fun u : AbsRealPoint => u 0) hy
+        have hy1 := congrArg (fun u : AbsRealPoint => u 1) hy
+        change (p1 : ℝ) ≤ y 0 ∧ y 0 ≤ (p1 : ℝ) + 1 at h0
+        change (p2 : ℝ) ≤ y 1 ∧ y 1 ≤ (p2 : ℝ) + 1 at h1
+        change y 0 + (vOf A) 0 = x₀ 0 + (z1 : ℝ) at hy0
+        change y 1 + (vOf A) 1 = x₀ 1 + (z2 : ℝ) at hy1
+        have hz1 : z1 - p1 = ⌈(vOf A) 0 - x₀ 0⌉ := by
+          rw [← int_in_unit_interval_iff hn0]
+          push_cast; constructor <;> linarith
+        have hz2 : z2 - p2 = ⌈(vOf A) 1 - x₀ 1⌉ := by
+          rw [← int_in_unit_interval_iff hn1]
+          push_cast; constructor <;> linarith
+        refine ⟨(p1, p2), hp, Prod.ext ?_ ?_⟩ <;> dsimp [k] <;> omega
+      · rintro ⟨⟨p1, p2⟩, hp, hzp⟩
+        have hz1 : z1 = ⌈(vOf A) 0 - x₀ 0⌉ + p1 := (Prod.mk.inj hzp).1.symm
+        have hz2 : z2 = ⌈(vOf A) 1 - x₀ 1⌉ + p2 := (Prod.mk.inj hzp).2.symm
+        have hb0 := (int_in_unit_interval_iff hn0 ⌈(vOf A) 0 - x₀ 0⌉).mpr rfl
+        have hb1 := (int_in_unit_interval_iff hn1 ⌈(vOf A) 1 - x₀ 1⌉).mpr rfl
+        refine ⟨x₀ + AbsToReal (z1, z2) - vOf A, ⟨(p1, p2), hp, fun i => ?_⟩,
+          sub_add_cancel _ _⟩
+        fin_cases i
+        · change (p1 : ℝ) ≤ x₀ 0 + (z1 : ℝ) - (vOf A) 0 ∧ x₀ 0 + (z1 : ℝ) - (vOf A) 0 ≤ (p1 : ℝ) + 1
+          rw [hz1, Int.cast_add]; constructor <;> linarith
+        · change (p2 : ℝ) ≤ x₀ 1 + (z2 : ℝ) - (vOf A) 1 ∧ x₀ 1 + (z2 : ℝ) - (vOf A) 1 ≤ (p2 : ℝ) + 1
+          rw [hz2, Int.cast_add]; constructor <;> linarith
+    refine ⟨Set.range slice, ?_, fun z => ?_⟩
+    · rintro _ ⟨A, rfl⟩
+      rw [hslice_eq A]
+      cases hb : bOf A
+      · left; exact ⟨((⌈(vOf A) 0 - x₀ 0⌉, ⌈(vOf A) 1 - x₀ 1⌉) + ·), ⟨_, rfl⟩, by simp⟩
+      · right; exact ⟨((⌈(vOf A) 0 - x₀ 0⌉, ⌈(vOf A) 1 - x₀ 1⌉) + ·), ⟨_, rfl⟩, by simp⟩
+    · obtain ⟨A, ⟨hA, hzA⟩, huniq⟩ := hx₀_good z
+      refine ⟨slice ⟨A, hA⟩, ⟨⟨⟨A, hA⟩, rfl⟩, hzA⟩, ?_⟩
+      rintro _ ⟨⟨B, rfl⟩, hzB⟩
+      exact congrArg slice (Subtype.ext (huniq B.1 ⟨B.2, hzB⟩))
+  · rintro ⟨T, hTsub, hT⟩
+    have hT' : ∀ A ∈ T, ∃ (b : Bool) (v : AbsPoint),
+        A = {v + p | p ∈ (if b then P₂ else P₁)} := by
+      intro A hA
+      rcases hTsub hA with ⟨_, ⟨v, rfl⟩, rfl⟩ | ⟨_, ⟨v, rfl⟩, rfl⟩
+      · exact ⟨false, v, rfl⟩
+      · exact ⟨true, v, rfl⟩
+    let lift : T → Set AbsRealPoint := fun A =>
+      {q | ∃ p ∈ A.1, ∀ i, AbsToReal p i ≤ q i ∧ q i ≤ AbsToReal p i + 1}
+    have hlift_mem (A : T) :
+        lift A ∈ AbsRealPlacements P₁ AbsRealTranslations ∪
+          AbsRealPlacements P₂ AbsRealTranslations := by
+      obtain ⟨b, v, hAv⟩ := hT' A.1 A.2
+      have hEq : lift A = {realShiftMotion (AbsToReal v) x |
+          x ∈ AbsSolid (if b then P₂ else P₁)} := by
+        ext q
+        simp only [lift, hAv, Set.mem_ofPred_eq, realShiftMotion_apply, AbsSolid]
+        constructor
+        · rintro ⟨_, ⟨⟨p1, p2⟩, hp, rfl⟩, hbox⟩
+          have h0 := hbox 0; have h1 := hbox 1
+          change ((v.1 + p1 : ℤ) : ℝ) ≤ q 0 ∧ q 0 ≤ ((v.1 + p1 : ℤ) : ℝ) + 1 at h0
+          change ((v.2 + p2 : ℤ) : ℝ) ≤ q 1 ∧ q 1 ≤ ((v.2 + p2 : ℤ) : ℝ) + 1 at h1
+          refine ⟨q - AbsToReal v, ⟨(p1, p2), hp, fun i => ?_⟩, sub_add_cancel _ _⟩
+          fin_cases i
+          · change (p1 : ℝ) ≤ q 0 - (v.1 : ℝ) ∧ q 0 - (v.1 : ℝ) ≤ (p1 : ℝ) + 1
+            push_cast at h0; constructor <;> linarith
+          · change (p2 : ℝ) ≤ q 1 - (v.2 : ℝ) ∧ q 1 - (v.2 : ℝ) ≤ (p2 : ℝ) + 1
+            push_cast at h1; constructor <;> linarith
+        · rintro ⟨x, ⟨⟨p1, p2⟩, hp, hbox⟩, rfl⟩
+          have h0 := hbox 0; have h1 := hbox 1
+          change (p1 : ℝ) ≤ x 0 ∧ x 0 ≤ (p1 : ℝ) + 1 at h0
+          change (p2 : ℝ) ≤ x 1 ∧ x 1 ≤ (p2 : ℝ) + 1 at h1
+          refine ⟨v + (p1, p2), ⟨(p1, p2), hp, rfl⟩, fun i => ?_⟩
+          fin_cases i
+          · change ((v.1 + p1 : ℤ) : ℝ) ≤ x 0 + (v.1 : ℝ) ∧ x 0 + (v.1 : ℝ) ≤ ((v.1 + p1 : ℤ) : ℝ) + 1
+            push_cast; constructor <;> linarith
+          · change ((v.2 + p2 : ℤ) : ℝ) ≤ x 1 + (v.2 : ℝ) ∧ x 1 + (v.2 : ℝ) ≤ ((v.2 + p2 : ℤ) : ℝ) + 1
+            push_cast; constructor <;> linarith
+      rw [hEq]
+      cases b
+      · left; exact ⟨realShiftMotion (AbsToReal v), realShiftMotion_mem _, rfl⟩
+      · right; exact ⟨realShiftMotion (AbsToReal v), realShiftMotion_mem _, rfl⟩
+    refine ⟨Set.range lift, by rintro _ ⟨A, rfl⟩; exact hlift_mem A, ?_⟩
+    have hgrid : ∀ᵐ x : AbsRealPoint ∂MeasureTheory.volume, x ∉ gridLines 0 :=
+      MeasureTheory.ae_iff.mpr (by simpa using volume_gridLines 0)
+    filter_upwards [hgrid] with x hx
+    have hnot0 : ∀ m : ℤ, x 0 ≠ m := fun m hm => hx (Or.inl ⟨m, by simpa using hm⟩)
+    have hnot1 : ∀ n : ℤ, x 1 ≠ n := fun n hn => hx (Or.inr ⟨n, by simpa using hn⟩)
+    let z : AbsPoint := (⌊x 0⌋, ⌊x 1⌋)
+    have hbox_uniq (p : AbsPoint) :
+        (∀ i, AbsToReal p i ≤ x i ∧ x i ≤ AbsToReal p i + 1) ↔ p = z := by
+      constructor
+      · intro h
+        have h0 := h 0; have h1 := h 1
+        change (p.1 : ℝ) ≤ x 0 ∧ x 0 ≤ (p.1 : ℝ) + 1 at h0
+        change (p.2 : ℝ) ≤ x 1 ∧ x 1 ≤ (p.2 : ℝ) + 1 at h1
+        have hp0 : p.1 = ⌊x 0⌋ := by
+          have hlt0 : (p.1 : ℝ) < x 0 := lt_of_le_of_ne h0.1 (Ne.symm (hnot0 p.1))
+          have hlt1 : x 0 < (p.1 : ℝ) + 1 := lt_of_le_of_ne h0.2 (by
+            intro he; exact hnot0 (p.1 + 1) (by push_cast; exact he))
+          exact (Int.floor_eq_iff.mpr ⟨le_of_lt hlt0, hlt1⟩).symm
+        have hp1 : p.2 = ⌊x 1⌋ := by
+          have hlt0 : (p.2 : ℝ) < x 1 := lt_of_le_of_ne h1.1 (Ne.symm (hnot1 p.2))
+          have hlt1 : x 1 < (p.2 : ℝ) + 1 := lt_of_le_of_ne h1.2 (by
+            intro he; exact hnot1 (p.2 + 1) (by push_cast; exact he))
+          exact (Int.floor_eq_iff.mpr ⟨le_of_lt hlt0, hlt1⟩).symm
+        exact Prod.ext hp0 hp1
+      · rintro rfl i
+        fin_cases i
+        · simp [z, AbsToReal]; exact ⟨Int.floor_le (x 0), le_of_lt (Int.lt_floor_add_one (x 0))⟩
+        · simp [z, AbsToReal]; exact ⟨Int.floor_le (x 1), le_of_lt (Int.lt_floor_add_one (x 1))⟩
+    obtain ⟨A, ⟨hA, hzA⟩, huniq⟩ := hT z
+    refine ⟨lift ⟨A, hA⟩, ⟨⟨⟨A, hA⟩, rfl⟩, ⟨z, hzA, (hbox_uniq z).mpr rfl⟩⟩, ?_⟩
+    rintro _ ⟨⟨B, rfl⟩, ⟨p, hpB, hpbox⟩⟩
+    obtain rfl := (hbox_uniq p).mp hpbox
+    exact congrArg lift (Subtype.ext (huniq B.1 ⟨B.2, hpB⟩))
+
 end
 
 end OneTile.RealBridge

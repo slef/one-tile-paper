@@ -6,17 +6,24 @@ author: >-
 lang: en
 ---
 
-Given a single nonempty finite (possibly disconnected) polyomino, can copies
-of it tile the Euclidean plane ℝ² by translations and rotations,
-with or without reflections? We prove that this problem is co-RE-complete,
-and hence undecidable, even when the polyomino is centrally symmetric.
-More generally, co-RE-hardness holds for any set of Euclidean motions
-containing all compositions of lattice translations and quarter-turns,
-as well as for tiling the integer lattice ℤ² by lattice rigid
-motions or lattice isometries. The same construction yields a single centrally
-symmetric disconnected polyomino that tiles ℝ² by translations and
-quarter-turns, yet admits no fully periodic tiling even under arbitrary
-Euclidean motions.
+We prove co-RE-completeness, and thus undecidability, of the following
+problem: given a single finite (possibly disconnected) polyomino, decide
+whether it tiles the Euclidean plane ℝ² by translations and rotations, with
+or without reflections. More generally, co-RE-hardness holds for any set of
+Euclidean motions of ℝ² containing all translations and quarter-turns, as
+well as for tiling the integer grid ℤ² by lattice translations and
+quarter-turns (optionally with lattice reflections). The prototile can be
+taken to be centrally symmetric. The same construction yields a single
+centrally symmetric disconnected polyomino that tiles ℝ² by translations and
+quarter-turns, yet admits no periodic tiling even under arbitrary Euclidean
+motions (including reflections). Our results contrast sharply with
+translational monotiling in ℤ² or ℝ², which is decidable and always admits a
+periodic tiling whenever a tiling exists. The basis for our construction is a
+recent proof by Yang and Shen that translational tiling of ℤ² by two
+disconnected polyominoes is undecidable; in fact, our results imply theirs by
+taking our centrally symmetric prototile and its 90° rotation, yielding the
+first Lean formalization of two-tile translational undecidability and
+aperiodicity (even for congruent, centrally symmetric prototiles).
 
 ## Read the paper
 

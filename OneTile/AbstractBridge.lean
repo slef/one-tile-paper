@@ -481,7 +481,7 @@ private theorem central_reduction_lattice (motions : Set (AbsPoint → AbsPoint)
     exact ⟨⟨(59, 59), FourKey.central (c := (1, 1)) hsym⟩,
       hiff.trans ((FourKey.correct _).trans (tiles_isometries_iff _))⟩
 
-theorem tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
+private theorem tiling_coRE_complete_aux (motions : Set (AbsPoint → AbsPoint))
     (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     LeanWang.CoREComplete fun P : AbsPrototile => AbsTiles P motions := by
   refine ⟨?_, ?_⟩
@@ -492,27 +492,27 @@ theorem tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
     intro α _ p hp
     exact (source_hard p hp).trans ⟨f, hf, fun i => (hok i).2⟩
 
-theorem tiling_undecidable (motions : Set (AbsPoint → AbsPoint))
+private theorem tiling_undecidable_aux (motions : Set (AbsPoint → AbsPoint))
     (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     ¬ ComputablePred fun P : AbsPrototile => AbsTiles P motions :=
-  undecidable_of_coRE_hard (tiling_coRE_complete motions hm).2
+  undecidable_of_coRE_hard (tiling_coRE_complete_aux motions hm).2
 
-theorem central_tiling_coRE_complete (motions : Set (AbsPoint → AbsPoint))
+private theorem central_tiling_coRE_complete_aux (motions : Set (AbsPoint → AbsPoint))
     (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     LeanWang.CoREComplete fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsTiles P motions := by
   refine ⟨coREPred_and_computable centrallySymmetric_computable
-      (tiling_coRE_complete motions hm).1, ?_⟩
+      (tiling_coRE_complete_aux motions hm).1, ?_⟩
   obtain ⟨f, hf, hok⟩ := central_reduction_lattice motions hm
   intro α _ p hp
   exact (source_hard p hp).trans ⟨f, hf, fun i =>
     ⟨fun hi => ⟨(hok i).1, (hok i).2.mp hi⟩, fun h => (hok i).2.mpr h.2⟩⟩
 
-theorem central_tiling_undecidable (motions : Set (AbsPoint → AbsPoint))
+private theorem central_tiling_undecidable_aux (motions : Set (AbsPoint → AbsPoint))
     (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries) :
     ¬ ComputablePred fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsTiles P motions :=
-  undecidable_of_coRE_hard (central_tiling_coRE_complete motions hm).2
+  undecidable_of_coRE_hard (central_tiling_coRE_complete_aux motions hm).2
 
 /-! ### Aperiodic centrally symmetric tile (even with reflections) -/
 
@@ -969,7 +969,7 @@ private theorem lattice_double_period_of_single {P : AbsPrototile} {T : Set (Set
     · exact (mul_eq_zero.mp hc1).resolve_right hdet
   exact ⟨T', hT'_sub, hT'_tile, u, w, hli, hu', hw'⟩
 
-theorem aperiodic_tile :
+private theorem aperiodic_tile_aux :
     ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeRigidMotions ∧
       ∀ T ⊆ AbsPlacements P AbsLatticeIsometries, AbsIsTiling T → ∀ v ≠ 0, ¬ AbsIsPeriod T v := by
   obtain ⟨s, ⟨_, hsym⟩, htiles, hno⟩ := central_no_double_period
@@ -982,25 +982,25 @@ theorem aperiodic_tile :
 
 /-! ### Tiling `ℝ²` by Euclidean motions -/
 
-theorem central_real_tiling_coRE_hard (motions : Set AbsMotion)
+private theorem central_real_tiling_coRE_hard_aux (motions : Set AbsMotion)
     (hm : AbsRealLatticeRigidMotions ⊆ motions) :
     LeanWang.CoREHard fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsRealTiles P motions :=
   RealBridge.central_real_tiling_coRE_hard_of_source source_hard motions hm
 
-theorem central_real_tiling_undecidable (motions : Set AbsMotion)
+private theorem central_real_tiling_undecidable_aux (motions : Set AbsMotion)
     (hm : AbsRealLatticeRigidMotions ⊆ motions) :
     ¬ ComputablePred fun P : AbsPrototile =>
       AbsCentrallySymmetric P ∧ AbsRealTiles P motions :=
-  undecidable_of_coRE_hard (central_real_tiling_coRE_hard motions hm)
+  undecidable_of_coRE_hard (central_real_tiling_coRE_hard_aux motions hm)
 
-theorem real_tiling_coRE_complete (motions : Set AbsMotion)
+private theorem real_tiling_coRE_complete_aux (motions : Set AbsMotion)
     (hm : AbsRealLatticeRigidMotions ⊆ motions)
     (ht : AbsTranslationInvariant motions) :
     LeanWang.CoREComplete fun P : AbsPrototile => AbsRealTiles P motions :=
   RealBridge.real_tiling_coRE_complete_of_source source_hard motions hm ht
 
-theorem central_real_tiling_coRE_complete (motions : Set AbsMotion)
+private theorem central_real_tiling_coRE_complete_aux (motions : Set AbsMotion)
     (hm : AbsRealLatticeRigidMotions ⊆ motions)
     (ht : AbsTranslationInvariant motions) :
     LeanWang.CoREComplete fun P : AbsPrototile =>
@@ -1008,7 +1008,7 @@ theorem central_real_tiling_coRE_complete (motions : Set AbsMotion)
   RealBridge.central_real_tiling_coRE_complete_of_source source_hard
     centrallySymmetric_computable motions hm ht
 
-theorem real_aperiodic_tile :
+private theorem real_aperiodic_tile_aux :
     ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧
       AbsTiles P AbsLatticeRigidMotions ∧
       AbsRealTiles P AbsRealLatticeRigidMotions ∧
@@ -1024,5 +1024,487 @@ theorem real_aperiodic_tile :
   obtain ⟨T₁, hT₁sub, hT₁til, hT₁per⟩ := lattice_double_period_of_single hsub htil hv_ne hv
   obtain ⟨T', hT'sub, hT'til, hT'per⟩ := orbit_normalize_periodic hT₁sub hT₁til hT₁per
   exact hno (recover_independent hT'sub hT'til hT'per)
+
+/-! ### Corollary: Translational tiling with two prototiles -/
+
+abbrev AbsLatticeTranslations := RealBridge.AbsLatticeTranslations
+abbrev AbsTransTilesPair := RealBridge.AbsTransTilesPair
+abbrev AbsRealTranslations := RealBridge.AbsRealTranslations
+abbrev AbsRealQuarterTurns := RealBridge.AbsRealQuarterTurns
+abbrev AbsRealTransTilesPair := RealBridge.AbsRealTransTilesPair
+
+private theorem central_placements_eq_trans_pair {P : AbsPrototile}
+    (hP : AbsCentrallySymmetric P) :
+    AbsPlacements P AbsLatticeRigidMotions =
+      AbsPlacements P AbsLatticeTranslations ∪
+      AbsPlacements (P.map AbsQuarterTurn) AbsLatticeTranslations := by
+  obtain ⟨c, hc⟩ := hP
+  ext A
+  constructor
+  · rintro ⟨f, hf, rfl⟩
+    obtain ⟨k, t, rfl⟩ := mem_quarterTurns.mp hf
+    fin_cases k
+    · left
+      refine ⟨(t + ·), ⟨t, rfl⟩, ?_⟩
+      ext z; simp [rotMap, turns]
+    · right
+      refine ⟨(t + ·), ⟨t, rfl⟩, ?_⟩
+      ext z
+      simp only [Set.mem_ofPred_eq, rotMap, turns, J, AbsQuarterTurn, List.mem_map]
+      constructor
+      · rintro ⟨_, ⟨⟨a, b⟩, hp, rfl⟩, rfl⟩; exact ⟨(a, b), hp, rfl⟩
+      · rintro ⟨⟨a, b⟩, hp, rfl⟩; exact ⟨(-b, a), ⟨(a, b), hp, rfl⟩, rfl⟩
+    · left
+      refine ⟨((t - c) + ·), ⟨t - c, rfl⟩, ?_⟩
+      ext z
+      simp only [Set.mem_ofPred_eq, rotMap, turns]
+      constructor
+      · rintro ⟨p, hp, rfl⟩
+        refine ⟨c - p, (hc p).mpr hp, ?_⟩
+        ext <;> dsimp <;> ring
+      · rintro ⟨p, hp, rfl⟩
+        refine ⟨c - p, (hc p).mpr hp, ?_⟩
+        ext <;> dsimp <;> ring
+    · right
+      refine ⟨((t - AbsQuarterTurn c) + ·), ⟨t - AbsQuarterTurn c, rfl⟩, ?_⟩
+      ext z
+      simp only [Set.mem_ofPred_eq, rotMap, turns, J, AbsQuarterTurn, List.mem_map]
+      constructor
+      · rintro ⟨_, ⟨⟨a, b⟩, hp, rfl⟩, rfl⟩
+        refine ⟨(c.1 - a, c.2 - b), (hc (a, b)).mpr hp, ?_⟩
+        ext <;> dsimp <;> ring
+      · rintro ⟨⟨a, b⟩, hp, rfl⟩
+        refine ⟨(-(c.2 - b), c.1 - a), ⟨(c.1 - a, c.2 - b), (hc (a, b)).mpr hp, rfl⟩, ?_⟩
+        ext <;> dsimp <;> ring
+  · rintro (⟨_, ⟨t, rfl⟩, rfl⟩ | ⟨_, ⟨t, rfl⟩, rfl⟩)
+    · refine ⟨rotMap 0 t, mem_quarterTurns.mpr ⟨0, t, rfl⟩, ?_⟩
+      ext z; simp [rotMap, turns]
+    · refine ⟨rotMap 1 t, mem_quarterTurns.mpr ⟨1, t, rfl⟩, ?_⟩
+      ext z
+      simp only [Set.mem_ofPred_eq, rotMap, turns, J, AbsQuarterTurn, List.mem_map]
+      constructor
+      · rintro ⟨⟨a, b⟩, hp, rfl⟩; exact ⟨(-b, a), ⟨(a, b), hp, rfl⟩, rfl⟩
+      · rintro ⟨_, ⟨⟨a, b⟩, hp, rfl⟩, rfl⟩; exact ⟨(a, b), hp, rfl⟩
+
+private theorem central_real_placements_eq_trans_pair {P : AbsPrototile}
+    (hP : AbsCentrallySymmetric P) :
+    AbsRealPlacements P AbsRealQuarterTurns =
+      AbsRealPlacements P AbsRealTranslations ∪
+      AbsRealPlacements (P.map AbsQuarterTurn) AbsRealTranslations :=
+  RealBridge.central_real_placements_eq_trans_pair hP
+
+private def encodePair (pair : Shape × Shape) : Input Cell :=
+  ([0], pair.1.map (fun x => ((0, 0), x)) ++ pair.2.map (fun x => ((1, 0), x)))
+
+private theorem pair_candidate (pair : Shape × Shape) (c : ℕ × Cell) :
+    c ∈ candidates (encodePair pair) 0 ↔
+      (c.1 = 0 ∧ ∃ x ∈ pair.1, -x = c.2) ∨ (c.1 = 1 ∧ ∃ x ∈ pair.2, -x = c.2) := by
+  rcases c with ⟨k, d⟩
+  simp only [candidates, records, encodePair, List.mem_filterMap, List.mem_append, List.mem_map]
+  constructor
+  · rintro ⟨r, ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩, h⟩
+    · simp at h; rcases h with ⟨rfl, rfl⟩; exact Or.inl ⟨rfl, x, hx, rfl⟩
+    · simp at h; rcases h with ⟨rfl, rfl⟩; exact Or.inr ⟨rfl, x, hx, rfl⟩
+  · rintro (⟨rfl, x, hx, rfl⟩ | ⟨rfl, x, hx, rfl⟩)
+    · exact ⟨((0, 0), x), Or.inl ⟨x, hx, rfl⟩, by simp⟩
+    · exact ⟨((1, 0), x), Or.inr ⟨x, hx, rfl⟩, by simp⟩
+
+private theorem transTilesPair_iff_tileable (pair : Shape × Shape) :
+    AbsTransTilesPair pair.1 pair.2 ↔ Tileable (encodePair pair) := by
+  classical
+  let shift (z : Cell) (p : ℕ × Cell) : ℕ × Cell := (p.1, z + p.2)
+  have shift_cancel (z : Cell) (p : ℕ × Cell) : shift (-z) (shift z p) = p := by simp [shift]
+  have cand_iff (z : Cell) (p : ℕ × Cell) :
+      p ∈ candidates (encodePair pair) 0 ↔
+        (p.1 = 0 ∧ ∃ x ∈ pair.1, (shift z p).2 + x = z) ∨
+        (p.1 = 1 ∧ ∃ x ∈ pair.2, (shift z p).2 + x = z) := by
+    rw [pair_candidate]
+    simp only [shift, add_assoc, add_eq_left, neg_eq_iff_add_eq_zero, add_comm p.2]
+  constructor
+  · rintro ⟨T, hTsub, hT⟩
+    let T₀ : Set (Set AbsPoint) := {A ∈ T | A.Nonempty}
+    have hT₀ : AbsIsTiling T₀ := fun z => by
+      obtain ⟨A, ⟨hA, hzA⟩, hu⟩ := hT z
+      exact ⟨A, ⟨⟨hA, ⟨z, hzA⟩⟩, hzA⟩, fun B ⟨⟨hB, _⟩, hzB⟩ => hu B ⟨hB, hzB⟩⟩
+    have hwit (A : T₀) : ∃ p : ℕ × Cell,
+        (p.1 = 0 ∧ A.1 = {p.2 + x | x ∈ pair.1}) ∨
+        (p.1 = 1 ∧ A.1 = {p.2 + x | x ∈ pair.2}) := by
+      rcases hTsub A.2.1 with ⟨_, ⟨t, rfl⟩, hA⟩ | ⟨_, ⟨t, rfl⟩, hA⟩
+      · exact ⟨(0, t), Or.inl ⟨rfl, hA.symm⟩⟩
+      · exact ⟨(1, t), Or.inr ⟨rfl, hA.symm⟩⟩
+    let pick : T₀ → ℕ × Cell := fun A => Classical.choose (hwit A)
+    have hpick (A : T₀) :
+        ((pick A).1 = 0 ∧ A.1 = {(pick A).2 + x | x ∈ pair.1}) ∨
+        ((pick A).1 = 1 ∧ A.1 = {(pick A).2 + x | x ∈ pair.2}) :=
+      Classical.choose_spec (hwit A)
+    refine ⟨fun k d => decide ((k, d) ∈ Set.range pick), ?_, ?_⟩
+    · intro r hr _ _
+      simp only [records, encodePair, List.mem_append, List.mem_map] at hr
+      rcases hr with ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩ <;> simp [encodePair]
+    rintro q hq z
+    have : q = 0 := by simpa [encodePair] using hq
+    subst q
+    obtain ⟨A, ⟨hA, hzA⟩, hu⟩ := hT₀ z
+    simp only [decide_eq_true_eq, cand_iff z]
+    refine ⟨shift (-z) (pick ⟨A, hA⟩), ?_, ?_⟩
+    · refine ⟨?_, ?_⟩
+      · rcases hpick ⟨A, hA⟩ with ⟨hk, hAe⟩ | ⟨hk, hAe⟩
+        · dsimp at hAe; rw [hAe] at hzA
+          obtain ⟨x, hx, hxe⟩ := hzA
+          exact Or.inl ⟨hk, x, hx, by simpa [shift] using hxe⟩
+        · dsimp at hAe; rw [hAe] at hzA
+          obtain ⟨x, hx, hxe⟩ := hzA
+          exact Or.inr ⟨hk, x, hx, by simpa [shift] using hxe⟩
+      · exact ⟨⟨A, hA⟩, by simp [shift]⟩
+    · rintro p ⟨hp, B, hB⟩
+      have hzB : z ∈ B.1 := by
+        rcases hp with ⟨hp0, x, hx, hxe⟩ | ⟨hp1, x, hx, hxe⟩
+        · rcases hpick B with ⟨hk, hBe⟩ | ⟨hk, _⟩
+          · rw [hBe]; exact ⟨x, hx, by simpa [hB] using hxe⟩
+          · rw [hB] at hk; simp at hk; omega
+        · rcases hpick B with ⟨hk, _⟩ | ⟨hk, hBe⟩
+          · rw [hB] at hk; simp at hk; omega
+          · rw [hBe]; exact ⟨x, hx, by simpa [hB] using hxe⟩
+      have hBA : B = ⟨A, hA⟩ := Subtype.ext (hu B.1 ⟨B.2, hzB⟩)
+      have hB' : pick ⟨A, hA⟩ = shift z p := by simpa [hBA, shift] using hB
+      rw [← shift_cancel z p, ← hB']
+  · rintro ⟨selected, _, h⟩
+    let tileOf : ℕ × Cell → Set AbsPoint := fun p =>
+      if p.1 = 0 then {p.2 + x | x ∈ pair.1} else {p.2 + x | x ∈ pair.2}
+    let S : Set (ℕ × Cell) := {p | (p.1 = 0 ∨ p.1 = 1) ∧ selected p.1 p.2 = true}
+    refine ⟨tileOf '' S, ?_, fun z => ?_⟩
+    · rintro _ ⟨⟨k, t⟩, ⟨hk0 | hk1, _⟩, rfl⟩
+      · dsimp at hk0; subst hk0
+        left; exact ⟨(t + ·), ⟨t, rfl⟩, by simp [tileOf]⟩
+      · dsimp at hk1; subst hk1
+        right; exact ⟨(t + ·), ⟨t, rfl⟩, by simp [tileOf]⟩
+    · obtain ⟨p, ⟨hp, hsel⟩, hu⟩ := h 0 (by simp [encodePair]) z
+      obtain ⟨hp0, x, hx, hxe⟩ | ⟨hp1, x, hx, hxe⟩ := (cand_iff z p).mp hp
+      · refine ⟨tileOf (shift z p), ⟨⟨shift z p, ⟨Or.inl hp0, hsel⟩, rfl⟩, ?_⟩, ?_⟩
+        · simp only [tileOf, shift, hp0, ↓reduceIte]; exact ⟨x, hx, hxe⟩
+        · rintro _ ⟨⟨q, ⟨hqk, hqsel⟩, rfl⟩, hzq⟩
+          have hcand : shift (-z) q ∈ candidates (encodePair pair) 0 := by
+            rw [cand_iff z]
+            rcases hqk with hq0 | hq1
+            · simp only [tileOf, hq0, ↓reduceIte] at hzq
+              obtain ⟨y, hy, hye⟩ := hzq
+              exact Or.inl ⟨hq0, y, hy, by simpa [shift] using hye⟩
+            · simp only [tileOf, hq1, one_ne_zero, ↓reduceIte] at hzq
+              obtain ⟨y, hy, hye⟩ := hzq
+              exact Or.inr ⟨hq1, y, hy, by simpa [shift] using hye⟩
+          have hsel' : selected (shift (-z) q).1 (z + (shift (-z) q).2) = true := by
+            simpa [shift] using hqsel
+          have hqp : shift (-z) q = p := hu (shift (-z) q) ⟨hcand, hsel'⟩
+          have : q = shift z p := by rw [← hqp]; simp [shift]
+          rw [this]
+      · refine ⟨tileOf (shift z p), ⟨⟨shift z p, ⟨Or.inr hp1, hsel⟩, rfl⟩, ?_⟩, ?_⟩
+        · simp only [tileOf, shift, hp1, one_ne_zero, ↓reduceIte]; exact ⟨x, hx, hxe⟩
+        · rintro _ ⟨⟨q, ⟨hqk, hqsel⟩, rfl⟩, hzq⟩
+          have hcand : shift (-z) q ∈ candidates (encodePair pair) 0 := by
+            rw [cand_iff z]
+            rcases hqk with hq0 | hq1
+            · simp only [tileOf, hq0, ↓reduceIte] at hzq
+              obtain ⟨y, hy, hye⟩ := hzq
+              exact Or.inl ⟨hq0, y, hy, by simpa [shift] using hye⟩
+            · simp only [tileOf, hq1, one_ne_zero, ↓reduceIte] at hzq
+              obtain ⟨y, hy, hye⟩ := hzq
+              exact Or.inr ⟨hq1, y, hy, by simpa [shift] using hye⟩
+          have hsel' : selected (shift (-z) q).1 (z + (shift (-z) q).2) = true := by
+            simpa [shift] using hqsel
+          have hqp : shift (-z) q = p := hu (shift (-z) q) ⟨hcand, hsel'⟩
+          have : q = shift z p := by rw [← hqp]; simp [shift]
+          rw [this]
+
+private theorem encodePair_primrec : Primrec encodePair := by
+  have m1 : Primrec (fun s : Shape => s.map fun x : Cell => ((0, 0), x)) :=
+    Primrec.list_map Primrec.id (Primrec.pair (Primrec.const (0, 0)) Primrec.snd)
+  have m2 : Primrec (fun s : Shape => s.map fun x : Cell => ((1, 0), x)) :=
+    Primrec.list_map Primrec.id (Primrec.pair (Primrec.const (1, 0)) Primrec.snd)
+  exact Primrec.pair (Primrec.const [0])
+    (Primrec.list_append.comp (m1.comp Primrec.fst) (m2.comp Primrec.snd))
+
+private theorem two_tile_trans_coRE :
+    LeanWang.CoREPred fun pair : Shape × Shape => AbsTransTilesPair pair.1 pair.2 := by
+  have add : Primrec₂ (fun x y : Cell => x + y) := cell_add_primrec
+  have neg : Primrec (fun x : Cell => -x) :=
+    Primrec.pair (int_negate_primrec.comp Primrec.fst) (int_negate_primrec.comp Primrec.snd)
+  exact (LeanWang.REPred.comp (tileable_coRE add neg) encodePair_primrec.to_comp).of_eq
+    (fun pair => not_congr (transTilesPair_iff_tileable pair).symm)
+
+private theorem toCentralPair_computable :
+    ∃ g : Shape → Shape × Shape, Computable g ∧
+      ∀ P, (AbsCentrallySymmetric P → g P = (P, P.map AbsQuarterTurn)) ∧
+           (¬ AbsCentrallySymmetric P → g P = ([], [])) := by
+  rcases centrallySymmetric_computable with ⟨dec, hdec⟩
+  let _ : DecidablePred AbsCentrallySymmetric := dec
+  have hrot : Primrec (fun P : Shape => P.map AbsQuarterTurn) :=
+    Primrec.list_map Primrec.id
+      (Primrec.pair (int_negate_primrec.comp (Primrec.snd.comp Primrec.snd))
+        (Primrec.fst.comp Primrec.snd))
+  have hpair : Computable (fun P : Shape => (P, P.map AbsQuarterTurn)) :=
+    Computable.pair Computable.id hrot.to_comp
+  refine ⟨fun P => cond (decide (AbsCentrallySymmetric P)) (P, P.map AbsQuarterTurn) ([], []),
+    Computable.cond hdec hpair (Computable.const ([], [])), fun P => ?_⟩
+  by_cases h : AbsCentrallySymmetric P <;> simp [h]
+
+private theorem central_two_tile_trans_coRE_complete_aux :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsTransTilesPair P (P.map AbsQuarterTurn) := by
+  have heq : (fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsTransTilesPair P (P.map AbsQuarterTurn)) =
+      (fun P : AbsPrototile => AbsCentrallySymmetric P ∧ AbsTiles P AbsLatticeRigidMotions) := by
+    funext P
+    apply propext
+    constructor
+    · rintro ⟨hcs, T, hTsub, hT⟩
+      refine ⟨hcs, T, ?_, hT⟩
+      rwa [central_placements_eq_trans_pair hcs]
+    · rintro ⟨hcs, T, hTsub, hT⟩
+      refine ⟨hcs, T, ?_, hT⟩
+      rw [central_placements_eq_trans_pair hcs] at hTsub
+      exact hTsub
+  rw [heq]
+  exact central_tiling_coRE_complete_aux AbsLatticeRigidMotions (Or.inl rfl)
+
+private theorem two_tile_trans_coRE_complete_aux :
+    LeanWang.CoREComplete fun pair : AbsPrototile × AbsPrototile =>
+      AbsTransTilesPair pair.1 pair.2 := by
+  refine ⟨two_tile_trans_coRE, ?_⟩
+  obtain ⟨g, hg, hgspec⟩ := toCentralPair_computable
+  intro α _ p hp
+  refine (central_two_tile_trans_coRE_complete_aux.2 p hp).trans ⟨g, hg, fun P => ?_⟩
+  by_cases hcs : AbsCentrallySymmetric P
+  · simp [hcs, (hgspec P).1 hcs]
+  · simp only [hcs, false_and, (hgspec P).2 hcs, false_iff]
+    rintro ⟨T, hTsub, hT⟩
+    obtain ⟨A, ⟨hA, h0A⟩, _⟩ := hT (0, 0)
+    rcases hTsub hA with ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩ <;> simp at h0A
+
+private theorem central_two_tile_real_trans_coRE_complete_aux :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsRealTransTilesPair P (P.map AbsQuarterTurn) := by
+  have heq : (fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsRealTransTilesPair P (P.map AbsQuarterTurn)) =
+      (fun P : AbsPrototile => AbsCentrallySymmetric P ∧ AbsRealTiles P AbsRealQuarterTurns) := by
+    funext P
+    apply propext
+    constructor
+    · rintro ⟨hcs, T, hTsub, hT⟩
+      refine ⟨hcs, T, ?_, hT⟩
+      change T ⊆ AbsRealPlacements P AbsRealQuarterTurns
+      rwa [central_real_placements_eq_trans_pair hcs]
+    · rintro ⟨hcs, T, hTsub, hT⟩
+      refine ⟨hcs, T, ?_, hT⟩
+      rwa [← central_real_placements_eq_trans_pair hcs]
+  rw [heq]
+  exact central_real_tiling_coRE_complete_aux AbsRealQuarterTurns
+    RealBridge.realLatticeRigidMotions_subset_realQuarterTurns
+    RealBridge.realQuarterTurns_translationInvariant
+
+private theorem two_tile_real_trans_coRE_complete_aux :
+    LeanWang.CoREComplete fun pair : AbsPrototile × AbsPrototile =>
+      AbsRealTransTilesPair pair.1 pair.2 := by
+  refine ⟨two_tile_trans_coRE.of_eq fun pair =>
+      not_congr (RealBridge.realTransTilesPair_iff_transTilesPair pair.1 pair.2).symm, ?_⟩
+  obtain ⟨g, hg, hgspec⟩ := toCentralPair_computable
+  intro α _ p hp
+  refine (central_two_tile_real_trans_coRE_complete_aux.2 p hp).trans ⟨g, hg, fun P => ?_⟩
+  by_cases hcs : AbsCentrallySymmetric P
+  · simp [hcs, (hgspec P).1 hcs]
+  · simp only [hcs, false_and, (hgspec P).2 hcs, false_iff]
+    change ¬ RealBridge.AbsRealTransTilesPair [] []
+    rw [RealBridge.realTransTilesPair_iff_transTilesPair]
+    rintro ⟨T, hTsub, hT⟩
+    obtain ⟨A, ⟨hA, h0A⟩, _⟩ := hT (0, 0)
+    rcases hTsub hA with ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩ <;> simp at h0A
+
+private theorem two_tile_aperiodic_aux :
+    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧
+      AbsTransTilesPair P (P.map AbsQuarterTurn) ∧
+      AbsRealTransTilesPair P (P.map AbsQuarterTurn) ∧
+      (∀ T ⊆ AbsPlacements P AbsLatticeTranslations ∪
+          AbsPlacements (P.map AbsQuarterTurn) AbsLatticeTranslations,
+        AbsIsTiling T → ∀ v ≠ 0, ¬ AbsIsPeriod T v) ∧
+      (∀ T ⊆ AbsRealPlacements P AbsRealTranslations ∪
+          AbsRealPlacements (P.map AbsQuarterTurn) AbsRealTranslations,
+        AbsIsRealTiling T → ∀ v ≠ 0, ¬ AbsIsRealPeriod T v) := by
+  obtain ⟨P, hcs, hlat, hreal, hlat_aper, hreal_aper⟩ := real_aperiodic_tile_aux
+  refine ⟨P, hcs, ?_, ?_, ?_, ?_⟩
+  · obtain ⟨T, hTsub, hT⟩ := hlat
+    refine ⟨T, ?_, hT⟩
+    rw [central_placements_eq_trans_pair hcs] at hTsub
+    exact hTsub
+  · obtain ⟨T, hTsub, hT⟩ := hreal
+    refine ⟨T, ?_, hT⟩
+    rw [← central_real_placements_eq_trans_pair hcs]
+    exact hTsub.trans (fun _ ⟨f, hf, hfeq⟩ =>
+      ⟨f, RealBridge.realLatticeRigidMotions_subset_realQuarterTurns hf, hfeq⟩)
+  · intro T hTsub hT v hv
+    rw [← central_placements_eq_trans_pair hcs] at hTsub
+    exact hlat_aper T (hTsub.trans fun _ ⟨f, hf, hfeq⟩ => ⟨f, Or.inl hf, hfeq⟩) hT v hv
+  · intro T hTsub hT v hv
+    rw [← central_real_placements_eq_trans_pair hcs] at hTsub
+    exact hreal_aper T (hTsub.trans fun _ ⟨f, _, hfeq⟩ => ⟨f, Set.mem_univ f, hfeq⟩) hT v hv
+
+/-! ### Set-of-prototiles interface for `OneTile.Abstract` -/
+
+def AbsSetPlacements (Ps : Set AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) :
+    Set (Set AbsPoint) :=
+  {{f p | p ∈ P} | (P ∈ Ps) (f ∈ motions)}
+
+def AbsSetTiles (Ps : Set AbsPrototile) (motions : Set (AbsPoint → AbsPoint)) : Prop :=
+  ∃ T ⊆ AbsSetPlacements Ps motions, AbsIsTiling T
+
+def AbsSetRealPlacements (Ps : Set AbsPrototile) (motions : Set AbsMotion) :
+    Set (Set AbsRealPoint) :=
+  {{f p | p ∈ AbsSolid P} | (P ∈ Ps) (f ∈ motions)}
+
+def AbsSetRealTiles (Ps : Set AbsPrototile) (motions : Set AbsMotion) : Prop :=
+  ∃ T ⊆ AbsSetRealPlacements Ps motions, AbsIsRealTiling T
+
+private theorem absSetPlacements_singleton (P : AbsPrototile)
+    (motions : Set (AbsPoint → AbsPoint)) :
+    AbsSetPlacements {P} motions = AbsPlacements P motions := by
+  ext A; simp [AbsSetPlacements, AbsPlacements]
+
+private theorem absSetPlacements_pair (P₁ P₂ : AbsPrototile)
+    (motions : Set (AbsPoint → AbsPoint)) :
+    AbsSetPlacements {P₁, P₂} motions = AbsPlacements P₁ motions ∪ AbsPlacements P₂ motions := by
+  ext A; simp [AbsSetPlacements, AbsPlacements, or_and_right, exists_or]
+
+private theorem absSetRealPlacements_singleton (P : AbsPrototile) (motions : Set AbsMotion) :
+    AbsSetRealPlacements {P} motions = AbsRealPlacements P motions := by
+  ext A; simp [AbsSetRealPlacements, AbsRealPlacements, RealBridge.AbsRealPlacements]
+
+private theorem absSetRealPlacements_pair (P₁ P₂ : AbsPrototile) (motions : Set AbsMotion) :
+    AbsSetRealPlacements {P₁, P₂} motions =
+      AbsRealPlacements P₁ motions ∪ AbsRealPlacements P₂ motions := by
+  ext A
+  simp [AbsSetRealPlacements, AbsRealPlacements, RealBridge.AbsRealPlacements,
+    or_and_right, exists_or]
+
+private theorem absSetTiles_singleton (P : AbsPrototile)
+    (motions : Set (AbsPoint → AbsPoint)) :
+    AbsSetTiles {P} motions = AbsTiles P motions := by
+  simp [AbsSetTiles, AbsTiles, absSetPlacements_singleton]
+
+private theorem absSetTiles_pair (P₁ P₂ : AbsPrototile) :
+    AbsSetTiles {P₁, P₂} AbsLatticeTranslations = AbsTransTilesPair P₁ P₂ := by
+  simp [AbsSetTiles, AbsTransTilesPair, RealBridge.AbsTransTilesPair,
+    absSetPlacements_pair, AbsPlacements, AbsIsTiling]
+
+private theorem absSetRealTiles_singleton (P : AbsPrototile) (motions : Set AbsMotion) :
+    AbsSetRealTiles {P} motions = AbsRealTiles P motions := by
+  simp [AbsSetRealTiles, AbsRealTiles, RealBridge.AbsRealTiles, absSetRealPlacements_singleton]
+
+private theorem absSetRealTiles_pair (P₁ P₂ : AbsPrototile) :
+    AbsSetRealTiles {P₁, P₂} AbsRealTranslations = AbsRealTransTilesPair P₁ P₂ := by
+  simp [AbsSetRealTiles, AbsRealTransTilesPair, RealBridge.AbsRealTransTilesPair,
+    absSetRealPlacements_pair]
+
+theorem tiling_coRE_complete {motions : Set (AbsPoint → AbsPoint)}
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries := by assumption) :
+    LeanWang.CoREComplete fun P : AbsPrototile => AbsSetTiles {P} motions := by
+  simpa [absSetTiles_singleton] using tiling_coRE_complete_aux motions hm
+
+theorem tiling_undecidable {motions : Set (AbsPoint → AbsPoint)}
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries := by assumption) :
+    ¬ ComputablePred fun P : AbsPrototile => AbsSetTiles {P} motions := by
+  simpa [absSetTiles_singleton] using tiling_undecidable_aux motions hm
+
+theorem central_tiling_coRE_complete {motions : Set (AbsPoint → AbsPoint)}
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries := by assumption) :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsSetTiles {P} motions := by
+  simpa [absSetTiles_singleton] using central_tiling_coRE_complete_aux motions hm
+
+theorem central_tiling_undecidable {motions : Set (AbsPoint → AbsPoint)}
+    (hm : motions = AbsLatticeRigidMotions ∨ motions = AbsLatticeIsometries := by assumption) :
+    ¬ ComputablePred fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsSetTiles {P} motions := by
+  simpa [absSetTiles_singleton] using central_tiling_undecidable_aux motions hm
+
+theorem aperiodic_tile :
+    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧ AbsSetTiles {P} AbsLatticeRigidMotions ∧
+      ∀ T ⊆ AbsSetPlacements {P} AbsLatticeIsometries, AbsIsTiling T → ∀ v ≠ 0, ¬ AbsIsPeriod T v := by
+  simpa [absSetTiles_singleton, absSetPlacements_singleton] using aperiodic_tile_aux
+
+theorem real_tiling_coRE_complete {motions : Set AbsMotion}
+    (hm : AbsRealLatticeRigidMotions ⊆ motions := by assumption)
+    (ht : AbsTranslationInvariant motions := by assumption) :
+    LeanWang.CoREComplete fun P : AbsPrototile => AbsSetRealTiles {P} motions := by
+  simpa [absSetRealTiles_singleton] using real_tiling_coRE_complete_aux motions hm ht
+
+theorem central_real_tiling_coRE_complete {motions : Set AbsMotion}
+    (hm : AbsRealLatticeRigidMotions ⊆ motions := by assumption)
+    (ht : AbsTranslationInvariant motions := by assumption) :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsSetRealTiles {P} motions := by
+  simpa [absSetRealTiles_singleton] using central_real_tiling_coRE_complete_aux motions hm ht
+
+theorem central_real_tiling_coRE_hard {motions : Set AbsMotion}
+    (hm : AbsRealLatticeRigidMotions ⊆ motions := by assumption) :
+    LeanWang.CoREHard fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsSetRealTiles {P} motions := by
+  intro α _ p hp
+  have heq : (fun P : AbsPrototile => AbsCentrallySymmetric P ∧ AbsSetRealTiles {P} motions) =
+      (fun P : AbsPrototile => AbsCentrallySymmetric P ∧ AbsRealTiles P motions) := by
+    funext P; simp [absSetRealTiles_singleton]
+  rw [heq]
+  exact central_real_tiling_coRE_hard_aux motions hm p hp
+
+theorem central_real_tiling_undecidable {motions : Set AbsMotion}
+    (hm : AbsRealLatticeRigidMotions ⊆ motions := by assumption) :
+    ¬ ComputablePred fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsSetRealTiles {P} motions := by
+  simpa [absSetRealTiles_singleton] using central_real_tiling_undecidable_aux motions hm
+
+theorem real_aperiodic_tile :
+    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧
+      AbsSetTiles {P} AbsLatticeRigidMotions ∧
+      AbsSetRealTiles {P} AbsRealLatticeRigidMotions ∧
+      (∀ T ⊆ AbsSetPlacements {P} AbsLatticeIsometries,
+        AbsIsTiling T → ∀ v ≠ 0, ¬ AbsIsPeriod T v) ∧
+      (∀ T ⊆ AbsSetRealPlacements {P} Set.univ,
+        AbsIsRealTiling T → ∀ v ≠ 0, ¬ AbsIsRealPeriod T v) := by
+  simpa [absSetTiles_singleton, absSetRealTiles_singleton, absSetPlacements_singleton,
+    absSetRealPlacements_singleton] using real_aperiodic_tile_aux
+
+theorem two_tile_trans_coRE_complete :
+    LeanWang.CoREComplete fun (P₁, P₂) =>
+      AbsSetTiles {P₁, P₂} AbsLatticeTranslations := by
+  have heq : (fun (P₁, P₂) => AbsSetTiles {P₁, P₂} AbsLatticeTranslations) =
+      (fun pair : AbsPrototile × AbsPrototile => AbsTransTilesPair pair.1 pair.2) := by
+    funext ⟨P₁, P₂⟩; simp [absSetTiles_pair]
+  rw [heq]; exact two_tile_trans_coRE_complete_aux
+
+theorem central_two_tile_trans_coRE_complete :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsSetTiles {P, P.map AbsQuarterTurn} AbsLatticeTranslations := by
+  simpa [absSetTiles_pair] using central_two_tile_trans_coRE_complete_aux
+
+theorem two_tile_real_trans_coRE_complete :
+    LeanWang.CoREComplete fun (P₁, P₂) =>
+      AbsSetRealTiles {P₁, P₂} AbsRealTranslations := by
+  have heq : (fun (P₁, P₂) => AbsSetRealTiles {P₁, P₂} AbsRealTranslations) =
+      (fun pair : AbsPrototile × AbsPrototile => AbsRealTransTilesPair pair.1 pair.2) := by
+    funext ⟨P₁, P₂⟩; simp [absSetRealTiles_pair]
+  rw [heq]; exact two_tile_real_trans_coRE_complete_aux
+
+theorem central_two_tile_real_trans_coRE_complete :
+    LeanWang.CoREComplete fun P : AbsPrototile =>
+      AbsCentrallySymmetric P ∧ AbsSetRealTiles {P, P.map AbsQuarterTurn} AbsRealTranslations := by
+  simpa [absSetRealTiles_pair] using central_two_tile_real_trans_coRE_complete_aux
+
+theorem two_tile_aperiodic :
+    ∃ P : AbsPrototile, AbsCentrallySymmetric P ∧
+      AbsSetTiles {P, P.map AbsQuarterTurn} AbsLatticeTranslations ∧
+      AbsSetRealTiles {P, P.map AbsQuarterTurn} AbsRealTranslations ∧
+      (∀ T ⊆ AbsSetPlacements {P, P.map AbsQuarterTurn} AbsLatticeTranslations,
+        AbsIsTiling T → ∀ v ≠ 0, ¬ AbsIsPeriod T v) ∧
+      (∀ T ⊆ AbsSetRealPlacements {P, P.map AbsQuarterTurn} AbsRealTranslations,
+        AbsIsRealTiling T → ∀ v ≠ 0, ¬ AbsIsRealPeriod T v) := by
+  simpa [absSetTiles_pair, absSetRealTiles_pair, absSetPlacements_pair,
+    absSetRealPlacements_pair] using two_tile_aperiodic_aux
 
 end OneTile.AbstractBridge
